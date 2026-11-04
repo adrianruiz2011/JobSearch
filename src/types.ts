@@ -118,3 +118,45 @@ export interface SprintProgress {
   error?: string;
 }
 
+// Multi-User Profile Configuration (config/perfil.json)
+export interface UserMetadata {
+  full_name: string;
+  email: string;
+  phone?: string;
+  location?: string;
+  [key: string]: any;
+}
+
+export interface LinkedInAuth {
+  username?: string;
+  password?: string;
+  [key: string]: any;
+}
+
+export interface UserPreferences {
+  remote_only?: boolean;
+  location_radius_miles?: number;
+  target_zip?: string;
+  [key: string]: any;
+}
+
+export interface UserProfileConfig {
+  user_metadata: UserMetadata;
+  linkedin_auth: LinkedInAuth;
+  resume_path: string;
+  job_search_tags: string[];
+  preferences: UserPreferences;
+}
+
+export interface MultiUserProfileConfig {
+  active_profile: string;
+  profiles: Record<string, UserProfileConfig>;
+}
+
+export interface ActiveUserProfile extends UserProfileConfig {
+  profile_key: string;
+  resolved_resume_path: string;
+  resume_exists: boolean;
+}
+
+

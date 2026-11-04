@@ -18,6 +18,8 @@ export const CONFIG = {
   
   // File paths
   PROFILE_PATH: path.resolve(ROOT_DIR, process.env.PROFILE_PATH || "jobs/master_profile.yaml"),
+  PERFIL_CONFIG_PATH: path.resolve(ROOT_DIR, process.env.PERFIL_CONFIG_PATH || "config/perfil.json"),
+  RESUMES_DIR: path.resolve(ROOT_DIR, "assets/resumes"),
   TRACKER_PATH: path.resolve(ROOT_DIR, process.env.TRACKER_PATH || "jobs/tracker.json"),
 
   // LinkedIn MCP Execution command

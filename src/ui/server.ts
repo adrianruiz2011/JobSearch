@@ -8,6 +8,7 @@ import { LinkedInMcpClient } from "../services/linkedin.js";
 import { TrackerService } from "../services/tracker.js";
 import { getCandidateProfile } from "../services/profile.js";
 import { SprintOrchestrator } from "../agent/orchestrator.js";
+import { getActiveUserProfile, loadMultiUserConfig, setActiveProfile } from "../configLoader.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -39,6 +40,12 @@ app.get("/api/status", async (req, res) => {
 
   const trackerData = trackerService.getData();
   const profile = getCandidateProfile();
+  let activeProfileInfo: any = null;
+  try {
+    activeProfileInfo = getActiveUserProfile();
+  } catch (err: any) {
+    activeProfileInfo = { error: err.message };
+  }
 
   res.json({
     ai: {
@@ -56,8 +63,48 @@ app.get("/api/status", async (req, res) => {
       location: profile.candidate.location,
       daily_limit: profile.work_preferences.daily_application_limit,
     },
+    active_profile: activeProfileInfo,
     sprint: orchestrator.getProgress(),
   });
+});
+
+// Profiles API - List and switch active profiles
+app.get("/api/profiles", (req, res) => {
+  try {
+    const config = loadMultiUserConfig();
+    res.json({
+      active_profile: config.active_profile,
+      profiles: Object.keys(config.profiles).map((key) => {
+        const p = config.profiles[key];
+        return {
+          key,
+          name: p.user_metadata?.full_name || key,
+          email: p.user_metadata?.email,
+          tags: p.job_search_tags || [],
+          resume_path: p.resume_path,
+        };
+      }),
+    });
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.post("/api/profiles/switch", (req, res) => {
+  try {
+    const { profile_key } = req.body;
+    if (!profile_key) {
+      return res.status(400).json({ error: "Missing profile_key in request body." });
+    }
+    const updated = setActiveProfile(profile_key);
+    res.json({
+      success: true,
+      active_profile: updated.active_profile,
+      message: `Active profile switched to ${updated.active_profile}`,
+    });
+  } catch (err: any) {
+    res.status(400).json({ error: err.message });
+  }
 });
 
 // Profile API

@@ -2,7 +2,8 @@ import { AIService } from "../services/ai.js";
 import { LinkedInMcpClient } from "../services/linkedin.js";
 import { TrackerService } from "../services/tracker.js";
 import { getCandidateProfile } from "../services/profile.js";
-import { SprintProgress, TrackedJob, JobDetails } from "../types.js";
+import { getActiveUserProfile } from "../configLoader.js";
+import { SprintProgress, TrackedJob, JobDetails, ActiveUserProfile } from "../types.js";
 import { CONFIG } from "../config.js";
 
 export class SprintOrchestrator {
@@ -52,8 +53,25 @@ export class SprintOrchestrator {
     }
 
     const profile = getCandidateProfile();
-    const keywords = options.keywords || profile.search_criteria.keywords.slice(0, 3);
-    const locations = options.locations || ["Remote", "Detroit, MI"];
+    let activeUser: ActiveUserProfile | null = null;
+    try {
+      activeUser = getActiveUserProfile();
+    } catch {
+      // master_profile.yaml fallback
+    }
+
+    // Bind tags dynamically from config/perfil.json or fallback to profile
+    const loadedSearchTags = activeUser?.job_search_tags?.length
+      ? activeUser.job_search_tags
+      : profile.search_criteria.keywords;
+
+    const keywords = options.keywords || loadedSearchTags.slice(0, 4);
+    
+    // Bind locations based on user preferences
+    const defaultLocations = activeUser?.preferences?.remote_only
+      ? ["Remote"]
+      : ["Remote", "Detroit, MI"];
+    const locations = options.locations || defaultLocations;
     const maxJobs = options.maxJobs || 15;
 
     this.abortController = new AbortController();
@@ -65,8 +83,12 @@ export class SprintOrchestrator {
       started_at: new Date().toISOString(),
     };
 
-    this.log(`🚀 Starting JobSearch Sprint for candidate: ${profile.candidate.name}`);
-    this.log(`🎯 Target Roles: ${keywords.join(" | ")}`);
+    const profileLabel = activeUser ? ` (Profile: ${activeUser.profile_key})` : "";
+    this.log(`🚀 Starting JobSearch Sprint for candidate: ${profile.candidate.name}${profileLabel}`);
+    if (activeUser) {
+      this.log(`📎 Resume: ${activeUser.resume_path} (${activeUser.resume_exists ? "Verified on disk" : "Pending upload"})`);
+    }
+    this.log(`🎯 Active Search Tags: ${keywords.join(" | ")}`);
     this.log(`📍 Target Locations: ${locations.join(" | ")}`);
 
     // Run asynchronously

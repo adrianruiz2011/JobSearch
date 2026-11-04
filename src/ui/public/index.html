@@ -134,6 +134,35 @@
       </div>
     </div>
 
+    <!-- Active Profile & Tag Engine Card -->
+    <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+      <div class="flex flex-col sm:flex-row sm:items-center gap-3 w-full md:w-auto">
+        <div class="flex items-center space-x-2">
+          <span class="text-xs text-slate-400 font-medium">Active Profile:</span>
+          <select id="profile-select" onchange="switchProfile(this.value)" class="bg-slate-800 border border-slate-700 text-xs rounded-lg px-2.5 py-1.5 text-white font-medium focus:outline-none focus:border-emerald-500">
+            <option value="primary_user">primary_user</option>
+          </select>
+        </div>
+
+        <div class="flex items-center space-x-2 text-xs">
+          <span class="text-slate-400">Attached Resume:</span>
+          <span id="resume-badge" class="px-2.5 py-1 rounded-lg bg-slate-800 border border-slate-700 text-slate-200 font-mono text-[11px] flex items-center space-x-1.5">
+            <span>📎</span>
+            <span id="resume-filename">latest_resume.pdf</span>
+            <span id="resume-status-dot" class="text-emerald-400 font-semibold">[Verified]</span>
+          </span>
+        </div>
+      </div>
+
+      <!-- Search Tags Pills -->
+      <div class="flex flex-wrap items-center gap-1.5 w-full md:w-auto justify-start md:justify-end">
+        <span class="text-xs text-slate-400 mr-1">Search Tags:</span>
+        <div id="search-tags-container" class="flex flex-wrap gap-1.5">
+          <!-- Injected dynamically -->
+        </div>
+      </div>
+    </div>
+
     <!-- Sprint Controller Bar -->
     <div class="bg-gradient-to-r from-slate-900 via-slate-900/90 to-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl flex flex-col md:flex-row items-center justify-between gap-4">
       <div class="flex-1 space-y-1">
@@ -351,6 +380,28 @@
             const out = document.getElementById('terminal-output');
             out.textContent = data.sprint.logs.join('\n');
             out.scrollTop = out.scrollHeight;
+          }
+        }
+
+        // Active Profile & Resume status
+        if (data.active_profile && !data.active_profile.error) {
+          const p = data.active_profile;
+          const resumeFilename = p.resume_path ? p.resume_path.split('/').pop() : 'No resume';
+          document.getElementById('resume-filename').textContent = resumeFilename;
+          const resumeDot = document.getElementById('resume-status-dot');
+          if (p.resume_exists) {
+            resumeDot.textContent = '[Verified]';
+            resumeDot.className = 'text-emerald-400 font-semibold';
+          } else {
+            resumeDot.textContent = '[Missing on disk]';
+            resumeDot.className = 'text-amber-400 font-semibold';
+          }
+
+          const tagsCont = document.getElementById('search-tags-container');
+          if (tagsCont && Array.isArray(p.job_search_tags)) {
+            tagsCont.innerHTML = p.job_search_tags.map(t => 
+              `<span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 text-[11px] border border-slate-700 font-medium">${t}</span>`
+            ).join('');
           }
         }
       } catch (err) {
@@ -574,7 +625,42 @@
       });
     }
 
+    async function fetchProfiles() {
+      try {
+        const res = await fetch('/api/profiles');
+        const data = await res.json();
+        const sel = document.getElementById('profile-select');
+        if (sel && Array.isArray(data.profiles)) {
+          sel.innerHTML = data.profiles.map(p => 
+            `<option value="${p.key}" ${p.key === data.active_profile ? 'selected' : ''}>${p.key} (${p.name})</option>`
+          ).join('');
+        }
+      } catch (err) {
+        console.error('Error fetching profiles:', err);
+      }
+    }
+
+    async function switchProfile(profileKey) {
+      try {
+        const res = await fetch('/api/profiles/switch', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ profile_key: profileKey })
+        });
+        const data = await res.json();
+        if (data.success) {
+          fetchStatus();
+          fetchProfiles();
+        } else {
+          alert(data.error || 'Failed to switch profile');
+        }
+      } catch (err) {
+        alert('Error switching profile: ' + err.message);
+      }
+    }
+
     // Initial load and periodic polling
+    fetchProfiles();
     fetchStatus();
     fetchJobs();
     setInterval(fetchStatus, 4000);

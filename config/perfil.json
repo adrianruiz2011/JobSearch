@@ -1,0 +1,49 @@
+{
+  "active_profile": "primary_user",
+  "profiles": {
+    "primary_user": {
+      "user_metadata": {
+        "full_name": "Jose Adrian Ruiz Diaz",
+        "email": "adrian_ruiz@hotmail.com",
+        "phone": "+1-619-844-6317",
+        "location": "Rochester Hills, MI 48307"
+      },
+      "linkedin_auth": {
+        "username": "adrian_ruiz@hotmail.com",
+        "password": "your_secure_password"
+      },
+      "resume_path": "./assets/resumes/latest_resume.pdf",
+      "job_search_tags": [
+        "Manufacturing Lead Services Specialist",
+        "MES Solutions Implementation",
+        "Digital Implementation Specialist",
+        "Automation Engineer",
+        "Senior MES Consultant",
+        "MES Engineer"
+      ],
+      "preferences": {
+        "remote_only": false,
+        "location_radius_miles": 30,
+        "target_zip": "48307"
+      }
+    },
+    "secondary_user": {
+      "user_metadata": {
+        "full_name": "Colleague Name",
+        "email": "colleague@example.com"
+      },
+      "linkedin_auth": {
+        "username": "colleague_email@example.com",
+        "password": "colleague_password"
+      },
+      "resume_path": "./assets/resumes/colleague_resume.pdf",
+      "job_search_tags": [
+        "Project Manager",
+        "Operations Specialist"
+      ],
+      "preferences": {
+        "remote_only": false
+      }
+    }
+  }
+}
