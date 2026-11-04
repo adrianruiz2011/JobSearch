@@ -1,0 +1,264 @@
+# JobSearch Execution Architecture & Runbook
+
+## 1. System Topology
+- **Local Dev / AI Environment:** Antigravity IDE (macOS ARM64, Node 20 LTS, MCP Integration)
+- **Production Host / Execution Server:** Proxmox Ubuntu 24.04 LXC Container (`10.0.0.132`, `ssh root@10.0.0.132`)
+- **AI Server:** Fedora (`10.0.0.226`, `ssh root@10.0.0.226`) — Dedicated Ollama / Local LLM inference host
+- **Single Source of Truth:** `jobs/master_profile.yaml`
+
+---
+
+## 2. Clean Setup & Infrastructure Configuration
+
+This section provides the end-to-end clean setup commands to initialize the AI inference server on Fedora and the UI / MCP / automation stack on Ubuntu.
+
+---
+
+### Part A: Fedora Server (`10.0.0.226`) — AI Server & Qwen Model Setup
+- **Host:** Fedora Linux
+- **SSH Access:** `ssh root@10.0.0.226`
+- **Role:** Dedicated local AI inference host running Ollama with the Qwen model.
+
+#### 1. Install Ollama Cleanly
+Connect via SSH and install the official Ollama runtime:
+```bash
+ssh root@10.0.0.226
+curl -fsSL https://ollama.com/install.sh | sh
+```
+
+#### 2. Configure Network Binding (Allow Remote Connections from Ubuntu)
+By default, Ollama binds only to `127.0.0.1`. Configure systemd to bind to all interfaces:
+```bash
+# Create systemd override directory
+mkdir -p /etc/systemd/system/ollama.service.d
+
+# Configure OLLAMA_HOST to listen on 0.0.0.0:11434
+cat <<EOF > /etc/systemd/system/ollama.service.d/override.conf
+[Service]
+Environment="OLLAMA_HOST=0.0.0.0:11434"
+EOF
+
+# Reload daemon and restart Ollama
+systemctl daemon-reload
+systemctl enable --now ollama
+systemctl restart ollama
+```
+
+#### 3. Open Firewall Port on Fedora
+```bash
+firewall-cmd --permanent --add-port=11434/tcp
+firewall-cmd --reload
+```
+
+#### 4. Pull and Verify Qwen Model
+Pull the recommended high-performance coding and reasoning model:
+```bash
+# Pull Qwen 2.5 Coder 7B Instruct
+ollama pull qwen2.5-coder:7b-instruct
+
+# Quick smoke test inference
+ollama run qwen2.5-coder:7b-instruct "Respond with 'AI Server Ready'"
+```
+
+#### 5. Verify Network Access from Remote Hosts
+From your Mac or the Ubuntu server, test that the API is reachable:
+```bash
+curl http://10.0.0.226:11434/api/tags
+# Expected output includes: {"models":[{"name":"qwen2.5-coder:7b-instruct:latest", ...}]}
+```
+
+---
+
+### Part B: Ubuntu Server (`10.0.0.132`) — UI, MCP Server & Bot Setup
+- **Host:** Proxmox Ubuntu 24.04 LXC Container
+- **SSH Access:** `ssh root@10.0.0.132`
+- **Role:** Automation runner, Headless Chrome CDP, MCP server integration, and Web UI Dashboard.
+
+#### 1. System Packages & Prerequisites
+Ensure Node.js 20 LTS, Chrome, PM2, and PDF compilation tools are installed:
+```bash
+ssh root@10.0.0.132
+
+# Node.js 20 LTS & build essentials
+curl -fsSL https://deb.nodesource.com/setup_20.x | bash -
+apt-get install -y nodejs gcc g++ make tmux pandoc texlive-latex-base texlive-fonts-recommended
+
+# PM2 for process supervision
+npm install -g pm2
+```
+
+#### 2. Headless Chrome CDP (Port 9222)
+Start the headless Chrome session with remote debugging port 9222 inside tmux:
+```bash
+tmux new -s cdp -d "google-chrome --headless=new --remote-debugging-port=9222 --remote-debugging-address=0.0.0.0 --user-data-dir=\"$HOME/.chrome-debug-profile\""
+
+# Verify Chrome CDP is active
+curl -s http://127.0.0.1:9222/json/version
+```
+
+#### 3. MCP Server Configuration
+The bot connects to MCP servers for browser manipulation and external context:
+
+- **Playwright MCP Server:**
+  - Integrated via `@modelcontextprotocol/sdk` and `@playwright/mcp@0.0.76`.
+  - Connects to Chrome via `--cdp-endpoint http://127.0.0.1:9222`.
+  - Exposes 23 tools including `browser_click`, `browser_navigate`, `browser_snapshot`, `browser_type`, `browser_fill_form`.
+
+- **LinkedAPI MCP Server (`linkedapi-mcp`):**
+  ```bash
+  cd /root/auto-apply-bot/linkedapi-mcp || cd /root/linkedapi-mcp
+  npm install
+  npm run build
+  # Entrypoint: dist/index.js
+  ```
+
+- **Figma Context MCP Server (`figma-context-mcp`):**
+  ```bash
+  cd /root/auto-apply-bot/figma-context-mcp || cd /root/figma-context-mcp
+  npm install
+  npm run build
+  # Entrypoint: dist/bin.js
+  ```
+
+#### 4. Web UI Dashboard Setup (Port 3000)
+The web dashboard provides real-time monitoring of job applications, scores, match statuses, and sprint controls:
+```bash
+cd /root/auto-apply-bot
+
+# Install project dependencies
+npm install
+
+# Start Dashboard UI via PM2
+pm2 start "npx tsx server.ts" --name "job-dashboard"
+
+# Ensure PM2 resurrects on reboot
+pm2 save
+pm2 startup
+
+# Verify UI is listening
+curl -s http://127.0.0.1:3000 | grep -i "title" || true
+# Dashboard URL: http://10.0.0.132:3000
+```
+
+#### 5. Project `.env` Configuration (Linking to AI Server)
+Configure `/root/auto-apply-bot/.env` to link directly to the Fedora AI server:
+```bash
+cat << 'EOF' > /root/auto-apply-bot/.env
+# Chrome CDP Endpoint
+CDP_ENDPOINT=http://127.0.0.1:9222
+
+# Dashboard Port
+DASHBOARD_PORT=3000
+
+# AI Server (Fedora @ 10.0.0.226)
+LLM_PROVIDER=ollama
+LLM_AUX_PROVIDER=ollama
+LLM_AUX_MODEL=qwen2.5-coder:7b-instruct
+GEMINI_MODEL=qwen2.5-coder:7b-instruct
+OLLAMA_URL=http://10.0.0.226:11434
+
+# Application Parameters
+DRY_RUN=false
+LIMITE_DIARIO=10
+MAX_POR_EXECUCAO=5
+SCORE_MINIMO=6
+DIAS_POSTAGEM=7
+DELAY_MIN=2000
+DELAY_MAX=5000
+EOF
+```
+
+---
+
+## 3. Installed AI Agent Skills Catalog (`.agents/skills/`)
+
+### Phase 1: LinkedIn Optimization & Content Engineering (`sergebulaev/linkedin-skills`)
+1. **`linkedin-profile-optimizer`**: Comprehensive audit and rewrite of LinkedIn headline, About, Featured, and Experience sections.
+2. **`linkedin-post-writer`**: Drafts high-performing posts using 2026 hook formulas (anaphora, curiosity gaps, time-anchors).
+3. **`linkedin-humanizer`**: Multi-tier audit stripping AI clichés, buzzwords, and repetitive phrasing.
+4. **`linkedin-comment-drafter`**: High-impact commentary on industry leaders' posts.
+5. **`linkedin-reply-handler`**: Rapid, contextual engagement on your own post comments.
+6. **`linkedin-content-planner`**: 7-day editorial scheduling and content clustering.
+7. **`linkedin-hook-extractor`**: Reverse-engineers viral posts into reusable templates.
+8. **`linkedin-interviewer`**: Guided interview extracting raw technical war-stories and metrics.
+9. **`linkedin-repurposer`**: Turns technical docs, incident postmortems, or architecture notes into LinkedIn posts.
+10. **`linkedin-thread-monitor`**: Tracks conversation momentum and detects author replies.
+11. **`linkedin-employee-advocacy`**: Translates team and company milestones into organic personal updates.
+12. **`linkedin-engager-analytics`**: Categorizes who interacts with your posts to target hiring managers and recruiters.
+
+### Phase 2: Design Quality & Aesthetics (`leonxlnx/taste-skill`)
+13. **`design-taste-frontend`**: Anti-slop visual craft engine ensuring web dashboards and portfolio presentations look designed rather than AI-templated.
+
+### Phase 3: Engineering Rigor & Automation (`addyosmani/agent-skills`)
+14. **`interview-me`**: Deep elicitation to extract project requirements without guesswork.
+15. **`spec-driven-development`**: Authoring technical specifications before code changes.
+16. **`planning-and-task-breakdown`**: Breaking workflows into milestone-driven tasks.
+17. **`incremental-implementation`**: Delivering verifiable vertical slices.
+18. **`test-driven-development`**: Automated regression and unit testing.
+19. **`debugging-and-error-recovery`**: Root-cause analysis and log forensics.
+20. **`code-review-and-quality`**: Multi-axis review across security, performance, and structure.
+21. **`code-simplification`**: Keeping scripts and bot routines minimal and maintainable.
+22. **`context-engineering`**: Preserving token efficiency and context focus.
+23. **`observability-and-instrumentation`**: Logging and process diagnostics.
+24. **`performance-optimization`**: Runtime bottlenecks and memory leak mitigation.
+25. **`security-and-hardening`**: Credential protection and vulnerability auditing.
+26. **`api-and-interface-design`**: Clean contract boundaries.
+27. **`ci-cd-and-automation`**: Automated testing and deployment scripts.
+28. **`browser-testing-with-devtools`**: Playwright/Chrome DevTools runtime verification.
+29. **`doubt-driven-development`**: Adversarial stress-testing of assumptions.
+30. **`shipping-and-launch`**: Pre-flight verification checklists.
+31. **`git-workflow-and-versioning`**: Clean git history and branch management.
+32. **`documentation-and-adrs`**: Documenting architectural decisions.
+33. **`deprecation-and-migration`**: Managing version upgrades.
+34. **`source-driven-development`**: Grounding implementations in verified docs.
+35. **`constraint-driven-development`**: Enforcing hard quality and latency thresholds.
+36. **`frontend-ui-engineering`**: Building clean, accessible user interfaces.
+37. **`idea-refine`**: Turning rough concepts into structured plans.
+38. **`using-agent-skills`**: Meta-orchestrator directing skill execution.
+
+---
+
+## 4. MCP Server Integrations
+- **`linkedapi-mcp`**: Cloned and compiled at `linkedapi-mcp/dist/index.js` (see `SETUP_MCP.md` for tokens).
+- **`figma-context-mcp`**: Cloned and compiled at `figma-context-mcp/dist/bin.js` (see `SETUP_MCP.md` for Figma API keys).
+
+---
+
+## 5. Daily Execution Runbook (Ubuntu 10.0.0.132)
+
+### Step 1: Start Chrome CDP Debugging Session
+```bash
+tmux new -s cdp
+google-chrome --headless=new --remote-debugging-port=9222 --remote-debugging-address=0.0.0.0 --user-data-dir="$HOME/.chrome-debug-profile"
+# Detach with: Ctrl+B then D
+```
+
+### Step 2: Verify AI Server & Services Connectivity
+Before launching the sprint, verify that both the Fedora AI Server and the Ubuntu local services are healthy:
+
+1. **Verify Fedora AI Server (Qwen Model):**
+   ```bash
+   curl -s http://10.0.0.226:11434/api/tags | grep -q "qwen2.5-coder:7b-instruct" && echo "✓ AI Server Ready (qwen2.5-coder:7b-instruct)" || echo "✗ AI Server Not Responding"
+   ```
+
+2. **Verify Chrome CDP & Playwright MCP Connection:**
+   ```bash
+   curl -s http://127.0.0.1:9222/json/version | grep -q "webSocketDebuggerUrl" && echo "✓ Chrome CDP Ready" || echo "✗ Chrome CDP Not Found"
+   ```
+
+3. **Verify Web UI Dashboard (PM2):**
+   ```bash
+   pm2 status job-dashboard
+   # Access Web UI in browser: http://10.0.0.132:3000
+   ```
+
+### Step 3: Run Application Sprint
+```bash
+cd /root/auto-apply-bot
+
+# Run single sprint for User 1:
+npm run aplicar -- --once --user 1
+
+# Or run continuous multi-cycle loop:
+npm run start
+```
