@@ -192,3 +192,4 @@ main().catch((err) => {
   console.error("Fatal error starting JobSearch MCP server:", err);
   process.exit(1);
 });
+

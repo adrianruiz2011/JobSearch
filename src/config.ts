@@ -27,3 +27,4 @@ export const CONFIG = {
   // Suitability Threshold
   MIN_SCORE_THRESHOLD: parseFloat(process.env.MIN_SCORE_THRESHOLD || "7.0"),
 };
+

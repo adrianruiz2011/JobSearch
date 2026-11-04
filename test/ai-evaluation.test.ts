@@ -58,3 +58,4 @@ test("AIService strictly rejects on-site job outside Detroit metro area", async 
   assert.strictEqual(evaluation.status, "REJECTED");
   assert.ok(evaluation.score <= 3.0, `Score should be <= 3.0 due to strict location constraint, got ${evaluation.score}`);
 });
+

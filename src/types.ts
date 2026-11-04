@@ -117,3 +117,4 @@ export interface SprintProgress {
   completed_at?: string;
   error?: string;
 }
+

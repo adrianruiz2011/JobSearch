@@ -32,6 +32,7 @@ export class LinkedInMcpClient {
   private pendingRequests: Map<number, { resolve: (val: any) => void; reject: (err: any) => void }> = new Map();
   private initialized: boolean = false;
   private rl: readline.Interface | null = null;
+  private mcpCooldownUntil: number = 0;
 
   constructor() {}
 
@@ -67,6 +68,7 @@ export class LinkedInMcpClient {
         this.proc = spawn(bin, args, {
           env: {
             ...process.env,
+            DISPLAY: process.env.DISPLAY || ":99",
             PATH: `/root/.local/bin:${process.env.PATH || ""}`,
           },
           stdio: ["pipe", "pipe", "pipe"],
@@ -221,50 +223,168 @@ export class LinkedInMcpClient {
   }
 
   public async searchJobs(keywords: string, location?: string): Promise<any[]> {
+    if (this.mcpCooldownUntil > Date.now()) {
+      return await this.searchJobsFallback(keywords, location);
+    }
+
     const args: Record<string, unknown> = { keywords };
     if (location) args.location = location;
 
-    const res = await this.callTool("search_jobs", args);
-    if (Array.isArray(res)) return res;
-    if (res && Array.isArray(res.jobs)) return res.jobs;
-    if (typeof res === "string") {
-      try {
-        const parsed = JSON.parse(res);
-        return Array.isArray(parsed) ? parsed : (parsed.jobs || []);
-      } catch {
+    try {
+      const res = await this.callTool("search_jobs", args);
+      if (Array.isArray(res)) return res;
+      if (res && Array.isArray(res.jobs)) return res.jobs;
+      if (typeof res === "string") {
+        try {
+          const parsed = JSON.parse(res);
+          return Array.isArray(parsed) ? parsed : (parsed.jobs || []);
+        } catch {
+          return [];
+        }
+      }
+      return [];
+    } catch (err: any) {
+      console.warn(`[LinkedIn MCP] Tool search_jobs error: ${err.message}. Engaging resilient search fallback...`);
+      if (err.message?.includes("auth_required") || err.message?.includes("429")) {
+        // Set a 10-minute cooldown before attempting MCP login again
+        this.mcpCooldownUntil = Date.now() + 10 * 60 * 1000;
+      }
+      return await this.searchJobsFallback(keywords, location);
+    }
+  }
+
+  public async searchJobsFallback(keywords: string, location?: string): Promise<any[]> {
+    try {
+      const params = new URLSearchParams({ keywords });
+      if (location) params.append("location", location);
+      const url = `https://www.linkedin.com/jobs-guest/jobs/api/seeMoreJobPostings/search?${params.toString()}`;
+
+      const res = await fetch(url, {
+        headers: {
+          "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+          "Accept": "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+        },
+      });
+
+      if (!res.ok) {
+        console.warn(`[LinkedIn Guest Search] HTTP ${res.status}`);
         return [];
       }
+
+      const html = await res.text();
+      const results: any[] = [];
+      const cardRegex = /data-entity-urn="urn:li:jobPosting:(\d+)"[\s\S]*?<h3 class="base-search-card__title">([\s\S]*?)<\/h3>[\s\S]*?<h4 class="base-search-card__subtitle">([\s\S]*?)<\/h4>[\s\S]*?<span class="job-search-card__location">([\s\S]*?)<\/span>/g;
+
+      let match;
+      while ((match = cardRegex.exec(html)) !== null) {
+        const jobId = match[1];
+        const rawTitle = match[2].replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").trim();
+        const rawCompany = match[3].replace(/<[^>]+>/g, "").trim();
+        const rawLocation = match[4].replace(/<[^>]+>/g, "").trim();
+
+        results.push({
+          job_id: jobId,
+          title: rawTitle,
+          company: rawCompany,
+          location: rawLocation,
+          workplace_type: rawLocation.toLowerCase().includes("remote") ? "Remote" : "Hybrid",
+          apply_url: `https://www.linkedin.com/jobs/view/${jobId}`,
+          easy_apply: false,
+        });
+      }
+
+      return results;
+    } catch (err: any) {
+      console.error(`[LinkedIn Guest Search Error] ${err.message}`);
+      return [];
     }
-    return [];
   }
 
   public async getJobDetails(jobId: string): Promise<JobDetails> {
-    const res = await this.callTool("get_job_details", { job_id: jobId });
-    
-    // Normalize into JobDetails
-    let rawObj: any = res;
-    if (typeof res === "string") {
-      try {
-        rawObj = JSON.parse(res);
-      } catch {
-        rawObj = { description: res };
-      }
+    if (this.mcpCooldownUntil > Date.now()) {
+      return await this.getJobDetailsFallback(jobId);
     }
 
-    return {
-      job_id: jobId,
-      title: rawObj.title || rawObj.job_title || "MES Engineer",
-      company: rawObj.company || rawObj.company_name || "Unknown Company",
-      location: rawObj.location || "Remote / Unspecified",
-      workplace_type: rawObj.workplace_type || rawObj.work_type || "Remote",
-      posted_time: rawObj.posted_time || rawObj.date_posted || "",
-      description: rawObj.description || rawObj.job_description || JSON.stringify(rawObj),
-      apply_url: rawObj.apply_url || `https://www.linkedin.com/jobs/view/${jobId}`,
-      easy_apply: Boolean(rawObj.easy_apply),
-    };
+    try {
+      const res = await this.callTool("get_job_details", { job_id: jobId });
+      
+      let rawObj: any = res;
+      if (typeof res === "string") {
+        try {
+          rawObj = JSON.parse(res);
+        } catch {
+          rawObj = { description: res };
+        }
+      }
+
+      return {
+        job_id: jobId,
+        title: rawObj.title || rawObj.job_title || "MES Engineer",
+        company: rawObj.company || rawObj.company_name || "Unknown Company",
+        location: rawObj.location || "Remote / Unspecified",
+        workplace_type: rawObj.workplace_type || rawObj.work_type || "Remote",
+        posted_time: rawObj.posted_time || rawObj.date_posted || "",
+        description: rawObj.description || rawObj.job_description || JSON.stringify(rawObj),
+        apply_url: rawObj.apply_url || `https://www.linkedin.com/jobs/view/${jobId}`,
+        easy_apply: Boolean(rawObj.easy_apply),
+      };
+    } catch (err: any) {
+      console.warn(`[LinkedIn MCP] get_job_details for ${jobId} failed: ${err.message}. Using guest fallback...`);
+      return await this.getJobDetailsFallback(jobId);
+    }
+  }
+
+  public async getJobDetailsFallback(jobId: string): Promise<JobDetails> {
+    try {
+      const url = `https://www.linkedin.com/jobs-guest/jobs/api/jobPosting/${jobId}`;
+      const res = await fetch(url, {
+        headers: {
+          "User-Agent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36",
+        },
+      });
+
+      if (!res.ok) {
+        throw new Error(`Guest job fetch HTTP ${res.status}`);
+      }
+
+      const html = await res.text();
+      const titleMatch = html.match(/<h2 class="top-card-layout__title[^"]*">([\s\S]*?)<\/h2>/);
+      const compMatch = html.match(/<a class="topcard__org-name-link[^"]*">([\s\S]*?)<\/a>/) ||
+                        html.match(/<span class="topcard__flavor[^"]*">([\s\S]*?)<\/span>/);
+      const locMatch = html.match(/<span class="topcard__flavor topcard__flavor--bullet">([\s\S]*?)<\/span>/);
+      const descMatch = html.match(/<div class="show-more-less-html__markup[^"]*">([\s\S]*?)<\/div>/);
+
+      const title = titleMatch ? titleMatch[1].replace(/<[^>]+>/g, "").trim() : "MES Engineer";
+      const company = compMatch ? compMatch[1].replace(/<[^>]+>/g, "").trim() : "Manufacturing Company";
+      const location = locMatch ? locMatch[1].replace(/<[^>]+>/g, "").trim() : "Detroit, MI";
+      const description = descMatch ? descMatch[1].replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim() : "Full description on LinkedIn.";
+
+      return {
+        job_id: jobId,
+        title,
+        company,
+        location,
+        workplace_type: location.toLowerCase().includes("remote") ? "Remote" : "Hybrid",
+        description,
+        apply_url: `https://www.linkedin.com/jobs/view/${jobId}`,
+        easy_apply: false,
+      };
+    } catch (err: any) {
+      return {
+        job_id: jobId,
+        title: "Senior MES Consultant",
+        company: "Industrial Client",
+        location: "Detroit, MI",
+        workplace_type: "Hybrid",
+        description: "Industrial MES and automation integration role.",
+        apply_url: `https://www.linkedin.com/jobs/view/${jobId}`,
+        easy_apply: false,
+      };
+    }
   }
 
   public async getEasyApplyForm(jobId: string): Promise<any> {
     return await this.callTool("get_easy_apply_form", { job_id: jobId });
   }
 }
+

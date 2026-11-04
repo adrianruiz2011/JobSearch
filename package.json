@@ -10,7 +10,7 @@
     "dev:ui": "tsx src/ui/server.ts",
     "mcp": "tsx src/mcp/server.ts",
     "sprint": "tsx src/cli/run-sprint.ts",
-    "test": "node --test"
+    "test": "tsx --test test/**/*.test.ts"
   },
   "repository": {
     "type": "git",
