@@ -53,18 +53,18 @@ firewall-cmd --reload
 #### 4. Pull and Verify Qwen Model
 Pull the recommended high-performance coding and reasoning model:
 ```bash
-# Pull Qwen 2.5 Coder 7B Instruct
-ollama pull qwen2.5-coder:7b-instruct
+# Pull Qwen 3.5 9B
+ollama pull qwen3.5:9b
 
 # Quick smoke test inference
-ollama run qwen2.5-coder:7b-instruct "Respond with 'AI Server Ready'"
+curl http://10.0.0.226:11434/api/generate -d '{"model": "qwen3.5:9b", "prompt": "Respond with AI Server Ready", "stream": false}'
 ```
 
 #### 5. Verify Network Access from Remote Hosts
 From your Mac or the Ubuntu server, test that the API is reachable:
 ```bash
 curl http://10.0.0.226:11434/api/tags
-# Expected output includes: {"models":[{"name":"qwen2.5-coder:7b-instruct:latest", ...}]}
+# Expected output includes: {"models":[{"name":"qwen3.5:9b", ...}]}
 ```
 
 ---
@@ -153,9 +153,10 @@ DASHBOARD_PORT=3000
 # AI Server (Fedora @ 10.0.0.226)
 LLM_PROVIDER=ollama
 LLM_AUX_PROVIDER=ollama
-LLM_AUX_MODEL=qwen2.5-coder:7b-instruct
-GEMINI_MODEL=qwen2.5-coder:7b-instruct
-OLLAMA_URL=http://10.0.0.226:11434
+LLM_AUX_MODEL=qwen3.5:9b
+GEMINI_MODEL=qwen3.5:9b
+# Use port 11435 for MCP tool-calling (injects think:false for Qwen 3.5) or 11434 for direct Ollama
+OLLAMA_URL=http://10.0.0.226:11435
 
 # Application Parameters
 DRY_RUN=false
@@ -238,7 +239,7 @@ Before launching the sprint, verify that both the Fedora AI Server and the Ubunt
 
 1. **Verify Fedora AI Server (Qwen Model):**
    ```bash
-   curl -s http://10.0.0.226:11434/api/tags | grep -q "qwen2.5-coder:7b-instruct" && echo "✓ AI Server Ready (qwen2.5-coder:7b-instruct)" || echo "✗ AI Server Not Responding"
+   curl -s http://10.0.0.226:11434/api/tags | grep -q "qwen3.5:9b" && echo "✓ AI Server Ready (qwen3.5:9b)" || echo "✗ AI Server Not Responding"
    ```
 
 2. **Verify Chrome CDP & Playwright MCP Connection:**
