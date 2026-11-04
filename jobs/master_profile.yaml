@@ -1,0 +1,132 @@
+candidate:
+  name: "Jose Adrian Ruiz Diaz"
+  title: "Senior MES Consultant / Manufacturing Integration Lead"
+  email: "adrian_ruiz@hotmail.com"
+  phone: "(619) 844-6317"
+  linkedin: "https://www.linkedin.com/in/joseadrian-ruiz"
+  github: "https://github.com/adrianruiz2011"
+  location: "Rochester Hills, MI 48307"
+  years_experience: 16
+  languages:
+    - language: "English"
+      proficiency: "Fluent / Professional Working"
+    - language: "Spanish"
+      proficiency: "Native / Bilingual"
+  education:
+    - degree: "Master of Science in Information Technology Administration and Management"
+      years: "2014 - 2017"
+    - degree: "Bachelor of Science in Computer Software Engineering"
+      years: "2003 - 2008"
+  certifications:
+    - "ITIL Foundation Certification in IT Service Management"
+    - "CompTIA IT Fundamentals"
+    - "Linux Administration"
+
+work_preferences:
+  work_models:
+    - "remote"
+    - "hybrid"
+  target_location: "Rochester Hills, MI 48307 / Detroit Metropolitan Area"
+  strict_location_constraint: "Candidate is strictly based in Rochester Hills, MI. Must be 100% Remote OR Hybrid within Rochester Hills/Detroit metro. REJECT any position requiring on-site outside the Detroit Michigan metropolitan area."
+  salary_expectation: "Competitive / Market Rate / Negotiable"
+  notice_period: "Immediate to 2 weeks"
+  daily_application_limit: 20
+
+skills:
+  mes_platforms:
+    - "GE Proficy MES (Plant Applications, Historian, Operations Hub, CSense)"
+    - "Siemens SIMATIC IT / Opcenter"
+    - "Rockwell FactoryTalk"
+  automation_protocols:
+    - "OPC UA"
+    - "OPC DA"
+    - "Kepware / KepserverEX"
+    - "MQTT"
+    - "Modbus"
+    - "PLC / SCADA Integration"
+  enterprise_integration:
+    - "SAP ERP (PP - Production Planning, MM - Materials Management, QM - Quality Management)"
+    - "Node-RED middleware"
+    - "REST APIs"
+    - "SOAP / Web Services"
+    - "E2E Middleware Testing"
+  databases_and_tools:
+    - "Microsoft SQL Server (T-SQL, Stored Procedures, Views, Triggers)"
+    - "SQL Server Reporting Services (SSRS)"
+    - "Proficy Historian"
+    - "C# / .NET"
+    - "Git / GitHub"
+    - "Jira / Confluence"
+  methodologies:
+    - "Agile / Scrum"
+    - "ITIL Service Management"
+    - "FAT (Factory Acceptance Testing) & SAT (Site Acceptance Testing)"
+    - "5 Whys / Ishikawa Root Cause Analysis"
+    - "ISA-95 / ISA-88 standards"
+
+experience:
+  - company: "Engineering Industries eXcellence"
+    title: "Senior MES Consultant"
+    period: "08/2024 - Present"
+    location: "Remote / Hybrid (Michigan)"
+    highlights:
+      - "Lead consultant on manufacturing implementations and middleware testing bridging shop floor OT with cloud IT systems."
+      - "Designed and executed end-to-end integration testing for Panasonic Energy's EV battery Gigafactory."
+      - "Supported Stellantis stamping and assembly plants with real-time equipment tracking and MES validation."
+      - "Managed traceability and data integrity verification for Ferrero Canada food manufacturing."
+
+  - company: "GE Vernova"
+    title: "Lead Services Specialist - Digital Implementation Services"
+    period: "08/2022 - 08/2024"
+    location: "Remote / Hybrid"
+    highlights:
+      - "Deployed GE Proficy MES suite (Plant Applications, Historian, Operations Hub) across heavy industrial facilities."
+      - "Integrated SAP ERP workflows for automated Bill of Materials (BOM) and Bill of Process (BOP) synchronization."
+      - "Configured Proficy Historian and OPC DA/UA collectors for high-frequency time-series telemetry."
+      - "Built Node-RED data flows and SQL stored procedures to automate batch genealogy and quality records."
+
+  - company: "Geminet Inc"
+    title: "MES Engineer (Siemens SIMATIC IT)"
+    period: "01/2016 - 08/2022"
+    location: "Auburn Hills / Detroit, MI"
+    highlights:
+      - "Executed full-lifecycle Siemens SIMATIC IT MES deployments and version upgrades across tier-1 automotive manufacturing plants."
+      - "Interfaced Allen-Bradley and Siemens PLCs via Kepware KepserverEX OPC servers to track cycle times and scrap rates."
+      - "Architected Kanban replenishment and automated warehouse controls using SQL Server and C# custom extensions."
+      - "Led Factory Acceptance Testing (FAT) and Site Acceptance Testing (SAT) sign-offs with plant leadership."
+
+search_criteria:
+  keywords:
+    - "Senior MES Consultant"
+    - "MES Engineer"
+    - "Manufacturing Systems Engineer"
+    - "Manufacturing Integration Lead"
+    - "Industrial Automation Engineer"
+    - "GE Proficy Engineer"
+    - "Siemens Opcenter Engineer"
+  target_locations:
+    - "Remote"
+    - "Rochester Hills, MI"
+    - "Detroit, MI"
+    - "Auburn Hills, MI"
+    - "Troy, MI"
+  title_blacklist:
+    - "intern"
+    - "internship"
+    - "estagio"
+    - "trainee"
+    - "entry level"
+    - "junior"
+    - "student"
+  company_blacklist: []
+
+ai_scoring_prompt: |
+  You are an expert technical recruiter evaluating job descriptions for Jose Adrian Ruiz Diaz.
+  Adrian is a Senior MES Consultant with 16+ years specializing in GE Proficy, Siemens SIMATIC IT, SAP ERP integration, Kepware, OPC UA, and SQL Server.
+  Location rule: Adrian is based in Rochester Hills, MI 48307. The job MUST be 100% Remote or Hybrid located in Rochester Hills / Auburn Hills / Detroit metro.
+  If the job is strictly on-site or hybrid in any other state or outside the Detroit metro area, matches_constraints MUST be false and score cannot exceed 3/10.
+  Evaluate:
+  1. Score (1-10): Technical alignment with MES, plant automation, manufacturing IT, SCADA/PLC, ERP integration.
+  2. Constraint check: Is it remote or local Detroit hybrid? Is it not an intern/junior role?
+  3. Fit Summary: 2-3 sentences highlighting exact synergies.
+  4. Pitch Angle: What specific experience of Adrian's (e.g. Gigafactory, GE Proficy, SAP integration) will resonate strongest with this employer.

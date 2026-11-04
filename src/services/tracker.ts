@@ -1,0 +1,122 @@
+import fs from "node:fs";
+import path from "node:path";
+import { CONFIG } from "../config.js";
+import { TrackerData, TrackedJob, TrackerStats } from "../types.js";
+
+export class TrackerService {
+  private filePath: string;
+
+  constructor(filePath: string = CONFIG.TRACKER_PATH) {
+    this.filePath = filePath;
+    this.ensureInitialized();
+  }
+
+  private ensureInitialized() {
+    const dir = path.dirname(this.filePath);
+    if (!fs.existsSync(dir)) {
+      fs.mkdirSync(dir, { recursive: true });
+    }
+    if (!fs.existsSync(this.filePath)) {
+      const initial: TrackerData = {
+        version: "1.0",
+        last_updated: new Date().toISOString(),
+        stats: {
+          total_discovered: 0,
+          evaluated: 0,
+          suitable: 0,
+          applied: 0,
+          rejected: 0,
+          skipped: 0,
+          today_applied_count: 0,
+          today_date: new Date().toISOString().slice(0, 10),
+        },
+        jobs: [],
+      };
+      fs.writeFileSync(this.filePath, JSON.stringify(initial, null, 2), "utf8");
+    }
+  }
+
+  public getData(): TrackerData {
+    try {
+      const raw = fs.readFileSync(this.filePath, "utf8");
+      const data = JSON.parse(raw) as TrackerData;
+      this.refreshDailyStats(data);
+      return data;
+    } catch {
+      this.ensureInitialized();
+      return JSON.parse(fs.readFileSync(this.filePath, "utf8"));
+    }
+  }
+
+  public saveData(data: TrackerData): void {
+    data.last_updated = new Date().toISOString();
+    this.recalculateStats(data);
+    fs.writeFileSync(this.filePath, JSON.stringify(data, null, 2), "utf8");
+  }
+
+  public getJob(jobId: string): TrackedJob | undefined {
+    const data = this.getData();
+    return data.jobs.find((j) => j.job_id === jobId);
+  }
+
+  public upsertJob(job: TrackedJob): void {
+    const data = this.getData();
+    const idx = data.jobs.findIndex((j) => j.job_id === job.job_id);
+    if (idx >= 0) {
+      data.jobs[idx] = { ...data.jobs[idx], ...job };
+    } else {
+      data.jobs.unshift(job);
+    }
+    this.saveData(data);
+  }
+
+  public markApplied(jobId: string, notes?: string): boolean {
+    const data = this.getData();
+    const job = data.jobs.find((j) => j.job_id === jobId);
+    if (!job) return false;
+
+    job.status = "APPLIED";
+    job.applied_at = new Date().toISOString();
+    if (notes) job.notes = notes;
+    this.saveData(data);
+    return true;
+  }
+
+  public markSkipped(jobId: string, reason?: string): boolean {
+    const data = this.getData();
+    const job = data.jobs.find((j) => j.job_id === jobId);
+    if (!job) return false;
+
+    job.status = "SKIPPED";
+    if (reason) job.notes = reason;
+    this.saveData(data);
+    return true;
+  }
+
+  private refreshDailyStats(data: TrackerData) {
+    const today = new Date().toISOString().slice(0, 10);
+    if (data.stats.today_date !== today) {
+      data.stats.today_date = today;
+      data.stats.today_applied_count = data.jobs.filter(
+        (j) => j.status === "APPLIED" && j.applied_at?.startsWith(today)
+      ).length;
+    }
+  }
+
+  private recalculateStats(data: TrackerData) {
+    const today = new Date().toISOString().slice(0, 10);
+    const stats: TrackerStats = {
+      total_discovered: data.jobs.length,
+      evaluated: data.jobs.filter((j) => j.evaluation !== undefined).length,
+      suitable: data.jobs.filter((j) => j.status === "SUITABLE").length,
+      applied: data.jobs.filter((j) => j.status === "APPLIED").length,
+      rejected: data.jobs.filter((j) => j.status === "REJECTED").length,
+      skipped: data.jobs.filter((j) => j.status === "SKIPPED").length,
+      today_applied_count: data.jobs.filter(
+        (j) => j.status === "APPLIED" && j.applied_at?.startsWith(today)
+      ).length,
+      today_date: today,
+    };
+    data.stats = stats;
+  }
+}

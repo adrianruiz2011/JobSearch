@@ -1,0 +1,194 @@
+import express from "express";
+import fs from "node:fs";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+import { CONFIG, ROOT_DIR } from "../config.js";
+import { AIService } from "../services/ai.js";
+import { LinkedInMcpClient } from "../services/linkedin.js";
+import { TrackerService } from "../services/tracker.js";
+import { getCandidateProfile } from "../services/profile.js";
+import { SprintOrchestrator } from "../agent/orchestrator.js";
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+const app = express();
+app.use(express.json());
+
+const aiService = new AIService();
+const trackerService = new TrackerService();
+const linkedinClient = new LinkedInMcpClient();
+const orchestrator = new SprintOrchestrator(aiService, linkedinClient, trackerService);
+
+// Serve static frontend files (check dist/ui/public and src/ui/public)
+let publicDir = path.resolve(__dirname, "public");
+if (!fs.existsSync(publicDir)) {
+  publicDir = path.resolve(ROOT_DIR, "src/ui/public");
+}
+app.use(express.static(publicDir));
+
+// System Status API
+app.get("/api/status", async (req, res) => {
+  const aiHealth = await aiService.checkHealth();
+  let linkedinSession = { setup: "unknown", profile: false, cookies: false };
+  try {
+    linkedinSession = await linkedinClient.getSessionStatus();
+  } catch (err: any) {
+    linkedinSession = { setup: "error", error: err.message } as any;
+  }
+
+  const trackerData = trackerService.getData();
+  const profile = getCandidateProfile();
+
+  res.json({
+    ai: {
+      url: CONFIG.AI_SERVER_URL,
+      model: CONFIG.AI_MODEL,
+      status: aiHealth.status,
+      responseTimeMs: aiHealth.responseTimeMs,
+      hardware: "AMD BC-250 APU (Vulkan GPU 100%)",
+    },
+    linkedin: linkedinSession,
+    tracker: trackerData.stats,
+    candidate: {
+      name: profile.candidate.name,
+      title: profile.candidate.title,
+      location: profile.candidate.location,
+      daily_limit: profile.work_preferences.daily_application_limit,
+    },
+    sprint: orchestrator.getProgress(),
+  });
+});
+
+// Profile API
+app.get("/api/profile", (req, res) => {
+  try {
+    const profile = getCandidateProfile();
+    res.json(profile);
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Jobs list API
+app.get("/api/jobs", (req, res) => {
+  try {
+    const { status, minScore } = req.query;
+    const data = trackerService.getData();
+    let jobs = data.jobs;
+
+    if (status && status !== "ALL") {
+      jobs = jobs.filter((j) => j.status === status);
+    }
+
+    if (minScore) {
+      const min = parseFloat(minScore as string);
+      jobs = jobs.filter((j) => (j.evaluation?.score || 0) >= min);
+    }
+
+    res.json({
+      stats: data.stats,
+      jobs,
+    });
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Mark job applied API
+app.post("/api/jobs/:id/apply", (req, res) => {
+  try {
+    const { id } = req.params;
+    const { notes } = req.body;
+    const success = trackerService.markApplied(id, notes);
+    res.json({ success, id });
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Mark job skipped API
+app.post("/api/jobs/:id/skip", (req, res) => {
+  try {
+    const { id } = req.params;
+    const { reason } = req.body;
+    const success = trackerService.markSkipped(id, reason);
+    res.json({ success, id });
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Sprint control APIs
+app.post("/api/sprint/start", async (req, res) => {
+  try {
+    const { keywords, locations, maxJobs } = req.body || {};
+    const progress = await orchestrator.startSprint({ keywords, locations, maxJobs });
+    res.json({ success: true, sprint: progress });
+  } catch (err: any) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+app.post("/api/sprint/stop", (req, res) => {
+  orchestrator.stopSprint();
+  res.json({ success: true, sprint: orchestrator.getProgress() });
+});
+
+app.get("/api/sprint/progress", (req, res) => {
+  res.json(orchestrator.getProgress());
+});
+
+// Manual test scoring API
+app.post("/api/test/score", async (req, res) => {
+  try {
+    const { title, company, location, workplace_type, description } = req.body;
+    const profile = getCandidateProfile();
+    const evaluation = await aiService.evaluateJob(
+      {
+        job_id: "test-" + Date.now(),
+        title: title || "Senior MES Consultant",
+        company: company || "Test Company",
+        location: location || "Detroit, MI",
+        workplace_type: workplace_type || "Hybrid",
+        description: description || "",
+      },
+      profile
+    );
+
+    let tailored = null;
+    if (evaluation.status === "SUITABLE") {
+      tailored = await aiService.tailorApplication(
+        {
+          job_id: "test-" + Date.now(),
+          title: title || "Senior MES Consultant",
+          company: company || "Test Company",
+          location: location || "Detroit, MI",
+          description: description || "",
+        },
+        profile,
+        evaluation
+      );
+    }
+
+    res.json({ evaluation, tailored });
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Fallback to index.html for SPA (Express 5 compatible)
+app.use((req, res) => {
+  res.sendFile(path.resolve(publicDir, "index.html"));
+});
+
+const PORT = CONFIG.PORT;
+const HOST = CONFIG.HOST;
+
+app.listen(PORT, HOST, () => {
+  console.log(`=======================================================`);
+  console.log(`🚀 JobSearch Web UI running at http://${HOST}:${PORT}`);
+  console.log(`🧠 AI Inference Server: ${CONFIG.AI_SERVER_URL} (${CONFIG.AI_MODEL})`);
+  console.log(`📁 Master Profile: ${CONFIG.PROFILE_PATH}`);
+  console.log(`=======================================================`);
+});

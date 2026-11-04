@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JobSearch AI Console | Autonomous Career Agent</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#ecfdf5',
+              500: '#10b981',
+              600: '#059669',
+              900: '#064e3b',
+            },
+            ai: {
+              400: '#a78bfa',
+              500: '#8b5cf6',
+              600: '#7c3aed',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+    }
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 3px;
+    }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen antialiased flex flex-col selection:bg-emerald-500 selection:text-white">
+
+  <!-- Top System Header -->
+  <header class="border-b border-slate-800/80 bg-slate-900/60 backdrop-blur sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
+      <div class="flex items-center space-x-4">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-emerald-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-emerald-500/20 font-bold text-lg text-white">
+          JS
+        </div>
+        <div>
+          <div class="flex items-center space-x-2">
+            <span class="font-bold text-lg tracking-tight text-white">JobSearch AI</span>
+            <span class="text-xs px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 font-medium">Autonomous Ecosystem</span>
+          </div>
+          <p class="text-xs text-slate-400">Jose Adrian Ruiz Diaz • Senior MES & Integration Lead</p>
+        </div>
+      </div>
+
+      <!-- Infrastructure Status Badges -->
+      <div class="hidden md:flex items-center space-x-3 text-xs">
+        <div class="flex items-center space-x-2 px-3 py-1.5 rounded-lg bg-slate-800/80 border border-slate-700/60">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <span class="text-slate-300">GPU AI:</span>
+          <span class="text-emerald-400 font-mono font-medium" id="ai-status">Qwen 3.5 9B (Vulkan)</span>
+        </div>
+        <div class="flex items-center space-x-2 px-3 py-1.5 rounded-lg bg-slate-800/80 border border-slate-700/60">
+          <span class="w-2 h-2 rounded-full bg-blue-400" id="linkedin-dot"></span>
+          <span class="text-slate-300">LinkedIn MCP:</span>
+          <span class="text-blue-400 font-mono font-medium" id="linkedin-status">Active</span>
+        </div>
+        <div class="flex items-center space-x-2 px-3 py-1.5 rounded-lg bg-slate-800/80 border border-slate-700/60">
+          <span class="text-slate-300">Quota:</span>
+          <span class="text-white font-mono font-bold" id="quota-status">0 / 20</span>
+        </div>
+      </div>
+
+      <div class="flex items-center space-x-3">
+        <button onclick="openProfileModal()" class="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white bg-slate-800 hover:bg-slate-700 border border-slate-700 transition">
+          View Profile & Rules
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1 w-full space-y-6">
+
+    <!-- Hero / Metrics Dashboard -->
+    <div class="grid grid-cols-2 md:grid-cols-5 gap-4">
+      <div class="bg-slate-900/60 border border-slate-800/80 rounded-xl p-4 flex flex-col justify-between">
+        <span class="text-xs text-slate-400 font-medium">Total Discovered</span>
+        <div class="flex items-baseline space-x-2 mt-2">
+          <span class="text-2xl font-bold text-white mono" id="stat-total">0</span>
+          <span class="text-xs text-slate-500">jobs</span>
+        </div>
+      </div>
+      <div class="bg-slate-900/60 border border-slate-800/80 rounded-xl p-4 flex flex-col justify-between">
+        <span class="text-xs text-slate-400 font-medium">AI Evaluated</span>
+        <div class="flex items-baseline space-x-2 mt-2">
+          <span class="text-2xl font-bold text-violet-400 mono" id="stat-evaluated">0</span>
+          <span class="text-xs text-slate-500">processed</span>
+        </div>
+      </div>
+      <div class="bg-slate-900/60 border border-emerald-500/20 bg-emerald-950/10 rounded-xl p-4 flex flex-col justify-between">
+        <span class="text-xs text-emerald-400 font-medium">High Match (Suitable)</span>
+        <div class="flex items-baseline space-x-2 mt-2">
+          <span class="text-2xl font-bold text-emerald-400 mono" id="stat-suitable">0</span>
+          <span class="text-xs text-emerald-500/80">≥ 7.0 score</span>
+        </div>
+      </div>
+      <div class="bg-slate-900/60 border border-slate-800/80 rounded-xl p-4 flex flex-col justify-between">
+        <span class="text-xs text-slate-400 font-medium">Applied</span>
+        <div class="flex items-baseline space-x-2 mt-2">
+          <span class="text-2xl font-bold text-sky-400 mono" id="stat-applied">0</span>
+          <span class="text-xs text-slate-500">submitted</span>
+        </div>
+      </div>
+      <div class="bg-slate-900/60 border border-slate-800/80 rounded-xl p-4 flex flex-col justify-between col-span-2 md:col-span-1">
+        <span class="text-xs text-slate-400 font-medium">Daily Limit Today</span>
+        <div class="flex items-baseline space-x-2 mt-2">
+          <span class="text-2xl font-bold text-amber-400 mono" id="stat-today">0</span>
+          <span class="text-xs text-slate-500">/ 20 cap</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sprint Controller Bar -->
+    <div class="bg-gradient-to-r from-slate-900 via-slate-900/90 to-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl flex flex-col md:flex-row items-center justify-between gap-4">
+      <div class="flex-1 space-y-1">
+        <div class="flex items-center space-x-2">
+          <h2 class="text-base font-bold text-white">Automated Opportunity Sprint</h2>
+          <span id="sprint-status-badge" class="text-xs px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700">Idle</span>
+        </div>
+        <p class="text-xs text-slate-400">
+          Executes LinkedIn MCP queries across Detroit Metro / Remote, queries Qwen 3.5 on Vulkan GPU to filter constraints, and prepares custom pitch packages.
+        </p>
+      </div>
+
+      <div class="flex items-center space-x-3 w-full md:w-auto">
+        <button id="btn-start-sprint" onclick="triggerSprint()" class="flex-1 md:flex-none px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white font-semibold text-xs tracking-wide shadow-lg shadow-emerald-600/30 transition flex items-center justify-center space-x-2">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+          <span>Run AI Sprint</span>
+        </button>
+
+        <button id="btn-stop-sprint" onclick="stopSprint()" class="hidden px-4 py-2.5 rounded-xl bg-red-600/20 hover:bg-red-600/30 text-red-400 border border-red-500/30 font-medium text-xs transition">
+          Stop
+        </button>
+
+        <button onclick="toggleTerminal()" class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-medium text-xs border border-slate-700 transition flex items-center space-x-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+          <span id="term-toggle-text">Show Logs</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Live Terminal Box (Collapsible) -->
+    <div id="terminal-container" class="hidden bg-slate-950 border border-slate-800 rounded-xl p-4 shadow-inner">
+      <div class="flex items-center justify-between pb-2 mb-2 border-b border-slate-800 text-xs text-slate-400">
+        <span class="mono">Sprint Execution Stream (Qwen 3.5 & LinkedIn MCP)</span>
+        <button onclick="clearLogs()" class="hover:text-slate-200">Clear</button>
+      </div>
+      <pre id="terminal-output" class="mono text-xs text-emerald-400/90 h-48 overflow-y-auto space-y-1 select-text"></pre>
+    </div>
+
+    <!-- Filter & Search Tabs -->
+    <div class="flex flex-col sm:flex-row items-center justify-between gap-4 pt-2">
+      <div class="flex items-center space-x-2 w-full sm:w-auto overflow-x-auto pb-1 sm:pb-0">
+        <button onclick="filterStatus('SUITABLE')" class="tab-btn px-4 py-2 rounded-lg text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 transition" data-status="SUITABLE">
+          Suitable Matches (<span id="count-tab-suitable">0</span>)
+        </button>
+        <button onclick="filterStatus('ALL')" class="tab-btn px-4 py-2 rounded-lg text-xs font-semibold text-slate-400 hover:text-white bg-slate-900 border border-slate-800 transition" data-status="ALL">
+          All Tracked (<span id="count-tab-all">0</span>)
+        </button>
+        <button onclick="filterStatus('APPLIED')" class="tab-btn px-4 py-2 rounded-lg text-xs font-semibold text-slate-400 hover:text-white bg-slate-900 border border-slate-800 transition" data-status="APPLIED">
+          Applied (<span id="count-tab-applied">0</span>)
+        </button>
+        <button onclick="filterStatus('REJECTED')" class="tab-btn px-4 py-2 rounded-lg text-xs font-semibold text-slate-400 hover:text-white bg-slate-900 border border-slate-800 transition" data-status="REJECTED">
+          Filtered Out (<span id="count-tab-rejected">0</span>)
+        </button>
+      </div>
+
+      <div class="flex items-center space-x-2 w-full sm:w-auto">
+        <input type="text" id="filter-search" oninput="renderJobs()" placeholder="Search title or company..." class="w-full sm:w-64 bg-slate-900 border border-slate-800 text-xs rounded-lg px-3 py-2 text-slate-200 placeholder-slate-500 focus:outline-none focus:border-emerald-500">
+      </div>
+    </div>
+
+    <!-- Jobs Cards / List -->
+    <div id="jobs-container" class="grid grid-cols-1 gap-4">
+      <!-- Injected by JavaScript -->
+    </div>
+
+    <div id="no-jobs" class="hidden text-center py-16 border border-dashed border-slate-800 rounded-2xl">
+      <p class="text-slate-400 text-sm">No jobs match the current filter.</p>
+      <button onclick="triggerSprint()" class="mt-3 px-4 py-2 rounded-lg bg-emerald-600 text-white text-xs font-medium hover:bg-emerald-500">
+        Run Sprint to Find Jobs
+      </button>
+    </div>
+
+  </main>
+
+  <!-- Pitch / Cover Letter Modal -->
+  <div id="pitch-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-3xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="p-5 border-b border-slate-800 flex items-center justify-between">
+        <div>
+          <h3 class="text-base font-bold text-white" id="modal-title">Tailored Application Package</h3>
+          <p class="text-xs text-slate-400" id="modal-subtitle">Crafted by Qwen 3.5 AI</p>
+        </div>
+        <button onclick="closeModal()" class="text-slate-400 hover:text-white">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+        </button>
+      </div>
+      <div class="p-6 overflow-y-auto space-y-6 flex-1 text-xs">
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <span class="font-bold text-emerald-400 uppercase tracking-wider">Tailored Cover Letter</span>
+            <button onclick="copyToClipboard('modal-cover-letter')" class="text-xs text-slate-400 hover:text-white bg-slate-800 px-2.5 py-1 rounded border border-slate-700">Copy</button>
+          </div>
+          <div id="modal-cover-letter" class="bg-slate-950 p-4 rounded-xl border border-slate-800 whitespace-pre-wrap leading-relaxed text-slate-300 select-text"></div>
+        </div>
+
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <span class="font-bold text-sky-400 uppercase tracking-wider">LinkedIn Recruiter Direct Message</span>
+            <button onclick="copyToClipboard('modal-recruiter-msg')" class="text-xs text-slate-400 hover:text-white bg-slate-800 px-2.5 py-1 rounded border border-slate-700">Copy</button>
+          </div>
+          <div id="modal-recruiter-msg" class="bg-slate-950 p-4 rounded-xl border border-slate-800 whitespace-pre-wrap leading-relaxed text-slate-300 select-text"></div>
+        </div>
+
+        <div>
+          <span class="font-bold text-violet-400 uppercase tracking-wider block mb-2">Key Selling Points</span>
+          <ul id="modal-selling-points" class="list-disc list-inside space-y-1 text-slate-300"></ul>
+        </div>
+      </div>
+      <div class="p-4 bg-slate-950 border-t border-slate-800 flex justify-end space-x-3">
+        <a id="modal-apply-link" href="#" target="_blank" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-medium text-xs transition">
+          Open on LinkedIn
+        </a>
+        <button id="modal-mark-applied" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-medium text-xs transition">
+          Mark as Applied
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Profile & Rules Modal -->
+  <div id="profile-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="p-5 border-b border-slate-800 flex items-center justify-between">
+        <h3 class="text-base font-bold text-white">Candidate Profile & Enforced Constraints</h3>
+        <button onclick="closeProfileModal()" class="text-slate-400 hover:text-white">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+        </button>
+      </div>
+      <div class="p-6 overflow-y-auto space-y-4 text-xs select-text">
+        <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-2">
+          <div class="flex justify-between"><span class="text-slate-400">Candidate:</span><span class="font-bold text-white">Jose Adrian Ruiz Diaz</span></div>
+          <div class="flex justify-between"><span class="text-slate-400">Experience:</span><span class="font-bold text-emerald-400">16+ Years (Senior MES Lead)</span></div>
+          <div class="flex justify-between"><span class="text-slate-400">Location:</span><span class="text-white">Rochester Hills, MI 48307</span></div>
+          <div class="flex justify-between"><span class="text-slate-400">Work Preference:</span><span class="text-white font-medium">100% Remote OR Hybrid (Detroit Metro only)</span></div>
+        </div>
+        <div class="bg-amber-950/20 border border-amber-500/30 p-4 rounded-xl text-amber-300 space-y-1">
+          <div class="font-bold flex items-center space-x-1">
+            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path></svg>
+            <span>Strict Hard Constraint Enforced by Qwen 3.5:</span>
+          </div>
+          <p>Any job requiring on-site presence outside the Detroit, MI metropolitan area is rejected immediately with score &le; 3/10.</p>
+        </div>
+        <div>
+          <h4 class="font-bold text-white mb-2">Core Tech Stack</h4>
+          <div class="flex flex-wrap gap-1.5" id="profile-stack-pills">
+            <span class="px-2 py-0.5 rounded bg-slate-800 text-slate-300">GE Proficy MES</span>
+            <span class="px-2 py-0.5 rounded bg-slate-800 text-slate-300">Siemens SIMATIC IT</span>
+            <span class="px-2 py-0.5 rounded bg-slate-800 text-slate-300">SAP ERP (PP/MM/QM)</span>
+            <span class="px-2 py-0.5 rounded bg-slate-800 text-slate-300">Kepware KepserverEX</span>
+            <span class="px-2 py-0.5 rounded bg-slate-800 text-slate-300">OPC UA / DA</span>
+            <span class="px-2 py-0.5 rounded bg-slate-800 text-slate-300">Proficy Historian</span>
+            <span class="px-2 py-0.5 rounded bg-slate-800 text-slate-300">Node-RED</span>
+            <span class="px-2 py-0.5 rounded bg-slate-800 text-slate-300">Microsoft SQL Server</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let state = {
+      jobs: [],
+      currentFilter: 'SUITABLE',
+      status: {},
+      isTerminalOpen: false
+    };
+
+    async function fetchStatus() {
+      try {
+        const res = await fetch('/api/status');
+        const data = await res.json();
+        state.status = data;
+        
+        // Update header badges
+        if (data.ai) {
+          document.getElementById('ai-status').textContent = `${data.ai.model} (${data.ai.status === 'ok' ? 'Ready' : 'Down'})`;
+        }
+        if (data.linkedin) {
+          const isReady = data.linkedin.setup === 'ready' || data.linkedin.cookies === true;
+          document.getElementById('linkedin-status').textContent = isReady ? 'Ready' : 'Connected';
+          document.getElementById('linkedin-dot').className = `w-2 h-2 rounded-full ${isReady ? 'bg-emerald-400' : 'bg-amber-400'}`;
+        }
+        if (data.tracker) {
+          document.getElementById('quota-status').textContent = `${data.tracker.today_applied_count || 0} / ${data.candidate.daily_limit || 20}`;
+          document.getElementById('stat-total').textContent = data.tracker.total_discovered || 0;
+          document.getElementById('stat-evaluated').textContent = data.tracker.evaluated || 0;
+          document.getElementById('stat-suitable').textContent = data.tracker.suitable || 0;
+          document.getElementById('stat-applied').textContent = data.tracker.applied || 0;
+          document.getElementById('stat-today').textContent = data.tracker.today_applied_count || 0;
+
+          document.getElementById('count-tab-suitable').textContent = data.tracker.suitable || 0;
+          document.getElementById('count-tab-all').textContent = data.tracker.total_discovered || 0;
+          document.getElementById('count-tab-applied').textContent = data.tracker.applied || 0;
+          document.getElementById('count-tab-rejected').textContent = data.tracker.rejected || 0;
+        }
+
+        // Sprint status
+        if (data.sprint) {
+          const badge = document.getElementById('sprint-status-badge');
+          const btnStart = document.getElementById('btn-start-sprint');
+          const btnStop = document.getElementById('btn-stop-sprint');
+          if (data.sprint.status === 'running') {
+            badge.textContent = `Running: ${data.sprint.current_keyword || ''} (${data.sprint.processed_count} evaluated)`;
+            badge.className = 'text-xs px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 animate-pulse';
+            btnStart.classList.add('hidden');
+            btnStop.classList.remove('hidden');
+          } else {
+            badge.textContent = data.sprint.status === 'completed' ? 'Completed' : 'Idle';
+            badge.className = 'text-xs px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700';
+            btnStart.classList.remove('hidden');
+            btnStop.classList.add('hidden');
+          }
+
+          if (data.sprint.logs && data.sprint.logs.length) {
+            const out = document.getElementById('terminal-output');
+            out.textContent = data.sprint.logs.join('\n');
+            out.scrollTop = out.scrollHeight;
+          }
+        }
+      } catch (err) {
+        console.error('Error fetching status:', err);
+      }
+    }
+
+    async function fetchJobs() {
+      try {
+        const res = await fetch('/api/jobs');
+        const data = await res.json();
+        state.jobs = data.jobs || [];
+        renderJobs();
+      } catch (err) {
+        console.error('Error fetching jobs:', err);
+      }
+    }
+
+    function filterStatus(status) {
+      state.currentFilter = status;
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        if (btn.getAttribute('data-status') === status) {
+          btn.className = 'tab-btn px-4 py-2 rounded-lg text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 transition';
+        } else {
+          btn.className = 'tab-btn px-4 py-2 rounded-lg text-xs font-semibold text-slate-400 hover:text-white bg-slate-900 border border-slate-800 transition';
+        }
+      });
+      renderJobs();
+    }
+
+    function renderJobs() {
+      const container = document.getElementById('jobs-container');
+      const noJobs = document.getElementById('no-jobs');
+      const query = document.getElementById('filter-search').value.toLowerCase();
+
+      let filtered = state.jobs.filter(j => {
+        if (state.currentFilter !== 'ALL' && j.status !== state.currentFilter) {
+          return false;
+        }
+        if (query) {
+          const matchTitle = (j.title || '').toLowerCase().includes(query);
+          const matchCompany = (j.company || '').toLowerCase().includes(query);
+          return matchTitle || matchCompany;
+        }
+        return true;
+      });
+
+      if (filtered.length === 0) {
+        container.innerHTML = '';
+        noJobs.classList.remove('hidden');
+        return;
+      }
+      noJobs.classList.add('hidden');
+
+      container.innerHTML = filtered.map(job => {
+        const score = job.evaluation?.score || 0;
+        let scoreClass = 'bg-slate-800 text-slate-400 border-slate-700';
+        if (score >= 8.0) scoreClass = 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30';
+        else if (score >= 6.5) scoreClass = 'bg-blue-500/10 text-blue-400 border-blue-500/30';
+        else if (score > 0) scoreClass = 'bg-amber-500/10 text-amber-400 border-amber-500/30';
+
+        const prosList = (job.evaluation?.pros || []).map(p => `<li>${p}</li>`).join('');
+
+        return `
+          <div class="bg-slate-900/60 border border-slate-800/80 hover:border-slate-700 rounded-2xl p-5 transition space-y-4">
+            <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+              <div class="space-y-1">
+                <div class="flex items-center space-x-2">
+                  <h3 class="font-bold text-base text-white hover:text-emerald-400 transition cursor-pointer" onclick="openPitchModal('${job.job_id}')">
+                    ${job.title}
+                  </h3>
+                  <span class="text-[11px] px-2 py-0.5 rounded-full ${scoreClass} font-mono font-bold border">
+                    ${score > 0 ? score.toFixed(1) + ' / 10' : 'Unscored'}
+                  </span>
+                </div>
+                <div class="flex flex-wrap items-center gap-2 text-xs text-slate-400">
+                  <span class="font-medium text-slate-200">${job.company}</span>
+                  <span>•</span>
+                  <span>${job.location}</span>
+                  <span>•</span>
+                  <span class="px-2 py-0.5 rounded bg-slate-800 text-slate-300">${job.workplace_type || 'Remote'}</span>
+                  ${job.easy_apply ? '<span class="px-2 py-0.5 rounded bg-blue-500/10 text-blue-400 border border-blue-500/30">Easy Apply</span>' : ''}
+                </div>
+              </div>
+
+              <div class="flex items-center space-x-2">
+                ${job.tailored ? `
+                  <button onclick="openPitchModal('${job.job_id}')" class="px-3 py-1.5 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/30 text-xs font-medium transition flex items-center space-x-1">
+                    <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                    <span>View Pitch</span>
+                  </button>
+                ` : ''}
+                <a href="${job.apply_url || 'https://www.linkedin.com/jobs/view/' + job.job_id}" target="_blank" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium border border-slate-700 transition">
+                  LinkedIn ↗
+                </a>
+                ${job.status !== 'APPLIED' ? `
+                  <button onclick="markApplied('${job.job_id}')" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium border border-slate-700 transition">
+                    Mark Applied
+                  </button>
+                ` : '<span class="text-xs text-sky-400 font-semibold px-2 py-1">Applied ✓</span>'}
+              </div>
+            </div>
+
+            ${job.evaluation ? `
+              <div class="bg-slate-950/70 p-3.5 rounded-xl border border-slate-800/80 text-xs space-y-2">
+                <div class="text-slate-300">
+                  <span class="text-slate-400 font-medium">Fit Summary:</span> ${job.evaluation.fit_summary}
+                </div>
+                ${job.evaluation.pitch_angle ? `
+                  <div class="text-emerald-400/90 font-medium">
+                    <span class="text-slate-400 font-normal">Strategic Angle:</span> ${job.evaluation.pitch_angle}
+                  </div>
+                ` : ''}
+                ${prosList ? `
+                  <div class="pt-1">
+                    <span class="text-slate-400 font-normal block mb-1">Key Alignments:</span>
+                    <ul class="list-disc list-inside text-slate-300 space-y-0.5">${prosList}</ul>
+                  </div>
+                ` : ''}
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function triggerSprint() {
+      try {
+        await fetch('/api/sprint/start', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ maxJobs: 15 })
+        });
+        if (!state.isTerminalOpen) toggleTerminal();
+        fetchStatus();
+      } catch (err) {
+        alert('Sprint start error: ' + err.message);
+      }
+    }
+
+    async function stopSprint() {
+      try {
+        await fetch('/api/sprint/stop', { method: 'POST' });
+        fetchStatus();
+      } catch (err) {
+        alert('Error: ' + err.message);
+      }
+    }
+
+    async function markApplied(jobId) {
+      try {
+        await fetch(`/api/jobs/${jobId}/apply`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ notes: 'Applied via Web UI' })
+        });
+        fetchStatus();
+        fetchJobs();
+      } catch (err) {
+        alert('Error: ' + err.message);
+      }
+    }
+
+    function toggleTerminal() {
+      const el = document.getElementById('terminal-container');
+      const text = document.getElementById('term-toggle-text');
+      state.isTerminalOpen = !state.isTerminalOpen;
+      if (state.isTerminalOpen) {
+        el.classList.remove('hidden');
+        text.textContent = 'Hide Logs';
+      } else {
+        el.classList.add('hidden');
+        text.textContent = 'Show Logs';
+      }
+    }
+
+    function clearLogs() {
+      document.getElementById('terminal-output').textContent = '';
+    }
+
+    function openPitchModal(jobId) {
+      const job = state.jobs.find(j => j.job_id === jobId);
+      if (!job) return;
+
+      document.getElementById('modal-title').textContent = `${job.title} • ${job.company}`;
+      document.getElementById('modal-subtitle').textContent = `Match Score: ${(job.evaluation?.score || 0).toFixed(1)} / 10 • ${job.location}`;
+      document.getElementById('modal-cover-letter').textContent = job.tailored?.cover_letter || 'No tailored cover letter generated.';
+      document.getElementById('modal-recruiter-msg').textContent = job.tailored?.recruiter_message || 'No tailored message generated.';
+      
+      const selling = (job.tailored?.key_selling_points || []).map(p => `<li>${p}</li>`).join('');
+      document.getElementById('modal-selling-points').innerHTML = selling || '<li>Senior MES Leadership</li>';
+
+      const applyLink = document.getElementById('modal-apply-link');
+      applyLink.href = job.apply_url || `https://www.linkedin.com/jobs/view/${job.job_id}`;
+
+      const markBtn = document.getElementById('modal-mark-applied');
+      markBtn.onclick = () => {
+        markApplied(job.job_id);
+        closeModal();
+      };
+
+      document.getElementById('pitch-modal').classList.remove('hidden');
+    }
+
+    function closeModal() {
+      document.getElementById('pitch-modal').classList.add('hidden');
+    }
+
+    function openProfileModal() {
+      document.getElementById('profile-modal').classList.remove('hidden');
+    }
+
+    function closeProfileModal() {
+      document.getElementById('profile-modal').classList.add('hidden');
+    }
+
+    function copyToClipboard(elementId) {
+      const text = document.getElementById(elementId).textContent;
+      navigator.clipboard.writeText(text).then(() => {
+        alert('Copied to clipboard!');
+      });
+    }
+
+    // Initial load and periodic polling
+    fetchStatus();
+    fetchJobs();
+    setInterval(fetchStatus, 4000);
+    setInterval(fetchJobs, 10000);
+  </script>
+</body>
+</html>
