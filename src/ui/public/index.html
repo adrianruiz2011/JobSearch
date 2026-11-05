@@ -484,6 +484,53 @@
                 </div>
               </div>
             </div>
+
+            <!-- AI Resume Review & Auto-Update Engine Card (FR-AI-01, FR-AI-02, FR-AI-03, FR-AI-04) -->
+            <div class="mt-4 pt-3 border-t border-slate-800 bg-slate-900/90 rounded-xl p-4 border border-violet-500/20 space-y-3">
+              <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-2">
+                  <span class="text-sm">✨</span>
+                  <h5 class="text-xs font-bold text-violet-300">AI Resume Review & Auto-Update Engine</h5>
+                </div>
+                <span class="text-[10px] px-2 py-0.5 rounded-full bg-violet-500/10 text-violet-400 border border-violet-500/30 font-medium">Qwen 3.5 Vulkan GPU</span>
+              </div>
+
+              <!-- Mode Selection -->
+              <div class="space-y-1.5">
+                <label class="block text-slate-300 text-[11px] font-medium">Execution Mode:</label>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                  <label class="flex items-start space-x-2 p-2.5 rounded-lg bg-slate-950 border border-slate-800 hover:border-violet-500/50 cursor-pointer transition">
+                    <input type="radio" name="ai-resume-mode" value="recommend" checked class="mt-0.5 text-violet-600 focus:ring-0">
+                    <div>
+                      <span class="block text-white text-xs font-semibold">Mode A: Review & Recommend</span>
+                      <span class="block text-slate-400 text-[10px] leading-tight">Identify gaps, missing keywords, and formatting flaws with structured recommendations report.</span>
+                    </div>
+                  </label>
+                  <label class="flex items-start space-x-2 p-2.5 rounded-lg bg-slate-950 border border-slate-800 hover:border-violet-500/50 cursor-pointer transition">
+                    <input type="radio" name="ai-resume-mode" value="autoupdate" class="mt-0.5 text-violet-600 focus:ring-0">
+                    <div>
+                      <span class="block text-white text-xs font-semibold">Mode B: Auto-Update</span>
+                      <span class="block text-slate-400 text-[10px] leading-tight">Programmatically rewrite & compile a fresh ATS-optimized PDF in assets/resumes/optimized/.</span>
+                    </div>
+                  </label>
+                </div>
+              </div>
+
+              <!-- Target Job Description Benchmark (Optional) -->
+              <div class="space-y-1">
+                <label class="block text-slate-400 text-[11px]">Target Job Benchmark (Optional):</label>
+                <textarea id="ai-resume-benchmark-desc" rows="2" placeholder="Optional: Paste a job description to cross-reference against, or leave blank to evaluate against active search tags..." class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-[11px] text-slate-200 placeholder-slate-500 focus:outline-none focus:border-violet-500 resize-none"></textarea>
+              </div>
+
+              <!-- Action Trigger -->
+              <div class="flex items-center justify-between pt-1">
+                <span id="ai-resume-status-text" class="text-[11px] text-slate-400 italic">Ready to evaluate resume.</span>
+                <button id="btn-run-resume-ai" onclick="runResumeAIEngine()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white font-bold text-xs shadow-lg shadow-violet-600/30 transition flex items-center space-x-1.5">
+                  <span id="ai-btn-icon">⚡</span>
+                  <span id="ai-btn-text">Run AI Resume Engine</span>
+                </button>
+              </div>
+            </div>
           </div>
         </div>
 
@@ -501,6 +548,117 @@
             <span>Save & Apply Preferences</span>
           </button>
         </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- AI Resume Audit & Report Modal -->
+  <div id="resume-report-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-3xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
+      <!-- Modal Header -->
+      <div class="p-5 border-b border-slate-800 flex items-center justify-between bg-slate-900/90">
+        <div class="flex items-center space-x-3">
+          <div class="w-9 h-9 rounded-xl bg-violet-500/10 border border-violet-500/30 flex items-center justify-center text-violet-400 font-bold">
+            📊
+          </div>
+          <div>
+            <h3 class="text-base font-bold text-white">AI Resume ATS Audit & Alignment Report</h3>
+            <p class="text-xs text-slate-400" id="report-modal-subtitle">Evaluated by Qwen 3.5 AI</p>
+          </div>
+        </div>
+        <button onclick="closeResumeReportModal()" class="text-slate-400 hover:text-white transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="p-6 overflow-y-auto space-y-5 flex-1 text-xs">
+        <!-- Score Card -->
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 flex flex-col items-center justify-center text-center">
+            <span class="text-slate-400 text-xs">ATS Compatibility Score</span>
+            <span id="report-ats-score" class="text-3xl font-extrabold text-emerald-400 font-mono mt-1">92 / 100</span>
+          </div>
+          <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 flex flex-col justify-center sm:col-span-2 space-y-1">
+            <span class="text-slate-400 text-xs font-semibold uppercase tracking-wider">Executive Assessment</span>
+            <p id="report-exec-summary" class="text-slate-200 text-xs leading-relaxed"></p>
+          </div>
+        </div>
+
+        <!-- Mode B Optimized Artifact Callout (if autoupdate) -->
+        <div id="report-optimized-callout" class="hidden bg-emerald-950/20 border border-emerald-500/30 p-4 rounded-xl space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center space-x-2">
+              <span class="text-emerald-400 text-base">✨</span>
+              <span class="font-bold text-white text-xs">Fresh ATS-Optimized Resume Generated (Mode B)</span>
+            </div>
+            <span class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-mono">assets/resumes/optimized/</span>
+          </div>
+          <p class="text-slate-300 text-xs">
+            A newly structured, keyword-infused PDF resume has been compiled without altering your original master document.
+          </p>
+          <div class="flex flex-wrap items-center gap-2 pt-1">
+            <a id="btn-download-optimized" href="#" target="_blank" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs transition flex items-center space-x-1.5">
+              <span>👁️</span>
+              <span>Preview / Download Optimized PDF</span>
+            </a>
+            <button id="btn-apply-optimized-profile" onclick="applyOptimizedAsActive()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-medium transition">
+              📌 Set as Active Profile Resume
+            </button>
+          </div>
+        </div>
+
+        <!-- Keywords Matrix -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-2">
+            <span class="font-bold text-emerald-400 text-xs flex items-center space-x-1">
+              <span>✅</span>
+              <span>Matched Active Search Tags</span>
+            </span>
+            <div id="report-matched-tags" class="flex flex-wrap gap-1.5 pt-1"></div>
+          </div>
+          <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-2">
+            <span class="font-bold text-amber-400 text-xs flex items-center space-x-1">
+              <span>⚠️</span>
+              <span>Missing Critical Industry Keywords</span>
+            </span>
+            <div id="report-missing-keywords" class="flex flex-wrap gap-1.5 pt-1"></div>
+          </div>
+        </div>
+
+        <!-- Formatting & Flaws -->
+        <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-2">
+          <span class="font-bold text-slate-300 text-xs flex items-center space-x-1">
+            <span>🔍</span>
+            <span>Formatting & Structure Findings</span>
+          </span>
+          <ul id="report-flaws-list" class="list-disc list-inside space-y-1 text-slate-300"></ul>
+        </div>
+
+        <!-- Recommendations Table / Cards -->
+        <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-3">
+          <span class="font-bold text-sky-400 text-xs flex items-center space-x-1">
+            <span>💡</span>
+            <span>Actionable Section Recommendations</span>
+          </span>
+          <div id="report-recommendations-list" class="space-y-2"></div>
+        </div>
+
+        <!-- Full Markdown View -->
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-slate-400 font-semibold text-xs">Full Markdown Audit Log</span>
+            <button onclick="copyToClipboard('report-markdown-raw')" class="text-xs text-slate-400 hover:text-white bg-slate-800 px-2.5 py-1 rounded border border-slate-700">Copy Markdown</button>
+          </div>
+          <pre id="report-markdown-raw" class="bg-slate-950 p-4 rounded-xl border border-slate-800 text-slate-300 font-mono text-[11px] max-h-48 overflow-y-auto whitespace-pre-wrap select-text"></pre>
+        </div>
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="p-4 bg-slate-950 border-t border-slate-800 flex justify-end space-x-3">
+        <button onclick="closeResumeReportModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium border border-slate-700 transition">
+          Close Report
+        </button>
       </div>
     </div>
   </div>
@@ -1150,6 +1308,134 @@
         statusMsg.textContent = 'Network error: ' + err.message;
         statusMsg.className = 'text-xs text-red-400 font-medium';
       }
+    }
+
+    // AI Resume Review & Auto-Update Engine Controller (FR-AI-01, FR-AI-02, FR-AI-03, FR-AI-04)
+    let currentOptimizedFilePath = null;
+
+    async function runResumeAIEngine() {
+      const mode = document.querySelector('input[name="ai-resume-mode"]:checked')?.value || 'recommend';
+      const benchmarkDesc = document.getElementById('ai-resume-benchmark-desc').value.trim();
+      const resumePath = document.getElementById('pref-resume-path').value.trim();
+
+      const btn = document.getElementById('btn-run-resume-ai');
+      const btnIcon = document.getElementById('ai-btn-icon');
+      const btnText = document.getElementById('ai-btn-text');
+      const statusText = document.getElementById('ai-resume-status-text');
+
+      btn.disabled = true;
+      btn.classList.add('opacity-70', 'cursor-not-allowed');
+      btnIcon.textContent = '⏳';
+      btnText.textContent = mode === 'autoupdate' ? 'Compiling Optimized Resume...' : 'Reviewing with Qwen 3.5...';
+      statusText.textContent = 'Parsing text & analyzing ATS compatibility on Vulkan GPU...';
+      statusText.className = 'text-[11px] text-violet-400 font-semibold animate-pulse';
+
+      try {
+        const res = await fetch('/api/resumes/process', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            profileKey: editingProfileKey,
+            resumePath: resumePath,
+            mode: mode,
+            targetJobDesc: benchmarkDesc,
+          })
+        });
+
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          throw new Error(data.error || 'Failed to process resume');
+        }
+
+        displayResumeReport(data);
+
+        statusText.textContent = mode === 'autoupdate' ? '✓ Fresh optimized resume compiled!' : '✓ Review complete!';
+        statusText.className = 'text-[11px] text-emerald-400 font-bold';
+      } catch (err) {
+        alert('Resume Engine Error: ' + err.message);
+        statusText.textContent = 'Error: ' + err.message;
+        statusText.className = 'text-[11px] text-red-400 font-medium';
+      } finally {
+        btn.disabled = false;
+        btn.classList.remove('opacity-70', 'cursor-not-allowed');
+        btnIcon.textContent = '⚡';
+        btnText.textContent = 'Run AI Resume Engine';
+      }
+    }
+
+    function displayResumeReport(data) {
+      const report = data.report;
+      document.getElementById('report-modal-subtitle').textContent = 
+        `${report.candidate_name} • ${report.source_file} (${data.format.toUpperCase()}, ${data.word_count} words)`;
+
+      const scoreEl = document.getElementById('report-ats-score');
+      scoreEl.textContent = `${report.ats_score} / 100`;
+      if (report.ats_score >= 85) scoreEl.className = 'text-3xl font-extrabold text-emerald-400 font-mono mt-1';
+      else if (report.ats_score >= 70) scoreEl.className = 'text-3xl font-extrabold text-sky-400 font-mono mt-1';
+      else scoreEl.className = 'text-3xl font-extrabold text-amber-400 font-mono mt-1';
+
+      document.getElementById('report-exec-summary').textContent = report.executive_summary;
+
+      // Matched tags
+      const matchedCont = document.getElementById('report-matched-tags');
+      matchedCont.innerHTML = (report.matched_tags || []).length > 0
+        ? report.matched_tags.map(t => `<span class="px-2 py-0.5 rounded bg-emerald-500/10 text-emerald-300 border border-emerald-500/30 text-[11px] font-medium">${t}</span>`).join('')
+        : '<span class="text-slate-400 text-[11px]">No matching tags in resume text.</span>';
+
+      // Missing keywords
+      const missingCont = document.getElementById('report-missing-keywords');
+      missingCont.innerHTML = (report.missing_keywords || []).length > 0
+        ? report.missing_keywords.map(k => `<span class="px-2 py-0.5 rounded bg-amber-500/10 text-amber-300 border border-amber-500/30 text-[11px] font-medium">+ ${k}</span>`).join('')
+        : '<span class="text-slate-400 text-[11px]">No critical keywords missing!</span>';
+
+      // Flaws
+      const flawsList = document.getElementById('report-flaws-list');
+      flawsList.innerHTML = (report.formatting_flaws || []).length > 0
+        ? report.formatting_flaws.map(f => `<li>${f}</li>`).join('')
+        : '<li>No structural flaws detected.</li>';
+
+      // Recommendations
+      const recsList = document.getElementById('report-recommendations-list');
+      recsList.innerHTML = (report.recommendations || []).map(r => `
+        <div class="bg-slate-900/80 p-3 rounded-lg border border-slate-800 space-y-1">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-white text-[11px]">${r.section}</span>
+            <span class="text-[10px] text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/20">Recommendation</span>
+          </div>
+          <p class="text-slate-400 text-[11px]"><strong class="text-slate-300">Finding:</strong> ${r.finding}</p>
+          <p class="text-emerald-300 text-[11px]"><strong class="text-emerald-400">Action:</strong> ${r.suggestion}</p>
+        </div>
+      `).join('');
+
+      // Raw Markdown
+      document.getElementById('report-markdown-raw').textContent = report.markdown_report || '';
+
+      // Mode B Callout
+      const optCallout = document.getElementById('report-optimized-callout');
+      if (data.mode === 'autoupdate' && data.optimized_filename) {
+        currentOptimizedFilePath = data.optimized_file_path;
+        document.getElementById('btn-download-optimized').href = `/api/resumes/optimized/${data.optimized_filename}`;
+        optCallout.classList.remove('hidden');
+      } else {
+        optCallout.classList.add('hidden');
+        currentOptimizedFilePath = null;
+      }
+
+      document.getElementById('resume-report-modal').classList.remove('hidden');
+    }
+
+    function closeResumeReportModal() {
+      document.getElementById('resume-report-modal').classList.add('hidden');
+    }
+
+    async function applyOptimizedAsActive() {
+      if (!currentOptimizedFilePath) return;
+      document.getElementById('pref-resume-path').value = currentOptimizedFilePath;
+      await fetchStoredResumes(currentOptimizedFilePath);
+      checkResumeVerification();
+      await saveProfilePreferences();
+      alert(`Optimized resume set as active: ${currentOptimizedFilePath}`);
+      closeResumeReportModal();
     }
 
     function copyToClipboard(elementId) {

@@ -140,6 +140,7 @@ export interface UserPreferences {
   target_zip?: string;
   target_city_state?: string;
   daily_application_limit?: number;
+  ai_mode?: "recommend" | "autoupdate";
   [key: string]: any;
 }
 
@@ -149,6 +150,7 @@ export interface UserProfileConfig {
   resume_path: string;
   job_search_tags: string[];
   preferences: UserPreferences;
+  ai_mode?: "recommend" | "autoupdate";
 }
 
 export interface MultiUserProfileConfig {
@@ -161,5 +163,57 @@ export interface ActiveUserProfile extends UserProfileConfig {
   resolved_resume_path: string;
   resume_exists: boolean;
 }
+
+// Resume AI Review & Optimization Types
+export type ResumeAIMode = "recommend" | "autoupdate";
+
+export interface ResumeRecommendation {
+  section: string;
+  finding: string;
+  suggestion: string;
+}
+
+export interface ResumeReviewReport {
+  timestamp: string;
+  candidate_name: string;
+  source_file: string;
+  ai_mode: ResumeAIMode;
+  ats_score: number; // 0 - 100
+  matched_tags: string[];
+  missing_keywords: string[];
+  formatting_flaws: string[];
+  strengths: string[];
+  recommendations: ResumeRecommendation[];
+  executive_summary: string;
+  optimized_file_path?: string;
+  markdown_report: string;
+}
+
+export interface OptimizedResumeData {
+  full_name: string;
+  title: string;
+  contact: {
+    email: string;
+    phone: string;
+    location: string;
+    linkedin?: string;
+  };
+  summary: string;
+  core_competencies: string[];
+  experience: Array<{
+    title: string;
+    company: string;
+    period: string;
+    location?: string;
+    bullets: string[];
+  }>;
+  education: Array<{
+    degree: string;
+    institution?: string;
+    year?: string;
+  }>;
+  certifications: string[];
+}
+
 
 

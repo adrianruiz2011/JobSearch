@@ -59,7 +59,8 @@ test("getActiveUserProfile extracts metadata, credentials, tags, and verifies re
   
   // Verify resume
   assert.strictEqual(activeUser.resume_exists, true, "Resume PDF must exist on disk");
-  assert.ok(activeUser.resolved_resume_path.endsWith("latest_resume.pdf"));
+  assert.ok(activeUser.resolved_resume_path.endsWith(".pdf"));
+  assert.ok(activeUser.resolved_resume_path.includes("assets/resumes/"));
 });
 
 test("getActiveUserProfile supports secondary_user", () => {

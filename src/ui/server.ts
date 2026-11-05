@@ -9,6 +9,8 @@ import { TrackerService } from "../services/tracker.js";
 import { getCandidateProfile } from "../services/profile.js";
 import { SprintOrchestrator } from "../agent/orchestrator.js";
 import { getActiveUserProfile, loadMultiUserConfig, setActiveProfile, updateUserProfile } from "../configLoader.js";
+import { extractResumeText } from "../services/resumeParser.js";
+import { ResumeEngine } from "../services/resumeEngine.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -18,6 +20,7 @@ app.use(express.json({ limit: "50mb" }));
 app.use(express.urlencoded({ extended: true, limit: "50mb" }));
 
 const aiService = new AIService();
+const resumeEngine = new ResumeEngine(aiService);
 const trackerService = new TrackerService();
 const linkedinClient = new LinkedInMcpClient();
 const orchestrator = new SprintOrchestrator(aiService, linkedinClient, trackerService);
@@ -207,6 +210,109 @@ app.get("/api/resumes/download/:filename", (req, res) => {
     fs.createReadStream(fullPath).pipe(res);
   } catch (err: any) {
     res.status(500).send("Error reading file: " + err.message);
+  }
+});
+
+// AI Resume Review & Auto-Update Engine (FR-AI-01, FR-AI-02, FR-AI-03, FR-AI-04)
+app.post("/api/resumes/process", async (req, res) => {
+  try {
+    const { profileKey, resumePath, mode, targetJobDesc } = req.body;
+
+    const activeUser = getActiveUserProfile(profileKey);
+    const candidate = getCandidateProfile();
+
+    const targetRelPath = resumePath || activeUser.resume_path;
+    const resolvedPath = path.isAbsolute(targetRelPath)
+      ? targetRelPath
+      : path.resolve(ROOT_DIR, targetRelPath);
+
+    if (!fs.existsSync(resolvedPath)) {
+      return res.status(404).json({
+        error: `Resume file not found at: ${targetRelPath}. Please ensure the file is uploaded.`,
+      });
+    }
+
+    // FR-AI-01: Document Parsing (PDF / DOCX)
+    const extracted = await extractResumeText(resolvedPath);
+
+    // FR-AI-03: Execution Mode Handling ("recommend" vs "autoupdate")
+    const effectiveMode: "recommend" | "autoupdate" =
+      mode || activeUser.preferences?.ai_mode || activeUser.ai_mode || "recommend";
+
+    const searchTags = activeUser.job_search_tags || candidate.search_criteria.keywords;
+
+    if (effectiveMode === "autoupdate") {
+      // Mode B: Auto-Update (rewrite & compile fresh ATS PDF in assets/resumes/optimized/)
+      const result = await resumeEngine.autoUpdateResume(
+        extracted.text,
+        searchTags,
+        candidate,
+        targetJobDesc,
+        extracted.filename
+      );
+
+      res.json({
+        success: true,
+        mode: "autoupdate",
+        report: result.report,
+        optimized_file_path: result.report.optimized_file_path,
+        optimized_filename: path.basename(result.outputPdfPath),
+        word_count: extracted.wordCount,
+        format: extracted.format,
+      });
+    } else {
+      // Mode A: Review & Recommend (generate ATS gap report)
+      const report = await resumeEngine.reviewResume(
+        extracted.text,
+        searchTags,
+        candidate,
+        targetJobDesc,
+        extracted.filename
+      );
+
+      res.json({
+        success: true,
+        mode: "recommend",
+        report,
+        word_count: extracted.wordCount,
+        format: extracted.format,
+      });
+    }
+  } catch (err: any) {
+    console.error("[ResumeProcess Error]", err);
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Serve optimized PDF artifacts (FR-AI-04)
+app.get("/api/resumes/optimized/:filename", (req, res) => {
+  try {
+    const safeName = path.basename(req.params.filename);
+    const fullPath = path.join(CONFIG.RESUMES_OPTIMIZED_DIR, safeName);
+    if (!fs.existsSync(fullPath)) {
+      return res.status(404).send("Optimized resume file not found.");
+    }
+    res.setHeader("Content-Type", "application/pdf");
+    res.setHeader("Content-Disposition", `inline; filename="${safeName}"`);
+    fs.createReadStream(fullPath).pipe(res);
+  } catch (err: any) {
+    res.status(500).send("Error reading optimized resume: " + err.message);
+  }
+});
+
+// Serve generated markdown reports (FR-AI-04)
+app.get("/api/resumes/reports/:filename", (req, res) => {
+  try {
+    const safeName = path.basename(req.params.filename);
+    const fullPath = path.join(CONFIG.RESUMES_REPORTS_DIR, safeName);
+    if (!fs.existsSync(fullPath)) {
+      return res.status(404).send("Report not found.");
+    }
+    const content = fs.readFileSync(fullPath, "utf-8");
+    res.setHeader("Content-Type", "text/markdown");
+    res.send(content);
+  } catch (err: any) {
+    res.status(500).send("Error reading report: " + err.message);
   }
 });
 

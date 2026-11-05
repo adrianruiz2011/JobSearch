@@ -308,6 +308,37 @@ Preferences configured in the menu are dynamically bound to both the LinkedIn MC
 - `POST /api/profiles/switch`: `{ "profile_key": "secondary_user" }` switches default active profile.
 - `POST /api/profiles/:key/update`: Saves modified preferences, search tags, candidate metadata, and resume paths.
 
+### 4.5 AI Resume Review & Auto-Update Engine (FR-AI-01 to FR-AI-04)
+The system incorporates an automated AI Resume Review and Auto-Update Engine running locally on the Vulkan GPU AI node:
+
+```
+Uploaded Resume (PDF/DOCX)
+       │
+       ▼
+[FR-AI-01: Document Parsing] ──> unpdf / mammoth text extraction
+       │
+       ▼
+[FR-AI-02: Context Alignment] ─> Cross-reference against job_search_tags & MES criteria
+       │
+       ├───> Mode A: Review & Recommend ──> Structured ATS Markdown Report (assets/resumes/reports/)
+       │
+       └───> Mode B: Auto-Update ─────────> ATS-Optimized Clean PDF (assets/resumes/optimized/)
+                                           [FR-AI-04: Master Resume Preserved Untouched]
+```
+
+- **FR-AI-01 (Document Parsing):** Parses PDF (`unpdf`) and Word DOCX (`mammoth`) without formatting distortion or canvas dependencies.
+- **FR-AI-02 (Context Alignment):** Cross-references resume text against active search tags and target parameters, scoring 0-100 ATS compatibility, matching tags, and missing industry keywords.
+- **FR-AI-03 (Execution Mode Handling):** Supports `ai_mode: "recommend"` (gap analysis report) vs. `ai_mode: "autoupdate"` (programmatic rewrite and fresh PDF generation).
+- **FR-AI-04 (Artifact Preservation):** Master uploaded resumes in `assets/resumes/` are strictly preserved. Optimized versions are stored in `assets/resumes/optimized/` and audit logs in `assets/resumes/reports/`.
+
+#### Resume Engine REST Endpoints
+- `POST /api/resumes/process`: Triggers Mode A (review) or Mode B (auto-update). Body: `{ profileKey, resumePath, mode, targetJobDesc }`.
+- `GET /api/resumes`: Lists all stored PDF resumes.
+- `POST /api/resumes/upload`: Uploads new PDF/DOCX resumes (up to 50 MB) and attaches them to the profile.
+- `GET /api/resumes/download/:filename`: Streams master resume PDF inline.
+- `GET /api/resumes/optimized/:filename`: Streams AI-optimized PDF resume inline.
+- `GET /api/resumes/reports/:filename`: Streams generated markdown audit report.
+
 ---
 
 ## 5. MCP Server Integrations
