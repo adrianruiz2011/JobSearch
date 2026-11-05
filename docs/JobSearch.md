@@ -417,6 +417,15 @@ To maximize search precision and reach the 30-day placement target, the system i
    - `POST /api/recruiter/triage`: Evaluates message text and returns intent score, compliance checks, and drafted response.
    - `POST /api/jobs/:id/recruiter-reply`: Records inbound recruiter responses in the pipeline.
 
+### 4.8 Dynamic Tag Architecture & Nationwide Remote Search
+To ensure zero bias and strictly honor candidate search criteria:
+1. **Dynamic Profile Tag Ingestion (Zero Hardcoding):**
+   - The query orchestrator completely binds search keywords to `config/perfil.json` (`job_search_tags`).
+   - Slicing limits (`.slice(0, 4)`) have been eliminated: all active tags (e.g. *Manufacturing Services Specialist*, *MES mplementation*, *MES Implementation*, *Digital Implementation*, *Senior Consultant*, *MES Engineer*) are sequentially queried.
+2. **Nationwide Remote Job Search (`f_WT=2`):**
+   - For remote-eligible candidates, queries systematically target both `"Remote"` and nationwide `"United States"` postings.
+   - Injects LinkedIn's native Remote work filter `f_WT=2` across both LinkedIn MCP tool calls and fallback guest APIs, ensuring fully remote postings registered under general US geography (such as *Apriso MES Application Support Engineer*) are captured.
+
 ---
 
 ## 5. MCP Server Integrations
