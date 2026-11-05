@@ -67,10 +67,15 @@ export class SprintOrchestrator {
 
     const keywords = options.keywords || loadedSearchTags.slice(0, 4);
     
-    // Bind locations based on user preferences
-    const defaultLocations = activeUser?.preferences?.remote_only
-      ? ["Remote"]
-      : ["Remote", "Detroit, MI"];
+    // Bind locations based on user preferences (e.g. Remote, Hybrid within target_zip)
+    const prefs = activeUser?.preferences;
+    let defaultLocations = ["Remote"];
+    if (prefs && !prefs.remote_only) {
+      const localTarget = prefs.target_city_state || (prefs.target_zip ? `${prefs.target_zip}` : "Detroit, MI");
+      defaultLocations = ["Remote", localTarget];
+    } else if (!prefs) {
+      defaultLocations = ["Remote", "Detroit, MI"];
+    }
     const locations = options.locations || defaultLocations;
     const maxJobs = options.maxJobs || 15;
 
@@ -87,9 +92,13 @@ export class SprintOrchestrator {
     this.log(`🚀 Starting JobSearch Sprint for candidate: ${profile.candidate.name}${profileLabel}`);
     if (activeUser) {
       this.log(`📎 Resume: ${activeUser.resume_path} (${activeUser.resume_exists ? "Verified on disk" : "Pending upload"})`);
+      const prefSummary = prefs?.remote_only
+        ? "100% Remote Only"
+        : `Remote + Hybrid (ZIP ${prefs?.target_zip || "48307"} / ${prefs?.target_city_state || "Detroit, MI"} within ${prefs?.location_radius_miles || 30} mi)`;
+      this.log(`⚙️ Search Preferences: ${prefSummary}`);
     }
     this.log(`🎯 Active Search Tags: ${keywords.join(" | ")}`);
-    this.log(`📍 Target Locations: ${locations.join(" | ")}`);
+    this.log(`📍 Target Search Locations: ${locations.join(" | ")}`);
 
     // Run asynchronously
     this.runSprintLoop(keywords, locations, maxJobs, profile).catch((err) => {

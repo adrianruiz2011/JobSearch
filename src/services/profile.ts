@@ -56,11 +56,31 @@ export function getCandidateProfile(): CandidateProfile {
 
       // Handle preferences
       if (activeUser.preferences) {
-        if (activeUser.preferences.remote_only) {
+        const prefs = activeUser.preferences;
+        if (prefs.work_models && Array.isArray(prefs.work_models)) {
+          parsed.work_preferences.work_models = prefs.work_models;
+        } else if (prefs.remote_only) {
           parsed.work_preferences.work_models = ["remote"];
         }
-        if (activeUser.preferences.target_zip) {
-          parsed.work_preferences.target_location = `${activeUser.user_metadata.location || "Rochester, MI"} (${activeUser.preferences.target_zip})`;
+
+        const zip = prefs.target_zip || "48307";
+        const cityState = prefs.target_city_state || "Detroit, MI";
+        const radius = prefs.location_radius_miles || 30;
+
+        if (prefs.remote_only) {
+          parsed.work_preferences.target_location = "100% Remote";
+          parsed.work_preferences.strict_location_constraint =
+            "Candidate requires 100% Remote roles only. Strictly REJECT any position requiring on-site or hybrid presence outside home office.";
+          parsed.search_criteria.target_locations = ["Remote"];
+        } else {
+          parsed.work_preferences.target_location = `${activeUser.user_metadata?.location || "Rochester Hills, MI"} (${zip}) / ${cityState}`;
+          parsed.work_preferences.strict_location_constraint =
+            `Candidate is strictly based in ${activeUser.user_metadata?.location || "Rochester Hills, MI"} (ZIP: ${zip}). Must be 100% Remote OR Hybrid within a ${radius}-mile radius of ${zip} (${cityState} metropolitan area). Strictly REJECT any position requiring on-site outside this metropolitan radius.`;
+          parsed.search_criteria.target_locations = ["Remote", cityState];
+        }
+
+        if (prefs.daily_application_limit) {
+          parsed.work_preferences.daily_application_limit = prefs.daily_application_limit;
         }
       }
     }

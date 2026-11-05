@@ -219,13 +219,104 @@ EOF
 
 ---
 
-## 4. MCP Server Integrations
+## 4. User Profile Menu & Search Preference Engine
+
+The ecosystem features a clean, interactive **User Profile & Preferences Menu** accessible directly in the Web UI dashboard (`http://10.0.0.132:3000`) and backed by `config/perfil.json`.
+
+### 4.1 Multi-User Schema (`config/perfil.json`)
+The configuration provides multi-profile support, isolated resume attachments, credentials, tag-based job queries, and strict location preferences:
+
+```json
+{
+  "active_profile": "primary_user",
+  "profiles": {
+    "primary_user": {
+      "user_metadata": {
+        "full_name": "Jose Adrian Ruiz Diaz",
+        "email": "adrian_ruiz@hotmail.com",
+        "phone": "+1-619-844-6317",
+        "location": "Rochester Hills, MI 48307"
+      },
+      "linkedin_auth": {
+        "username": "adrian_ruiz@hotmail.com",
+        "password": "your_secure_password"
+      },
+      "resume_path": "./assets/resumes/latest_resume.pdf",
+      "job_search_tags": [
+        "Manufacturing Lead Services Specialist",
+        "MES Solutions Implementation",
+        "Digital Implementation Specialist",
+        "Automation Engineer",
+        "Senior MES Consultant",
+        "MES Engineer"
+      ],
+      "preferences": {
+        "remote_only": false,
+        "work_models": ["remote", "hybrid"],
+        "target_zip": "48307",
+        "target_city_state": "Detroit, MI",
+        "location_radius_miles": 30,
+        "daily_application_limit": 20
+      }
+    },
+    "secondary_user": {
+      "user_metadata": {
+        "full_name": "Colleague Name",
+        "email": "colleague@example.com"
+      },
+      "linkedin_auth": {
+        "username": "colleague_email@example.com",
+        "password": "colleague_password"
+      },
+      "resume_path": "./assets/resumes/colleague_resume.pdf",
+      "job_search_tags": [
+        "Project Manager",
+        "Operations Specialist"
+      ],
+      "preferences": {
+        "remote_only": false,
+        "work_models": ["remote", "hybrid"],
+        "target_zip": "48307",
+        "target_city_state": "Detroit, MI",
+        "location_radius_miles": 30
+      }
+    }
+  }
+}
+```
+
+### 4.2 Preference Enforcement on Search & AI Scoring
+Preferences configured in the menu are dynamically bound to both the LinkedIn MCP discovery query loop and the Qwen 3.5 Vulkan GPU scoring prompt:
+
+| Setting | Configuration Example | Execution & Search Behavior | AI Scoring Constraint (Qwen 3.5) |
+| :--- | :--- | :--- | :--- |
+| **Strict Remote Only** | `remote_only: true` | Searches `Remote` query scope exclusively. | Hard constraint: Rejects any role requiring on-site or hybrid presence (Score $\le 3.0/10$). |
+| **Hybrid + Remote** | `remote_only: false`, `work_models: ["remote", "hybrid"]`, `target_zip: "48307"` | Searches both `Remote` and local target (`Detroit, MI` / `48307`). | Hard constraint: Accepts Remote OR Hybrid within a 30-mile radius of `48307`. Strictly rejects on-site roles outside this radius. |
+| **Search Tags** | `job_search_tags: [...]` | Dynamically iterates through each tag across target locations. | Injected into candidate alignment evaluation for platform & domain matching. |
+
+### 4.3 Web UI Menu Features (`http://10.0.0.132:3000`)
+- **Quick Access:** Click `Preferences & Profile ⚙️` in the top header or `⚙️ Configure` next to the Active Profile selector.
+- **Interactive Profile Switcher:** Switch between configured profiles (`primary_user`, `secondary_user`) or set a default active user.
+- **Work Model Controls:** Toggle Remote, Hybrid, or On-site, and set Target ZIP (e.g. `48307`), Metro Region (`Detroit, MI`), and Proximity Radius (`30 miles`).
+- **Dynamic Constraint Preview:** Shows the exact search scope and AI constraint that will be enforced before starting a sprint.
+- **Search Tag Editor:** Add or remove job search tags interactively with one click.
+- **Resume Verification:** Displays the attached resume path and whether the PDF is verified on disk (`assets/resumes/`).
+- **Real-Time Save:** Updates are persisted to `config/perfil.json` via REST API without restarting services.
+
+### 4.4 Profile REST API Endpoints
+- `GET /api/profiles`: Lists all profiles, search tags, resumes, and the current active user key.
+- `POST /api/profiles/switch`: `{ "profile_key": "secondary_user" }` switches default active profile.
+- `POST /api/profiles/:key/update`: Saves modified preferences, search tags, candidate metadata, and resume paths.
+
+---
+
+## 5. MCP Server Integrations
 - **`linkedapi-mcp`**: Cloned and compiled at `linkedapi-mcp/dist/index.js` (see `SETUP_MCP.md` for tokens).
 - **`figma-context-mcp`**: Cloned and compiled at `figma-context-mcp/dist/bin.js` (see `SETUP_MCP.md` for Figma API keys).
 
 ---
 
-## 5. Daily Execution Runbook (Ubuntu 10.0.0.132)
+## 6. Daily Execution Runbook (Ubuntu 10.0.0.132)
 
 ### Step 1: Start Chrome CDP Debugging Session
 ```bash

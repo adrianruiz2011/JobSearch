@@ -8,7 +8,7 @@ import { LinkedInMcpClient } from "../services/linkedin.js";
 import { TrackerService } from "../services/tracker.js";
 import { getCandidateProfile } from "../services/profile.js";
 import { SprintOrchestrator } from "../agent/orchestrator.js";
-import { getActiveUserProfile, loadMultiUserConfig, setActiveProfile } from "../configLoader.js";
+import { getActiveUserProfile, loadMultiUserConfig, setActiveProfile, updateUserProfile } from "../configLoader.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -101,6 +101,22 @@ app.post("/api/profiles/switch", (req, res) => {
       success: true,
       active_profile: updated.active_profile,
       message: `Active profile switched to ${updated.active_profile}`,
+    });
+  } catch (err: any) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+// Profile update API - configure preferences, tags, metadata
+app.post("/api/profiles/:key/update", (req, res) => {
+  try {
+    const { key } = req.params;
+    const updates = req.body;
+    const updated = updateUserProfile(key, updates);
+    res.json({
+      success: true,
+      active_profile: updated.active_profile,
+      profile: updated.profiles[key],
     });
   } catch (err: any) {
     res.status(400).json({ error: err.message });

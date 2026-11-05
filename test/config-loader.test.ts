@@ -7,6 +7,7 @@ import {
   getActiveUserProfile,
   getActiveSearchTags,
   resolveResumePath,
+  updateUserProfile,
 } from "../src/configLoader.js";
 import { getCandidateProfile } from "../src/services/profile.js";
 
@@ -81,3 +82,21 @@ test("getCandidateProfile integrates active user search tags and metadata", () =
   assert.ok(candidate.search_criteria.keywords.includes("Manufacturing Lead Services Specialist"));
   assert.ok(candidate.search_criteria.keywords.includes("MES Solutions Implementation"));
 });
+
+test("updateUserProfile modifies preferences and location targeting", () => {
+  const updated = updateUserProfile("primary_user", {
+    preferences: {
+      remote_only: false,
+      work_models: ["remote", "hybrid"],
+      target_zip: "48307",
+      target_city_state: "Detroit, MI",
+      location_radius_miles: 30,
+    },
+  });
+
+  assert.strictEqual(updated.profiles.primary_user.preferences.target_zip, "48307");
+  assert.deepStrictEqual(updated.profiles.primary_user.preferences.work_models, ["remote", "hybrid"]);
+  assert.strictEqual(updated.profiles.primary_user.preferences.location_radius_miles, 30);
+});
+
+

@@ -85,8 +85,9 @@
       </div>
 
       <div class="flex items-center space-x-3">
-        <button onclick="openProfileModal()" class="px-3 py-1.5 rounded-lg text-xs font-medium text-slate-300 hover:text-white bg-slate-800 hover:bg-slate-700 border border-slate-700 transition">
-          View Profile & Rules
+        <button onclick="openProfileModal()" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-200 hover:text-white bg-slate-800 hover:bg-slate-700 border border-slate-700 transition flex items-center space-x-1.5 shadow-sm">
+          <span>⚙️</span>
+          <span>Preferences & Profile</span>
         </button>
       </div>
     </div>
@@ -142,6 +143,10 @@
           <select id="profile-select" onchange="switchProfile(this.value)" class="bg-slate-800 border border-slate-700 text-xs rounded-lg px-2.5 py-1.5 text-white font-medium focus:outline-none focus:border-emerald-500">
             <option value="primary_user">primary_user</option>
           </select>
+          <button onclick="openProfileModal(document.getElementById('profile-select').value)" class="px-2 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 transition flex items-center space-x-1" title="Configure Profile & Preferences">
+            <span>⚙️</span>
+            <span>Configure</span>
+          </button>
         </div>
 
         <div class="flex items-center space-x-2 text-xs">
@@ -282,41 +287,180 @@
     </div>
   </div>
 
-  <!-- Profile & Rules Modal -->
+  <!-- User Profile & Preferences Menu Modal -->
   <div id="profile-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
-    <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
-      <div class="p-5 border-b border-slate-800 flex items-center justify-between">
-        <h3 class="text-base font-bold text-white">Candidate Profile & Enforced Constraints</h3>
-        <button onclick="closeProfileModal()" class="text-slate-400 hover:text-white">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-3xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
+      <!-- Modal Header -->
+      <div class="p-5 border-b border-slate-800 flex items-center justify-between bg-slate-900/90">
+        <div class="flex items-center space-x-3">
+          <div class="w-9 h-9 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400 font-bold">
+            👤
+          </div>
+          <div>
+            <h3 class="text-base font-bold text-white">User Profile & Search Preferences</h3>
+            <p class="text-xs text-slate-400">Configure remote/hybrid location rules, search tags, and application constraints</p>
+          </div>
+        </div>
+        <button onclick="closeProfileModal()" class="text-slate-400 hover:text-white transition">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
         </button>
       </div>
-      <div class="p-6 overflow-y-auto space-y-4 text-xs select-text">
-        <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-2">
-          <div class="flex justify-between"><span class="text-slate-400">Candidate:</span><span class="font-bold text-white">Jose Adrian Ruiz Diaz</span></div>
-          <div class="flex justify-between"><span class="text-slate-400">Experience:</span><span class="font-bold text-emerald-400">16+ Years (Senior MES Lead)</span></div>
-          <div class="flex justify-between"><span class="text-slate-400">Location:</span><span class="text-white">Rochester Hills, MI 48307</span></div>
-          <div class="flex justify-between"><span class="text-slate-400">Work Preference:</span><span class="text-white font-medium">100% Remote OR Hybrid (Detroit Metro only)</span></div>
+
+      <!-- Profile Selector Sub-Bar -->
+      <div class="px-6 py-3 bg-slate-950/70 border-b border-slate-800 flex flex-wrap items-center justify-between gap-3 text-xs">
+        <div class="flex items-center space-x-2">
+          <span class="text-slate-400 font-medium">Selected Profile:</span>
+          <select id="modal-profile-selector" onchange="loadProfileToEdit(this.value)" class="bg-slate-800 border border-slate-700 text-xs rounded-lg px-2.5 py-1.5 text-white font-medium focus:outline-none focus:border-emerald-500">
+            <!-- Dynamically populated -->
+          </select>
+          <span id="modal-active-badge" class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">Active</span>
         </div>
-        <div class="bg-amber-950/20 border border-amber-500/30 p-4 rounded-xl text-amber-300 space-y-1">
-          <div class="font-bold flex items-center space-x-1">
-            <svg class="w-4 h-4" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M8.257 3.099c.765-1.36 2.722-1.36 3.486 0l5.58 9.92c.75 1.334-.213 2.98-1.742 2.98H4.42c-1.53 0-2.493-1.646-1.743-2.98l5.58-9.92zM11 13a1 1 0 11-2 0 1 1 0 012 0zm-1-8a1 1 0 00-1 1v3a1 1 0 002 0V6a1 1 0 00-1-1z" clip-rule="evenodd"></path></svg>
-            <span>Strict Hard Constraint Enforced by Qwen 3.5:</span>
+        <button id="modal-btn-set-active" onclick="makeSelectedProfileActive()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs border border-slate-700 transition">
+          Set as Default Active
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="p-6 overflow-y-auto space-y-5 flex-1 text-xs">
+        
+        <!-- Section 1: Work Preferences & Search Location Targeting -->
+        <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-800/80 pb-2">
+            <h4 class="font-bold text-sm text-emerald-400 flex items-center space-x-2">
+              <span>📍</span>
+              <span>Work Model & Search Location Targeting</span>
+            </h4>
+            <span class="text-[11px] text-slate-400">Controls search scope & AI filtering</span>
           </div>
-          <p>Any job requiring on-site presence outside the Detroit, MI metropolitan area is rejected immediately with score &le; 3/10.</p>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            <!-- Work Model Checkboxes -->
+            <div class="space-y-2">
+              <label class="block text-slate-300 font-medium">Allowed Work Models:</label>
+              <div class="flex flex-wrap gap-2">
+                <label class="flex items-center space-x-2 px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 hover:border-slate-700 cursor-pointer">
+                  <input type="checkbox" id="pref-model-remote" onchange="updateDynamicConstraintPreview()" class="rounded bg-slate-800 border-slate-700 text-emerald-500 focus:ring-0">
+                  <span class="text-slate-200">Remote</span>
+                </label>
+                <label class="flex items-center space-x-2 px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 hover:border-slate-700 cursor-pointer">
+                  <input type="checkbox" id="pref-model-hybrid" onchange="updateDynamicConstraintPreview()" class="rounded bg-slate-800 border-slate-700 text-emerald-500 focus:ring-0">
+                  <span class="text-slate-200">Hybrid</span>
+                </label>
+                <label class="flex items-center space-x-2 px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 hover:border-slate-700 cursor-pointer">
+                  <input type="checkbox" id="pref-model-onsite" onchange="updateDynamicConstraintPreview()" class="rounded bg-slate-800 border-slate-700 text-emerald-500 focus:ring-0">
+                  <span class="text-slate-200">On-Site</span>
+                </label>
+              </div>
+              <label class="flex items-center space-x-2 mt-2 pt-1">
+                <input type="checkbox" id="pref-remote-only" onchange="toggleRemoteOnly(this.checked)" class="rounded bg-slate-800 border-slate-700 text-emerald-500 focus:ring-0">
+                <span class="text-slate-300">Strict Remote Only (Ignore local metro radius)</span>
+              </label>
+            </div>
+
+            <!-- Target Location & Proximity -->
+            <div class="space-y-2">
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="block text-slate-400 mb-1">Target ZIP Code:</label>
+                  <input type="text" id="pref-zip" oninput="updateDynamicConstraintPreview()" placeholder="e.g. 48307" class="w-full bg-slate-900 border border-slate-800 rounded-lg px-3 py-1.5 text-white font-mono text-xs focus:outline-none focus:border-emerald-500">
+                </div>
+                <div>
+                  <label class="block text-slate-400 mb-1">Proximity Radius:</label>
+                  <div class="flex items-center space-x-1">
+                    <input type="number" id="pref-radius" oninput="updateDynamicConstraintPreview()" placeholder="30" class="w-full bg-slate-900 border border-slate-800 rounded-lg px-3 py-1.5 text-white font-mono text-xs focus:outline-none focus:border-emerald-500">
+                    <span class="text-slate-500 text-[11px]">miles</span>
+                  </div>
+                </div>
+              </div>
+              <div>
+                <label class="block text-slate-400 mb-1">Metro / City Target:</label>
+                <input type="text" id="pref-city" oninput="updateDynamicConstraintPreview()" placeholder="e.g. Detroit, MI" class="w-full bg-slate-900 border border-slate-800 rounded-lg px-3 py-1.5 text-white text-xs focus:outline-none focus:border-emerald-500">
+              </div>
+            </div>
+          </div>
+
+          <!-- Real-Time Search Rule Preview -->
+          <div class="bg-slate-900/80 p-3 rounded-lg border border-slate-800 text-[11px] space-y-1">
+            <span class="text-emerald-400 font-semibold block">⚡ Dynamic Search & AI Enforcement Preview:</span>
+            <p class="text-slate-200" id="preview-search-scope">Searching: Remote + Detroit, MI</p>
+            <p class="text-slate-400 italic" id="preview-strict-rule">AI Rule: Candidate is based in 48307. Reject on-site jobs outside 30mi radius.</p>
+          </div>
         </div>
-        <div>
-          <h4 class="font-bold text-white mb-2">Core Tech Stack</h4>
-          <div class="flex flex-wrap gap-1.5" id="profile-stack-pills">
-            <span class="px-2 py-0.5 rounded bg-slate-800 text-slate-300">GE Proficy MES</span>
-            <span class="px-2 py-0.5 rounded bg-slate-800 text-slate-300">Siemens SIMATIC IT</span>
-            <span class="px-2 py-0.5 rounded bg-slate-800 text-slate-300">SAP ERP (PP/MM/QM)</span>
-            <span class="px-2 py-0.5 rounded bg-slate-800 text-slate-300">Kepware KepserverEX</span>
-            <span class="px-2 py-0.5 rounded bg-slate-800 text-slate-300">OPC UA / DA</span>
-            <span class="px-2 py-0.5 rounded bg-slate-800 text-slate-300">Proficy Historian</span>
-            <span class="px-2 py-0.5 rounded bg-slate-800 text-slate-300">Node-RED</span>
-            <span class="px-2 py-0.5 rounded bg-slate-800 text-slate-300">Microsoft SQL Server</span>
+
+        <!-- Section 2: Job Search Tags Engine -->
+        <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-3">
+          <div class="flex items-center justify-between border-b border-slate-800/80 pb-2">
+            <h4 class="font-bold text-sm text-sky-400 flex items-center space-x-2">
+              <span>🏷️</span>
+              <span>Job Search Tags (LinkedIn Keywords)</span>
+            </h4>
+            <span class="text-[11px] text-slate-400">Passed to search query engine</span>
           </div>
+
+          <div class="flex flex-wrap gap-1.5" id="modal-tags-list">
+            <!-- Chips injected by JavaScript -->
+          </div>
+
+          <div class="flex items-center space-x-2 pt-1">
+            <input type="text" id="modal-new-tag" onkeypress="if(event.key==='Enter') addSearchTag()" placeholder="Add new search tag (e.g. Automation Engineer)..." class="flex-1 bg-slate-900 border border-slate-800 rounded-lg px-3 py-1.5 text-white text-xs focus:outline-none focus:border-sky-500">
+            <button onclick="addSearchTag()" class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-medium text-xs transition">
+              + Add Tag
+            </button>
+          </div>
+        </div>
+
+        <!-- Section 3: Candidate Metadata & Resume Attachment -->
+        <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-3">
+          <div class="flex items-center justify-between border-b border-slate-800/80 pb-2">
+            <h4 class="font-bold text-sm text-violet-400 flex items-center space-x-2">
+              <span>📄</span>
+              <span>Candidate Details & Resume Attachment</span>
+            </h4>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-slate-400 mb-1">Full Name:</label>
+              <input type="text" id="pref-name" class="w-full bg-slate-900 border border-slate-800 rounded-lg px-3 py-1.5 text-white text-xs focus:outline-none focus:border-violet-500">
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">Email:</label>
+              <input type="email" id="pref-email" class="w-full bg-slate-900 border border-slate-800 rounded-lg px-3 py-1.5 text-white text-xs focus:outline-none focus:border-violet-500">
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">Phone:</label>
+              <input type="text" id="pref-phone" class="w-full bg-slate-900 border border-slate-800 rounded-lg px-3 py-1.5 text-white text-xs focus:outline-none focus:border-violet-500">
+            </div>
+            <div>
+              <label class="block text-slate-400 mb-1">Primary Location:</label>
+              <input type="text" id="pref-location" class="w-full bg-slate-900 border border-slate-800 rounded-lg px-3 py-1.5 text-white text-xs focus:outline-none focus:border-violet-500">
+            </div>
+          </div>
+
+          <div class="pt-1">
+            <label class="block text-slate-400 mb-1">Resume File Path (PDF in assets/resumes/):</label>
+            <div class="flex items-center space-x-2">
+              <input type="text" id="pref-resume-path" class="flex-1 bg-slate-900 border border-slate-800 rounded-lg px-3 py-1.5 text-white font-mono text-xs focus:outline-none focus:border-violet-500">
+              <span id="modal-resume-status" class="px-2.5 py-1 rounded bg-slate-800 text-emerald-400 font-semibold text-[11px] border border-slate-700">
+                [Verified]
+              </span>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="p-4 bg-slate-950 border-t border-slate-800 flex items-center justify-between">
+        <span id="save-status-msg" class="text-xs text-emerald-400 font-medium"></span>
+        <div class="flex items-center space-x-3">
+          <button onclick="closeProfileModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium border border-slate-700 transition">
+            Cancel
+          </button>
+          <button onclick="saveProfilePreferences()" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-lg shadow-emerald-600/30 transition flex items-center space-x-1.5">
+            <span>💾</span>
+            <span>Save & Apply Preferences</span>
+          </button>
         </div>
       </div>
     </div>
@@ -610,12 +754,232 @@
       document.getElementById('pitch-modal').classList.add('hidden');
     }
 
-    function openProfileModal() {
+    let editingProfileKey = 'primary_user';
+    let modalTags = [];
+    let allProfilesData = null;
+
+    async function openProfileModal(targetKey) {
       document.getElementById('profile-modal').classList.remove('hidden');
+      document.getElementById('save-status-msg').textContent = '';
+      await fetchAllProfilesAndSelect(targetKey);
     }
 
     function closeProfileModal() {
       document.getElementById('profile-modal').classList.add('hidden');
+    }
+
+    async function fetchAllProfilesAndSelect(targetKey) {
+      try {
+        const res = await fetch('/api/profiles');
+        const data = await res.json();
+        allProfilesData = data;
+        
+        const selector = document.getElementById('modal-profile-selector');
+        selector.innerHTML = (data.profiles || []).map(p => 
+          `<option value="${p.key}">${p.key} (${p.name})</option>`
+        ).join('');
+
+        const keyToLoad = targetKey || data.active_profile || 'primary_user';
+        selector.value = keyToLoad;
+        await loadProfileToEdit(keyToLoad);
+      } catch (err) {
+        console.error('Error loading profiles in modal:', err);
+      }
+    }
+
+    async function loadProfileToEdit(profileKey) {
+      editingProfileKey = profileKey;
+      document.getElementById('save-status-msg').textContent = '';
+      
+      const isActive = (allProfilesData && allProfilesData.active_profile === profileKey);
+      const activeBadge = document.getElementById('modal-active-badge');
+      const btnSetActive = document.getElementById('modal-btn-set-active');
+      
+      if (isActive) {
+        activeBadge.textContent = 'Active Default';
+        activeBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30';
+        btnSetActive.classList.add('hidden');
+      } else {
+        activeBadge.textContent = 'Inactive';
+        activeBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-800 text-slate-400 border border-slate-700';
+        btnSetActive.classList.remove('hidden');
+      }
+
+      // Fetch active profile or profile object from status
+      try {
+        const statusRes = await fetch('/api/status');
+        const statusData = await statusRes.json();
+        
+        let p = null;
+        if (statusData.active_profile && statusData.active_profile.profile_key === profileKey) {
+          p = statusData.active_profile;
+        } else {
+          // Find in allProfilesData or fallback to candidate
+          const match = (allProfilesData?.profiles || []).find(item => item.key === profileKey);
+          p = {
+            user_metadata: { full_name: match?.name || '', email: match?.email || '', phone: '', location: '' },
+            resume_path: match?.resume_path || './assets/resumes/latest_resume.pdf',
+            job_search_tags: match?.tags || [],
+            preferences: { remote_only: false, work_models: ['remote', 'hybrid'], target_zip: '48307', target_city_state: 'Detroit, MI', location_radius_miles: 30 }
+          };
+        }
+
+        // Populate Metadata
+        document.getElementById('pref-name').value = p.user_metadata?.full_name || '';
+        document.getElementById('pref-email').value = p.user_metadata?.email || '';
+        document.getElementById('pref-phone').value = p.user_metadata?.phone || '';
+        document.getElementById('pref-location').value = p.user_metadata?.location || 'Rochester Hills, MI 48307';
+        document.getElementById('pref-resume-path').value = p.resume_path || './assets/resumes/latest_resume.pdf';
+
+        // Populate Preferences
+        const prefs = p.preferences || {};
+        const models = Array.isArray(prefs.work_models) ? prefs.work_models.map(m => m.toLowerCase()) : ['remote', 'hybrid'];
+        document.getElementById('pref-model-remote').checked = models.includes('remote');
+        document.getElementById('pref-model-hybrid').checked = models.includes('hybrid');
+        document.getElementById('pref-model-onsite').checked = models.includes('on-site');
+        document.getElementById('pref-remote-only').checked = Boolean(prefs.remote_only);
+
+        document.getElementById('pref-zip').value = prefs.target_zip || '48307';
+        document.getElementById('pref-city').value = prefs.target_city_state || 'Detroit, MI';
+        document.getElementById('pref-radius').value = prefs.location_radius_miles || 30;
+
+        // Tags
+        modalTags = Array.isArray(p.job_search_tags) ? [...p.job_search_tags] : [];
+        renderModalTags();
+
+        updateDynamicConstraintPreview();
+      } catch (err) {
+        console.error('Error populating modal fields:', err);
+      }
+    }
+
+    function toggleRemoteOnly(isRemoteOnly) {
+      if (isRemoteOnly) {
+        document.getElementById('pref-model-remote').checked = true;
+        document.getElementById('pref-model-hybrid').checked = false;
+        document.getElementById('pref-model-onsite').checked = false;
+      }
+      updateDynamicConstraintPreview();
+    }
+
+    function updateDynamicConstraintPreview() {
+      const isRemoteOnly = document.getElementById('pref-remote-only').checked;
+      const isHybrid = document.getElementById('pref-model-hybrid').checked;
+      const isOnsite = document.getElementById('pref-model-onsite').checked;
+      const zip = document.getElementById('pref-zip').value.trim() || '48307';
+      const city = document.getElementById('pref-city').value.trim() || 'Detroit, MI';
+      const radius = document.getElementById('pref-radius').value.trim() || '30';
+
+      const scopeEl = document.getElementById('preview-search-scope');
+      const ruleEl = document.getElementById('preview-strict-rule');
+
+      if (isRemoteOnly) {
+        scopeEl.textContent = '🎯 Search Queries: "Remote" postings only';
+        ruleEl.textContent = '🛡️ Strict AI Rule: Candidate requires 100% Remote. Reject any on-site/hybrid presence (score ≤ 3/10).';
+      } else {
+        const locations = ['Remote'];
+        if (isHybrid || isOnsite) locations.push(city || zip);
+        scopeEl.textContent = `🎯 Search Queries: ${locations.join(' + ')}`;
+        ruleEl.textContent = `🛡️ Strict AI Rule: Candidate is based in ${zip}. Must be 100% Remote OR Hybrid within a ${radius}-mile radius of ${zip} (${city}). Reject on-site outside this radius (score ≤ 3/10).`;
+      }
+    }
+
+    function renderModalTags() {
+      const container = document.getElementById('modal-tags-list');
+      if (!container) return;
+      container.innerHTML = modalTags.map((tag, idx) => `
+        <span class="inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-800 text-slate-200 text-xs">
+          <span>${tag}</span>
+          <button onclick="removeSearchTag(${idx})" class="text-slate-400 hover:text-red-400 font-bold ml-1">×</button>
+        </span>
+      `).join('');
+    }
+
+    function addSearchTag() {
+      const input = document.getElementById('modal-new-tag');
+      const val = input.value.trim();
+      if (val && !modalTags.includes(val)) {
+        modalTags.push(val);
+        renderModalTags();
+        input.value = '';
+      }
+    }
+
+    function removeSearchTag(idx) {
+      modalTags.splice(idx, 1);
+      renderModalTags();
+    }
+
+    async function makeSelectedProfileActive() {
+      try {
+        const res = await fetch('/api/profiles/switch', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ profile_key: editingProfileKey })
+        });
+        const data = await res.json();
+        if (data.success) {
+          await fetchProfiles();
+          await fetchStatus();
+          await loadProfileToEdit(editingProfileKey);
+          document.getElementById('save-status-msg').textContent = `Profile ${editingProfileKey} is now default!`;
+        }
+      } catch (err) {
+        alert('Error setting active profile: ' + err.message);
+      }
+    }
+
+    async function saveProfilePreferences() {
+      const statusMsg = document.getElementById('save-status-msg');
+      statusMsg.textContent = 'Saving preferences...';
+      statusMsg.className = 'text-xs text-sky-400 font-medium';
+
+      const workModels = [];
+      if (document.getElementById('pref-model-remote').checked) workModels.push('remote');
+      if (document.getElementById('pref-model-hybrid').checked) workModels.push('hybrid');
+      if (document.getElementById('pref-model-onsite').checked) workModels.push('on-site');
+
+      const updates = {
+        user_metadata: {
+          full_name: document.getElementById('pref-name').value.trim(),
+          email: document.getElementById('pref-email').value.trim(),
+          phone: document.getElementById('pref-phone').value.trim(),
+          location: document.getElementById('pref-location').value.trim(),
+        },
+        preferences: {
+          remote_only: document.getElementById('pref-remote-only').checked,
+          work_models: workModels,
+          target_zip: document.getElementById('pref-zip').value.trim() || '48307',
+          target_city_state: document.getElementById('pref-city').value.trim() || 'Detroit, MI',
+          location_radius_miles: parseInt(document.getElementById('pref-radius').value, 10) || 30,
+        },
+        job_search_tags: modalTags,
+        resume_path: document.getElementById('pref-resume-path').value.trim(),
+      };
+
+      try {
+        const res = await fetch(`/api/profiles/${editingProfileKey}/update`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(updates)
+        });
+        const data = await res.json();
+        if (data.success) {
+          statusMsg.textContent = '✓ Preferences saved & applied to search engine!';
+          statusMsg.className = 'text-xs text-emerald-400 font-bold';
+          await fetchProfiles();
+          await fetchStatus();
+          setTimeout(() => {
+            closeProfileModal();
+          }, 800);
+        } else {
+          statusMsg.textContent = 'Error: ' + (data.error || 'Failed to save');
+          statusMsg.className = 'text-xs text-red-400 font-medium';
+        }
+      } catch (err) {
+        statusMsg.textContent = 'Network error: ' + err.message;
+        statusMsg.className = 'text-xs text-red-400 font-medium';
+      }
     }
 
     function copyToClipboard(elementId) {

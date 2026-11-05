@@ -126,3 +126,56 @@ export function setActiveProfile(
   fs.writeFileSync(configPath, JSON.stringify(config, null, 2), "utf-8");
   return config;
 }
+
+/**
+ * Updates a user profile's preferences, metadata, search tags, or resume path in config/perfil.json.
+ */
+export function updateUserProfile(
+  profileKey: string,
+  updates: Partial<UserProfileConfig>,
+  configPath: string = CONFIG.PERFIL_CONFIG_PATH
+): MultiUserProfileConfig {
+  const config = loadMultiUserConfig(configPath);
+  if (!config.profiles[profileKey]) {
+    throw new Error(
+      `Cannot update profile "${profileKey}". Available profiles: ${Object.keys(config.profiles).join(", ")}`
+    );
+  }
+
+  const existing = config.profiles[profileKey];
+
+  if (updates.user_metadata) {
+    existing.user_metadata = {
+      ...existing.user_metadata,
+      ...updates.user_metadata,
+    };
+  }
+
+  if (updates.preferences) {
+    existing.preferences = {
+      ...existing.preferences,
+      ...updates.preferences,
+    };
+  }
+
+  if (Array.isArray(updates.job_search_tags)) {
+    existing.job_search_tags = updates.job_search_tags.map((t) => String(t).trim()).filter(Boolean);
+  }
+
+  if (updates.resume_path !== undefined) {
+    existing.resume_path = updates.resume_path;
+  }
+
+  if (updates.linkedin_auth) {
+    existing.linkedin_auth = {
+      ...existing.linkedin_auth,
+      ...updates.linkedin_auth,
+    };
+  }
+
+  config.profiles[profileKey] = existing;
+  fs.writeFileSync(configPath, JSON.stringify(config, null, 2), "utf-8");
+  return config;
+}
+
+

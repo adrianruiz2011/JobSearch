@@ -135,8 +135,11 @@ export interface LinkedInAuth {
 
 export interface UserPreferences {
   remote_only?: boolean;
+  work_models?: Array<"remote" | "hybrid" | "on-site" | string>;
   location_radius_miles?: number;
   target_zip?: string;
+  target_city_state?: string;
+  daily_application_limit?: number;
   [key: string]: any;
 }
 
