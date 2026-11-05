@@ -78,3 +78,4 @@ test("Recruiter InMail Triage: Evaluates intent and enforces location & seniorit
   assert.ok(triageResult.is_compliant === true, "Must be compliant with Senior MES and Detroit Metro location");
   assert.ok(triageResult.draft_response.length > 50, "Must generate a substantial draft response");
 });
+

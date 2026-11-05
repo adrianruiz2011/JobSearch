@@ -88,16 +88,20 @@ export class SprintOrchestrator {
       ? activeUser.job_search_tags
       : profile.search_criteria.keywords;
 
-    const keywords = options.keywords || loadedSearchTags.slice(0, 4);
+    const keywords = options.keywords || loadedSearchTags;
     
-    // Bind locations based on user preferences (e.g. Remote, Hybrid within target_zip)
+    // Bind locations based on user preferences (e.g. Remote, United States, and Hybrid within target_zip)
     const prefs = activeUser?.preferences;
-    let defaultLocations = ["Remote"];
+    const isRemoteAllowed = prefs?.remote_only || !prefs?.work_models || prefs.work_models.includes("remote");
+    let defaultLocations: string[] = [];
+    if (isRemoteAllowed) {
+      defaultLocations.push("Remote", "United States");
+    }
     if (prefs && !prefs.remote_only) {
       const localTarget = prefs.target_city_state || (prefs.target_zip ? `${prefs.target_zip}` : "Detroit, MI");
-      defaultLocations = ["Remote", localTarget];
+      if (!defaultLocations.includes(localTarget)) defaultLocations.push(localTarget);
     } else if (!prefs) {
-      defaultLocations = ["Remote", "Detroit, MI"];
+      defaultLocations = ["Remote", "United States", "Detroit, MI"];
     }
     const locations = options.locations || defaultLocations;
     const maxJobs = options.maxJobs || 15;

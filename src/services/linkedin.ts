@@ -228,12 +228,16 @@ export class LinkedInMcpClient {
     }
 
     const seconds = (timeframeDays || 7) * 86400;
+    const isRemoteSearch = location?.toLowerCase().includes("remote") || location?.toLowerCase() === "united states";
     const args: Record<string, unknown> = {
       keywords,
       timeframe: `${timeframeDays || 7}d`,
       f_TPR: `r${seconds}`,
       date_posted: (timeframeDays || 7) <= 1 ? "past-24h" : (timeframeDays || 7) <= 7 ? "past-week" : "past-month",
     };
+    if (isRemoteSearch) {
+      args.f_WT = "2";
+    }
     if (location) args.location = location;
 
     try {
@@ -263,6 +267,10 @@ export class LinkedInMcpClient {
     try {
       const params = new URLSearchParams({ keywords });
       if (location) params.append("location", location);
+      const isRemoteSearch = location?.toLowerCase().includes("remote") || location?.toLowerCase() === "united states";
+      if (isRemoteSearch) {
+        params.append("f_WT", "2");
+      }
       if (timeframeDays) {
         params.append("f_TPR", `r${timeframeDays * 86400}`);
       }

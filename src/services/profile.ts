@@ -44,14 +44,9 @@ export function getCandidateProfile(): CandidateProfile {
         }
       }
 
-      // Bind job_search_tags from config into search_criteria.keywords
+      // Bind job_search_tags strictly from active user profile configuration (no hardcoded fallback leakage)
       if (Array.isArray(activeUser.job_search_tags) && activeUser.job_search_tags.length > 0) {
-        parsed.search_criteria.keywords = [
-          ...activeUser.job_search_tags,
-          ...parsed.search_criteria.keywords.filter(
-            (kw) => !activeUser.job_search_tags.includes(kw)
-          ),
-        ];
+        parsed.search_criteria.keywords = [...activeUser.job_search_tags];
       }
 
       // Handle preferences
