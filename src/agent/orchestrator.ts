@@ -6,6 +6,7 @@ import { getCandidateProfile } from "../services/profile.js";
 import { getActiveUserProfile } from "../configLoader.js";
 import {
   SprintProgress,
+  SprintOptions,
   TrackedJob,
   JobDetails,
   ActiveUserProfile,
@@ -45,6 +46,12 @@ export class SprintOrchestrator {
     return this.activeSprint;
   }
 
+  public clearLogs(): void {
+    if (this.activeSprint) {
+      this.activeSprint.logs = [];
+    }
+  }
+
   private log(msg: string) {
     const timestamp = new Date().toLocaleTimeString();
     const formatted = `[${timestamp}] ${msg}`;
@@ -57,10 +64,15 @@ export class SprintOrchestrator {
     }
   }
 
-  public async startSprint(options: { keywords?: string[]; locations?: string[]; maxJobs?: number } = {}): Promise<SprintProgress> {
+  public async startSprint(options: SprintOptions = {}): Promise<SprintProgress> {
     if (this.activeSprint && this.activeSprint.status === "running") {
       throw new Error("A sprint is already currently running.");
     }
+
+    // Default to 7 days, support 7, 15, or 30 days
+    const timeframeDays = options.timeframeDays && [7, 15, 30].includes(options.timeframeDays)
+      ? options.timeframeDays
+      : 7;
 
     const profile = getCandidateProfile();
     let activeUser: ActiveUserProfile | null = null;
@@ -90,16 +102,22 @@ export class SprintOrchestrator {
     const maxJobs = options.maxJobs || 15;
 
     this.abortController = new AbortController();
+    
+    // Reset logs for new sprint run
     this.activeSprint = {
       status: "running",
       processed_count: 0,
       suitable_count: 0,
+      filtered_count: 0,
+      timeframe_days: timeframeDays,
       logs: [],
       started_at: new Date().toISOString(),
     };
 
     const profileLabel = activeUser ? ` (Profile: ${activeUser.profile_key})` : "";
+    this.log(`🧹 Terminal logs cleared for fresh sprint run.`);
     this.log(`🚀 Starting JobSearch Sprint for candidate: ${profile.candidate.name}${profileLabel}`);
+    this.log(`⏱️ Timeframe Filter: Past ${timeframeDays} Days (${timeframeDays === 7 ? "Default" : timeframeDays === 30 ? "Expanded / New Candidates" : "Extended"})`);
     if (activeUser) {
       this.log(`📎 Resume: ${activeUser.resume_path} (${activeUser.resume_exists ? "Verified on disk" : "Pending upload"})`);
       const prefSummary = prefs?.remote_only
@@ -111,7 +129,7 @@ export class SprintOrchestrator {
     this.log(`📍 Target Search Locations: ${locations.join(" | ")}`);
 
     // Run asynchronously
-    this.runSprintLoop(keywords, locations, maxJobs, profile, activeUser).catch((err) => {
+    this.runSprintLoop(keywords, locations, maxJobs, timeframeDays, profile, activeUser).catch((err) => {
       this.log(`❌ Sprint encountered error: ${err.message}`);
       if (this.activeSprint) {
         this.activeSprint.status = "error";
@@ -144,6 +162,7 @@ export class SprintOrchestrator {
     keywords: string[],
     locations: string[],
     maxJobs: number,
+    timeframeDays: number,
     profile: ReturnType<typeof getCandidateProfile>,
     activeUser?: ActiveUserProfile | null
   ) {
@@ -157,15 +176,15 @@ export class SprintOrchestrator {
       if (totalProcessed >= maxJobs) break;
 
       this.activeSprint!.current_keyword = kw;
-      this.log(`🔍 Searching LinkedIn for "${kw}"...`);
+      this.log(`🔍 Searching LinkedIn for "${kw}" (past ${timeframeDays} days)...`);
 
       for (const loc of locations) {
         if (this.abortController?.signal.aborted) break;
         if (totalProcessed >= maxJobs) break;
 
         try {
-          const rawResults = await this.linkedin.searchJobs(kw, loc);
-          this.log(`📋 Found ${rawResults.length} postings for "${kw}" in "${loc}"`);
+          const rawResults = await this.linkedin.searchJobs(kw, loc, timeframeDays);
+          this.log(`📋 Found ${rawResults.length} postings for "${kw}" in "${loc}" (window: ${timeframeDays}d)`);
 
           for (const item of rawResults) {
             if (this.abortController?.signal.aborted) break;

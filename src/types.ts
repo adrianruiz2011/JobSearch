@@ -130,12 +130,21 @@ export interface PostSprintAnalytics {
   generated_at: string;
 }
 
+export interface SprintOptions {
+  keywords?: string[];
+  locations?: string[];
+  maxJobs?: number;
+  timeframeDays?: number; // 7 (default), 15, or 30 days
+  clearLogs?: boolean;
+}
+
 export interface SprintProgress {
   status: "idle" | "running" | "completed" | "error";
   current_keyword?: string;
   processed_count: number;
   suitable_count: number;
   filtered_count?: number;
+  timeframe_days?: number;
   logs: string[];
   analytics?: PostSprintAnalytics;
   started_at?: string;

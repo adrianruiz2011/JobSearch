@@ -222,12 +222,18 @@ export class LinkedInMcpClient {
     }
   }
 
-  public async searchJobs(keywords: string, location?: string): Promise<any[]> {
+  public async searchJobs(keywords: string, location?: string, timeframeDays: number = 7): Promise<any[]> {
     if (this.mcpCooldownUntil > Date.now()) {
-      return await this.searchJobsFallback(keywords, location);
+      return await this.searchJobsFallback(keywords, location, timeframeDays);
     }
 
-    const args: Record<string, unknown> = { keywords };
+    const seconds = (timeframeDays || 7) * 86400;
+    const args: Record<string, unknown> = {
+      keywords,
+      timeframe: `${timeframeDays || 7}d`,
+      f_TPR: `r${seconds}`,
+      date_posted: (timeframeDays || 7) <= 1 ? "past-24h" : (timeframeDays || 7) <= 7 ? "past-week" : "past-month",
+    };
     if (location) args.location = location;
 
     try {
@@ -249,14 +255,17 @@ export class LinkedInMcpClient {
         // Set a 10-minute cooldown before attempting MCP login again
         this.mcpCooldownUntil = Date.now() + 10 * 60 * 1000;
       }
-      return await this.searchJobsFallback(keywords, location);
+      return await this.searchJobsFallback(keywords, location, timeframeDays);
     }
   }
 
-  public async searchJobsFallback(keywords: string, location?: string): Promise<any[]> {
+  public async searchJobsFallback(keywords: string, location?: string, timeframeDays: number = 7): Promise<any[]> {
     try {
       const params = new URLSearchParams({ keywords });
       if (location) params.append("location", location);
+      if (timeframeDays) {
+        params.append("f_TPR", `r${timeframeDays * 86400}`);
+      }
       const url = `https://www.linkedin.com/jobs-guest/jobs/api/seeMoreJobPostings/search?${params.toString()}`;
 
       const res = await fetch(url, {

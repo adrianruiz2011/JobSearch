@@ -299,8 +299,18 @@ The interface features a decluttered, mobile-first design optimized for desktop 
 - **Decluttered Layout (Redundant Middle Cards Removed):** The bulky active profile card and standalone tags cloud were removed from the main screen body. Profile switching, resume uploads, verification, tag management, and credentials now reside cleanly in the top-right header `Preferences & Profile ⚙️` drawer/modal.
 - **Header Active Profile Pill:** Displays the active user key with live status dot (`● primary_user ⚙️`) directly in the sticky navigation bar for instantaneous access.
 - **Compact Collapsible Sprint Control Menu:**
-  - *Slim Toolbar:* Houses a compact status pill, live status badge (`Idle` / `Running`), primary `Run AI Sprint` action button, and a collapsible `Settings & Logs ⚙️` toggle.
-  - *Expandable Settings Drawer:* Slides open on demand to expose sprint batch size controls (`Batch Limit: 1-50`), local AI execution engine details (`Qwen 3.5 9B on Vulkan GPU`), and a live collapsible terminal stream with clear logs action.
+  - *Slim Toolbar:* Houses a compact status pill, live status badge (`Idle` / `Running`), primary `Run AI Sprint` action button, quick `📅 Timeframe Selector` dropdown (7d default, 15d, 30d), modal config button (`⚙️`), and a collapsible `Terminal` stream drawer toggle.
+  - *Expandable Settings Drawer:* Slides open on demand to expose sprint batch size controls (`Batch Limit: 1-50`), timeframe lookback selector, local AI execution engine details (`Qwen 3.5 9B on Vulkan GPU`), profile shortcuts, and a live collapsible terminal stream with clear logs action.
+- **Timeframe Filtering & Lookback Windows:**
+  - `7 Days (Default)`: Targeted at fresh, high-response rate job postings published within the past week (`f_TPR=r604800`).
+  - `15 Days`: Extended lookback window for steady candidate pipelines (`f_TPR=r1296000`).
+  - `30 Days`: Expanded publication window ideal for new candidates or full market discovery (`f_TPR=r2592000`).
+- **Automated Log Clearing on New Sprints:**
+  - When initiating a new sprint, previous execution logs are automatically wiped from client terminal buffers and backend memory buffers (`this.activeSprint.logs = []`), providing an uncluttered, real-time log output starting from step 0.
+  - Dedicated REST endpoint `POST /api/sprint/clear-logs` allows manual log purging anytime.
+- **Sprint Configuration & Parameters Modal:**
+  - Accessible via `⚙️` in the toolbar or from the expanded drawer.
+  - Interactive selection cards for Timeframe Windows (7d, 15d, 30d) with descriptive guidelines, batch limit spinner, and immediate sprint launch trigger.
 - **Mobile-First Responsive Grid:**
   - *Metrics Row:* Collapses from 5 columns on desktop (`lg:grid-cols-5`) to a 2/3 column layout (`grid-cols-2 sm:grid-cols-3`) with compact touch padding on mobile.
   - *Responsive Job Cards:* Match badges (`Match 8.5/10 (>7)` vs `Filtered 6.2/10 (≤7)`), company details, and action buttons (`View Package`, `LinkedIn ↗`, `Mark Applied`) wrap neatly across all screen sizes without horizontal scrollbars.
@@ -309,23 +319,16 @@ The interface features a decluttered, mobile-first design optimized for desktop 
   - Individual keyword pills can also be clicked interactively (`+ Keyword`) to append specific tags on demand.
 - **Real-Time Persistence:** Profile changes and tag additions are saved directly to `config/perfil.json` without server restarts.
 
-### 4.4 Profile REST API Endpoints
+### 4.4 Profile & Sprint REST API Endpoints
 - `GET /api/profiles`: Lists all profiles, search tags, resumes, and the current active user key.
 - `POST /api/profiles/switch`: `{ "profile_key": "secondary_user" }` switches default active profile.
 - `POST /api/profiles/:key/update`: Saves modified preferences, search tags, candidate metadata, and resume paths.
-- `POST /api/profiles/:key/tags/add`: Appends unique search tags without duplicates:
-  ```json
-  // Request
-  { "tags": ["GE Proficy Plant Applications", "Siemens SIMATIC IT", "Rockwell FactoryTalk"] }
-  // Response
-  {
-    "success": true,
-    "profile_key": "primary_user",
-    "added_count": 3,
-    "added_tags": ["GE Proficy Plant Applications", "Siemens SIMATIC IT", "Rockwell FactoryTalk"],
-    "job_search_tags": [...]
-  }
-  ```
+- `POST /api/profiles/:key/tags/add`: Appends unique search tags without duplicates.
+- `POST /api/sprint/start`: `{ "maxJobs": 15, "timeframeDays": 7, "clearLogs": true }` initiates opportunity sprint with configurable lookback window and auto log reset.
+- `POST /api/sprint/clear-logs`: Resets backend sprint logs.
+- `POST /api/sprint/stop`: Aborts active sprint loop.
+- `GET /api/sprint/progress`: Returns live sprint status, keyword, counts, timeframe, and terminal logs.
+- `GET /api/sprint/analytics`: Aggregates top missing industry tags across filtered-out roles ($\le 7.0$).
 
 ### 4.5 AI Resume Review & Auto-Update Engine (FR-AI-01 to FR-AI-04)
 The system incorporates an automated AI Resume Review and Auto-Update Engine running locally on the Vulkan GPU AI node:

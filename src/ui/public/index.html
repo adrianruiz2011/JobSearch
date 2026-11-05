@@ -151,7 +151,17 @@
           </div>
         </div>
 
-        <div class="flex items-center space-x-2 self-end sm:self-auto w-full sm:w-auto">
+        <div class="flex items-center flex-wrap sm:flex-nowrap gap-2 self-end sm:self-auto w-full sm:w-auto">
+          <!-- Timeframe Selector Pill (7d default, 15d, 30d) -->
+          <div class="flex items-center space-x-1.5 bg-slate-800/90 border border-slate-700 rounded-xl px-2.5 py-1.5 shadow-inner">
+            <span class="text-slate-400 text-xs">📅</span>
+            <select id="sprint-timeframe-select" onchange="syncTimeframe(this.value)" class="bg-transparent text-slate-200 text-xs font-medium focus:outline-none cursor-pointer" title="Job Posting Timeframe Window">
+              <option value="7" selected class="bg-slate-900 text-white">7 Days (Default)</option>
+              <option value="15" class="bg-slate-900 text-white">15 Days</option>
+              <option value="30" class="bg-slate-900 text-white">30 Days (New Users)</option>
+            </select>
+          </div>
+
           <button id="btn-start-sprint" onclick="triggerSprint()" class="flex-1 sm:flex-none px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white font-semibold text-xs tracking-wide shadow-md shadow-emerald-600/30 transition flex items-center justify-center space-x-1.5">
             <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
             <span>Run AI Sprint</span>
@@ -161,8 +171,12 @@
             Stop
           </button>
 
+          <button onclick="openSprintConfigModal()" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-medium text-xs border border-slate-700 transition" title="Sprint Parameters &amp; Timeframe Modal">
+            ⚙️
+          </button>
+
           <button onclick="toggleSprintMenu()" id="btn-toggle-sprint-menu" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-medium text-xs border border-slate-700 transition flex items-center space-x-1.5" title="Expand sprint settings and live terminal logs">
-            <span>⚙️ Settings &amp; Logs</span>
+            <span>Terminal</span>
             <span id="sprint-menu-chevron" class="text-[10px] transition-transform duration-200">▾</span>
           </button>
         </div>
@@ -170,25 +184,39 @@
 
       <!-- Collapsible Settings & Logs Drawer -->
       <div id="sprint-expanded-menu" class="hidden border-t border-slate-800/80 bg-slate-950/70 p-4 space-y-4">
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
+        <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs">
           <div class="bg-slate-900/60 p-3 rounded-xl border border-slate-800 space-y-1">
             <span class="text-slate-400 font-medium">Batch Limit:</span>
             <div class="flex items-center space-x-2 pt-1">
               <input type="number" id="sprint-max-jobs" value="15" min="1" max="50" class="w-20 bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1 text-white font-mono text-xs focus:outline-none focus:border-emerald-500">
-              <span class="text-slate-500 text-[11px]">max roles per sprint</span>
+              <span class="text-slate-500 text-[11px]">max roles</span>
+            </div>
+          </div>
+          <div class="bg-slate-900/60 p-3 rounded-xl border border-slate-800 space-y-1">
+            <span class="text-slate-400 font-medium">Timeframe Window:</span>
+            <div class="pt-1">
+              <select id="sprint-drawer-timeframe" onchange="syncTimeframe(this.value)" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2 py-1 text-white text-xs focus:outline-none focus:border-emerald-500">
+                <option value="7" selected>Past 7 Days (Default)</option>
+                <option value="15">Past 15 Days</option>
+                <option value="30">Past 30 Days (Expanded)</option>
+              </select>
             </div>
           </div>
           <div class="bg-slate-900/60 p-3 rounded-xl border border-slate-800 space-y-1">
             <span class="text-slate-400 font-medium">Execution Engine:</span>
             <p class="text-slate-200 font-mono text-[11px] pt-1">Qwen 3.5 9B (Vulkan GPU)</p>
-            <p class="text-slate-500 text-[10px]">Gate: Score &gt; 7.0 for application</p>
+            <p class="text-slate-500 text-[10px]">Gate: Score &gt; 7.0 for tailoring</p>
           </div>
           <div class="bg-slate-900/60 p-3 rounded-xl border border-slate-800 space-y-1">
-            <span class="text-slate-400 font-medium">Profile Tags &amp; Resume:</span>
-            <div class="pt-1">
-              <button onclick="openProfileModal()" class="text-xs text-sky-400 hover:text-sky-300 font-medium flex items-center space-x-1">
+            <span class="text-slate-400 font-medium">Advanced Controls:</span>
+            <div class="pt-1 flex flex-col space-y-1">
+              <button onclick="openSprintConfigModal()" class="text-xs text-sky-400 hover:text-sky-300 font-medium flex items-center space-x-1">
                 <span>⚙️</span>
-                <span>Open Preferences &amp; Profile</span>
+                <span>Sprint Config Modal</span>
+              </button>
+              <button onclick="openProfileModal()" class="text-xs text-slate-400 hover:text-slate-300 font-medium flex items-center space-x-1">
+                <span>👤</span>
+                <span>Profile &amp; Tags</span>
               </button>
             </div>
           </div>
@@ -198,7 +226,10 @@
         <div class="space-y-1.5 pt-1">
           <div class="flex items-center justify-between text-xs text-slate-400">
             <span class="mono text-[11px]">Sprint Terminal Output (Qwen 3.5 &amp; LinkedIn MCP)</span>
-            <button onclick="clearLogs()" class="hover:text-slate-200 text-[11px]">Clear Logs</button>
+            <div class="flex items-center space-x-2">
+              <span class="text-[10px] text-slate-500">Auto-clears on new run</span>
+              <button onclick="clearSprintLogs()" class="hover:text-slate-200 text-[11px]">Clear Logs</button>
+            </div>
           </div>
           <pre id="terminal-output" class="mono text-xs text-emerald-400/90 h-44 overflow-y-auto space-y-1 select-text bg-slate-950 p-3 rounded-xl border border-slate-800"></pre>
         </div>
@@ -268,6 +299,91 @@
     </div>
 
   </main>
+
+  <!-- Sprint Configuration & Parameters Modal -->
+  <div id="sprint-config-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-xl w-full flex flex-col shadow-2xl overflow-hidden">
+      <!-- Modal Header -->
+      <div class="p-5 border-b border-slate-800 flex items-center justify-between bg-slate-900/90">
+        <div class="flex items-center space-x-3">
+          <div class="w-9 h-9 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400 font-bold">
+            ⚡
+          </div>
+          <div>
+            <h3 class="text-base font-bold text-white">Sprint Configuration &amp; Parameters</h3>
+            <p class="text-xs text-slate-400">Configure publication timeframe, batch limit, and execution behavior</p>
+          </div>
+        </div>
+        <button onclick="closeSprintConfigModal()" class="text-slate-400 hover:text-white transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="p-6 space-y-4 text-xs">
+        <!-- Timeframe Selector Options -->
+        <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-2.5">
+          <label class="font-bold text-white flex items-center space-x-1.5">
+            <span>📅</span>
+            <span>Posting Publication Timeframe (Lookback Window)</span>
+          </label>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
+            <button type="button" onclick="selectModalTimeframe(7)" id="modal-tf-7" class="p-3 rounded-xl border text-left transition flex flex-col justify-between border-emerald-500 bg-emerald-500/10 text-white">
+              <span class="font-bold text-sm">7 Days</span>
+              <span class="text-[10px] text-emerald-300 font-medium mt-1">Default / Fresh</span>
+              <span class="text-[9px] text-slate-400 mt-0.5">High response rates</span>
+            </button>
+            <button type="button" onclick="selectModalTimeframe(15)" id="modal-tf-15" class="p-3 rounded-xl border text-left transition flex flex-col justify-between border-slate-800 bg-slate-900 hover:border-slate-700 text-slate-300">
+              <span class="font-bold text-sm">15 Days</span>
+              <span class="text-[10px] text-slate-400 font-medium mt-1">Extended Window</span>
+              <span class="text-[9px] text-slate-500 mt-0.5">Steady pipelines</span>
+            </button>
+            <button type="button" onclick="selectModalTimeframe(30)" id="modal-tf-30" class="p-3 rounded-xl border text-left transition flex flex-col justify-between border-slate-800 bg-slate-900 hover:border-slate-700 text-slate-300">
+              <span class="font-bold text-sm">30 Days</span>
+              <span class="text-[10px] text-amber-400 font-medium mt-1">New User / Max</span>
+              <span class="text-[9px] text-slate-500 mt-0.5">Broadest discovery</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Batch Limit -->
+        <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 flex items-center justify-between">
+          <div>
+            <span class="font-bold text-white">Batch Evaluation Limit</span>
+            <p class="text-slate-400 text-[11px]">Maximum jobs to discover and evaluate in this sprint</p>
+          </div>
+          <div class="flex items-center space-x-2">
+            <input type="number" id="modal-sprint-max-jobs" value="15" min="1" max="50" class="w-20 bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white font-mono text-xs focus:outline-none focus:border-emerald-500">
+            <span class="text-slate-500 text-[11px]">roles</span>
+          </div>
+        </div>
+
+        <!-- Log Clearing Behavior Notice -->
+        <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800/80 flex items-start space-x-2.5 text-slate-400">
+          <span class="text-base text-sky-400">🧹</span>
+          <div class="text-[11px] leading-relaxed">
+            <span class="text-slate-200 font-medium">Automatic Log Reset:</span>
+            Terminal execution stream will automatically clear when launching a new sprint, providing an uncluttered, real-time log.
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="p-4 bg-slate-950 border-t border-slate-800 flex items-center justify-between">
+        <button onclick="clearSprintLogs()" class="text-xs text-slate-400 hover:text-slate-200 transition">
+          🧹 Clear Logs Now
+        </button>
+        <div class="flex items-center space-x-2.5">
+          <button onclick="closeSprintConfigModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium border border-slate-700 transition">
+            Close
+          </button>
+          <button onclick="launchSprintFromModal()" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white font-bold text-xs shadow-lg shadow-emerald-600/30 transition flex items-center space-x-1.5">
+            <span>⚡ Run AI Sprint</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- Pitch / Cover Letter Modal -->
   <div id="pitch-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
@@ -980,14 +1096,93 @@
       toggleSprintMenu();
     }
 
+    function syncTimeframe(val) {
+      const v = String(val);
+      const sel1 = document.getElementById('sprint-timeframe-select');
+      const sel2 = document.getElementById('sprint-drawer-timeframe');
+      if (sel1 && sel1.value !== v) sel1.value = v;
+      if (sel2 && sel2.value !== v) sel2.value = v;
+      updateModalTimeframeButtons(parseInt(v, 10) || 7);
+    }
+
+    function openSprintConfigModal() {
+      const tfSel = document.getElementById('sprint-timeframe-select');
+      const curTf = tfSel ? (parseInt(tfSel.value, 10) || 7) : 7;
+      const curMaxInput = document.getElementById('sprint-max-jobs');
+      const curMax = curMaxInput ? (parseInt(curMaxInput.value, 10) || 15) : 15;
+      
+      const modalMax = document.getElementById('modal-sprint-max-jobs');
+      if (modalMax) modalMax.value = curMax;
+      
+      updateModalTimeframeButtons(curTf);
+      const modal = document.getElementById('sprint-config-modal');
+      if (modal) modal.classList.remove('hidden');
+    }
+
+    function closeSprintConfigModal() {
+      const modal = document.getElementById('sprint-config-modal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function selectModalTimeframe(val) {
+      syncTimeframe(val);
+    }
+
+    function updateModalTimeframeButtons(selectedVal) {
+      [7, 15, 30].forEach(days => {
+        const btn = document.getElementById(`modal-tf-${days}`);
+        if (!btn) return;
+        if (days === selectedVal) {
+          btn.className = 'p-3 rounded-xl border text-left transition flex flex-col justify-between border-emerald-500 bg-emerald-500/10 text-white';
+        } else {
+          btn.className = 'p-3 rounded-xl border text-left transition flex flex-col justify-between border-slate-800 bg-slate-900 hover:border-slate-700 text-slate-300';
+        }
+      });
+    }
+
+    function launchSprintFromModal() {
+      const modalMax = document.getElementById('modal-sprint-max-jobs');
+      if (modalMax) {
+        const val = parseInt(modalMax.value, 10) || 15;
+        const mainInput = document.getElementById('sprint-max-jobs');
+        if (mainInput) mainInput.value = val;
+      }
+      closeSprintConfigModal();
+      triggerSprint();
+    }
+
+    async function clearSprintLogs() {
+      try {
+        await fetch('/api/sprint/clear-logs', { method: 'POST' });
+        clearLogs();
+      } catch (err) {
+        console.warn('Clear logs error:', err);
+        clearLogs();
+      }
+    }
+
     async function triggerSprint() {
       try {
+        // Reset terminal UI immediately on new sprint run
+        const term = document.getElementById('terminal-output');
+        if (term) {
+          term.textContent = '🧹 Resetting previous session logs...\n🚀 Initializing fresh sprint execution stream...\n';
+        }
+
         const maxJobsInput = document.getElementById('sprint-max-jobs');
         const maxJobs = maxJobsInput ? (parseInt(maxJobsInput.value, 10) || 15) : 15;
+
+        const tfSelect = document.getElementById('sprint-timeframe-select');
+        const timeframeDays = tfSelect ? (parseInt(tfSelect.value, 10) || 7) : 7;
+
         await fetch('/api/sprint/start', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ maxJobs })
+          body: JSON.stringify({
+            maxJobs,
+            timeframeDays,
+            clearLogs: true
+          })
         });
         toggleSprintMenu(true);
         fetchStatus();

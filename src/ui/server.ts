@@ -403,11 +403,27 @@ app.post("/api/jobs/:id/skip", (req, res) => {
 // Sprint control APIs
 app.post("/api/sprint/start", async (req, res) => {
   try {
-    const { keywords, locations, maxJobs } = req.body || {};
-    const progress = await orchestrator.startSprint({ keywords, locations, maxJobs });
+    const { keywords, locations, maxJobs, timeframeDays, clearLogs } = req.body || {};
+    const parsedTimeframe = timeframeDays ? parseInt(String(timeframeDays), 10) : 7;
+    const progress = await orchestrator.startSprint({
+      keywords,
+      locations,
+      maxJobs,
+      timeframeDays: parsedTimeframe,
+      clearLogs: clearLogs !== false,
+    });
     res.json({ success: true, sprint: progress });
   } catch (err: any) {
     res.status(400).json({ error: err.message });
+  }
+});
+
+app.post("/api/sprint/clear-logs", (req, res) => {
+  try {
+    orchestrator.clearLogs();
+    res.json({ success: true, message: "Sprint logs cleared" });
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
   }
 });
 
