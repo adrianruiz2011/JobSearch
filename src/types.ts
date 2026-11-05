@@ -71,6 +71,8 @@ export interface TailoredApplication {
   cover_letter: string;
   recruiter_message: string;
   key_selling_points: string[];
+  connection_request_note?: string; // Strict <= 300 chars for LinkedIn connection request
+  hiring_manager_pitch?: string;
   tailored_resume_path?: string;
   tailored_resume_filename?: string;
   injected_keywords?: string[];
@@ -90,6 +92,9 @@ export interface TrackedJob {
   evaluation?: JobEvaluation;
   tailored?: TailoredApplication;
   tailored_resume_path?: string;
+  is_priority_target?: boolean;
+  recruiter_connection_note?: string;
+  recruiter_reply_received?: boolean;
   applied_at?: string;
   notes?: string;
 }
@@ -174,8 +179,33 @@ export interface UserPreferences {
   target_zip?: string;
   target_city_state?: string;
   daily_application_limit?: number;
+  company_blacklist?: string[];
+  priority_targets?: string[];
   ai_mode?: "recommend" | "autoupdate";
   [key: string]: any;
+}
+
+export interface RecruiterTriageResult {
+  intent_score: number; // 1 to 10
+  intent_category: "High-Intent Screening Call" | "Medium-Intent Inquiry" | "Low-Intent Mass Blast" | "Irrelevant / Non-Matching";
+  is_compliant: boolean; // meets location & seniority constraints
+  compliance_notes: string[];
+  extracted_role_title?: string;
+  extracted_company?: string;
+  extracted_location?: string;
+  draft_response: string;
+  analyzed_at: string;
+}
+
+export interface ConversionFunnelStats {
+  discovered: number;
+  evaluated: number;
+  suitable: number; // score > 7.0
+  applied: number;
+  recruiter_replies: number;
+  pass_rate_pct: number; // suitable / evaluated
+  apply_rate_pct: number; // applied / suitable
+  reply_rate_pct: number; // recruiter_replies / applied
 }
 
 export interface UserProfileConfig {

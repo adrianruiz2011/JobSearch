@@ -11,6 +11,7 @@ import {
   JobDetails,
   ActiveUserProfile,
   PostSprintAnalytics,
+  ConversionFunnelStats,
 } from "../types.js";
 import { CONFIG } from "../config.js";
 
@@ -158,6 +159,31 @@ export class SprintOrchestrator {
     return this.aiService.aggregateMissingTags(filtered);
   }
 
+  public getConversionFunnel(): ConversionFunnelStats {
+    const data = this.tracker.getData();
+    const jobs = data.jobs;
+    const discovered = jobs.length;
+    const evaluated = jobs.filter((j) => j.evaluation !== undefined).length;
+    const suitable = jobs.filter((j) => j.status === "SUITABLE" || (j.evaluation && j.evaluation.score > 7.0)).length;
+    const applied = jobs.filter((j) => j.status === "APPLIED").length;
+    const recruiter_replies = jobs.filter((j) => Boolean(j.recruiter_reply_received) || (j.notes && j.notes.includes("Reply"))).length;
+
+    const pass_rate_pct = evaluated > 0 ? Math.round((suitable / evaluated) * 100) : 0;
+    const apply_rate_pct = suitable > 0 ? Math.round((applied / suitable) * 100) : 0;
+    const reply_rate_pct = applied > 0 ? Math.round((recruiter_replies / applied) * 100) : 0;
+
+    return {
+      discovered,
+      evaluated,
+      suitable,
+      applied,
+      recruiter_replies,
+      pass_rate_pct,
+      apply_rate_pct,
+      reply_rate_pct,
+    };
+  }
+
   private async runSprintLoop(
     keywords: string[],
     locations: string[],
@@ -166,6 +192,7 @@ export class SprintOrchestrator {
     profile: ReturnType<typeof getCandidateProfile>,
     activeUser?: ActiveUserProfile | null
   ) {
+    const prefs = activeUser?.preferences;
     let totalProcessed = 0;
     let totalSuitable = 0;
     let totalFiltered = 0;
@@ -223,6 +250,40 @@ export class SprintOrchestrator {
               totalFiltered++;
               if (this.activeSprint) this.activeSprint.filtered_count = totalFiltered;
               continue;
+            }
+
+            // Company Blacklist & Priority Target Check
+            const companyName = item.company || "Unknown";
+            const companyLower = companyName.toLowerCase();
+
+            const blacklistedCompany = prefs?.company_blacklist?.find((b: string) =>
+              companyLower.includes(b.toLowerCase())
+            );
+            if (blacklistedCompany) {
+              this.log(`🚫 Filtering out blacklisted company/agency: "${companyName}" (matched: "${blacklistedCompany}")`);
+              const filteredJob: TrackedJob = {
+                job_id: jobId,
+                title: item.title || "Unknown",
+                company: companyName,
+                location: item.location || loc,
+                workplace_type: item.workplace_type || "Unspecified",
+                easy_apply: Boolean(item.easy_apply),
+                discovered_at: new Date().toISOString(),
+                status: "FILTERED_OUT",
+                notes: `Company blacklisted: ${blacklistedCompany}`,
+              };
+              this.tracker.upsertJob(filteredJob);
+              sprintEvaluatedJobs.push(filteredJob);
+              totalFiltered++;
+              if (this.activeSprint) this.activeSprint.filtered_count = totalFiltered;
+              continue;
+            }
+
+            const isPriorityTarget = Boolean(
+              prefs?.priority_targets?.some((p: string) => companyLower.includes(p.toLowerCase()))
+            );
+            if (isPriorityTarget) {
+              this.log(`⭐ Identified Priority Target employer: "${companyName}"`);
             }
 
             // Fetch full details
@@ -307,6 +368,8 @@ export class SprintOrchestrator {
               evaluation,
               tailored,
               tailored_resume_path: tailoredResumePath,
+              is_priority_target: isPriorityTarget,
+              recruiter_connection_note: tailored?.connection_request_note,
               notes: isMatch ? undefined : `Filtered out: Score ${score}/10 (Threshold > 7.0)`,
             };
 

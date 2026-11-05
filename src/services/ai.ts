@@ -6,6 +6,8 @@ import {
   TailoredApplication,
   PostSprintAnalytics,
   MissingTagMetric,
+  RecruiterTriageResult,
+  UserPreferences,
 } from "../types.js";
 
 interface ChatMessage {
@@ -154,12 +156,14 @@ Generate:
 1. "cover_letter": A concise (3 paragraphs, under 300 words), compelling cover letter written in first person ("I am writing..."). No cliché fluff. Highlight tangible MES implementations, battery/automotive plant scale, and SAP/OPC integration.
 2. "recruiter_message": A crisp 75-100 word direct message to the hiring manager or recruiter on LinkedIn expressing targeted interest and referencing relevant experience.
 3. "key_selling_points": Array of 3 short punchy bullet points tailored to this role.
+4. "connection_request_note": A strict under 300 characters connection invitation note for LinkedIn to the Engineering Director / Hiring Manager (concise, professional, mentions 16+ yrs MES & company).
 
 Respond ONLY with valid JSON in this exact structure:
 {
   "cover_letter": "...",
   "recruiter_message": "...",
-  "key_selling_points": ["...", "...", "..."]
+  "key_selling_points": ["...", "...", "..."],
+  "connection_request_note": "..."
 }
 `;
 
@@ -293,6 +297,7 @@ Respond ONLY with valid JSON in this exact structure:
         cover_letter: parsed.cover_letter || "",
         recruiter_message: parsed.recruiter_message || "",
         key_selling_points: Array.isArray(parsed.key_selling_points) ? parsed.key_selling_points : [],
+        connection_request_note: parsed.connection_request_note || "",
         generated_at: new Date().toISOString(),
       };
     } catch {
@@ -300,7 +305,92 @@ Respond ONLY with valid JSON in this exact structure:
         cover_letter: raw,
         recruiter_message: "",
         key_selling_points: [],
+        connection_request_note: "",
         generated_at: new Date().toISOString(),
+      };
+    }
+  }
+
+  /**
+   * Recruiter InMail Triage & Sentiment/Intent Scoring
+   * Analyzes incoming recruiter messages against candidate constraints (Senior MES, Remote/Detroit Metro)
+   * and auto-drafts a guardrailed professional response.
+   */
+  public async triageRecruiterMessage(
+    messageText: string,
+    profile: CandidateProfile,
+    preferences?: UserPreferences
+  ): Promise<RecruiterTriageResult> {
+    const prompt = `
+You are an executive talent agent evaluating an inbound recruiter message / InMail for candidate:
+Candidate: ${profile.candidate.name} (${profile.candidate.title}, 16+ years MES experience based in Rochester Hills, MI 48307).
+
+CANDIDATE STRICT CONSTRAINTS:
+1. Seniority & Focus: Must be Senior MES Consultant, Lead / Solutions Specialist, or Architect. REJECT junior, intern, or entry-level positions.
+2. Work Model & Location: Must be 100% REMOTE or HYBRID within 30 miles of Detroit Metro / ZIP 48307. REJECT positions requiring on-site relocation outside Michigan.
+
+RECRUITER MESSAGE:
+"""
+${messageText.slice(0, 3000)}
+"""
+
+Evaluate:
+1. intent_score (1 to 10):
+   - 8-10: High-Intent Screening Call (mentions phone screen, specific project/client, hiring manager call, salary range, specific MES platform).
+   - 5-7: Medium-Intent Inquiry (asking for general availability, resume request).
+   - 1-4: Low-Intent Mass Blast / Irrelevant (generic template blast, unrelated tech stack, offshore spam).
+2. intent_category: "High-Intent Screening Call" | "Medium-Intent Inquiry" | "Low-Intent Mass Blast" | "Irrelevant / Non-Matching"
+3. is_compliant: true if role matches senior/lead MES AND (remote OR Detroit Metro 48307); false otherwise.
+4. compliance_notes: array of brief verification notes (e.g. "Compliant: Remote scope", "Violation: Requires on-site in Austin, TX").
+5. extracted_role_title: Role mentioned (or "Unspecified").
+6. extracted_company: Organization or agency name.
+7. extracted_location: Location or work model mentioned.
+8. draft_response:
+   - If compliant: Professional, enthusiastic reply expressing interest, highlighting 16-year MES track record in GE Proficy & Siemens SIMATIC IT, and offering availability for an introductory call.
+   - If non-compliant (e.g. relocation or junior role): Courteous decline thanking them, while clarifying that Adrian is strictly available for Senior MES leadership/consulting roles that are Remote or Detroit Metro hybrid.
+
+Respond ONLY with valid JSON in this exact structure:
+{
+  "intent_score": 9,
+  "intent_category": "High-Intent Screening Call",
+  "is_compliant": true,
+  "compliance_notes": ["Matches MES Senior Consultant focus", "Offers Remote/Hybrid Detroit scope"],
+  "extracted_role_title": "...",
+  "extracted_company": "...",
+  "extracted_location": "...",
+  "draft_response": "..."
+}
+`;
+
+    const raw = await this.callChat([
+      { role: "system", content: "You are an expert executive talent triage specialist. Always respond with valid JSON." },
+      { role: "user", content: prompt }
+    ], 0.2);
+
+    try {
+      const cleaned = raw.replace(/^```json\s*/m, "").replace(/\s*```$/m, "").trim();
+      const parsed = JSON.parse(cleaned);
+      return {
+        intent_score: typeof parsed.intent_score === "number" ? parsed.intent_score : 6,
+        intent_category: parsed.intent_category || "Medium-Intent Inquiry",
+        is_compliant: Boolean(parsed.is_compliant),
+        compliance_notes: Array.isArray(parsed.compliance_notes) ? parsed.compliance_notes : [],
+        extracted_role_title: parsed.extracted_role_title || "MES Opportunity",
+        extracted_company: parsed.extracted_company || "Recruiter",
+        extracted_location: parsed.extracted_location || "Remote / Hybrid",
+        draft_response: parsed.draft_response || "Thank you for reaching out. I am currently considering senior MES consulting and manufacturing systems architecture opportunities.",
+        analyzed_at: new Date().toISOString(),
+      };
+    } catch {
+      return {
+        intent_score: 5,
+        intent_category: "Medium-Intent Inquiry",
+        is_compliant: true,
+        compliance_notes: ["Parsed fallback response"],
+        extracted_role_title: "MES Opportunity",
+        extracted_company: "Recruiter",
+        draft_response: "Thank you for connecting. I am available for senior MES solutions consulting opportunities in Detroit Metro or Remote.",
+        analyzed_at: new Date().toISOString(),
       };
     }
   }

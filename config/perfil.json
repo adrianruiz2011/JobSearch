@@ -30,7 +30,29 @@
         "target_zip": "48307",
         "target_city_state": "Detroit, MI",
         "location_radius_miles": 30,
-        "daily_application_limit": 20
+        "daily_application_limit": 20,
+        "company_blacklist": [
+          "CyberCoders",
+          "Jobot",
+          "Robert Half",
+          "Actalent",
+          "Apex Systems",
+          "Teksystems",
+          "Aerotek"
+        ],
+        "priority_targets": [
+          "Deloitte",
+          "Capgemini",
+          "Accenture",
+          "EY",
+          "Rockwell Automation",
+          "Siemens",
+          "General Motors",
+          "Ford",
+          "Stellantis",
+          "Panasonic Energy",
+          "North Point Technology"
+        ]
       }
     },
     "secondary_user": {

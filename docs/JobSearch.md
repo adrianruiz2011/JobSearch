@@ -394,8 +394,28 @@ Score > 7.0 (Qualifying Match)     Score ≤ 7.0 (Filtered Out)
 
 #### Analytics Endpoints & UI Integration:
 - `GET /api/sprint/analytics`: Returns the aggregated post-sprint missing keyword frequencies, sample roles, and recommendations.
-- **Web UI Widget:** Surfaces a **Post-Sprint Missing Tag Analytics** card under the sprint console displaying missing tag count pills (e.g., `Siemens Opcenter (5)`), individual `+` add buttons, and an `➕ Add All Top Tags to Profile` batch button.
+- **Web UI Widget:** Surfaces a **Post-Sprint Missing Tag Analytics** card under the sprint console displaying missing tag count pills (e.g., `Siemens Opcenter (5)`), individual `⭐ Add` buttons, and an `➕ Add All Top Tags to Profile` batch button.
 - **Tailored Resume Preview:** Inside `#pitch-modal`, qualifying matches display a **Job-Tailored ATS Resume (FR-TH-02)** section with direct PDF download and injected keywords tags.
+
+### 4.7 Strategic LinkedIn Conversion & Recruiter Outreach Enhancements
+To maximize search precision and reach the 30-day placement target, the system integrates LinkedIn-specific employer targeting, recruiter outreach automation, and pipeline conversion analytics:
+
+1. **Company Blacklist & Priority Targets (`config/perfil.json`):**
+   - `company_blacklist`: Automatically skips staffing agencies and high-volume recruiter body shops (e.g. *CyberCoders*, *Jobot*, *Robert Half*, *Actalent*, *Apex Systems*) before hydrating descriptions or running GPU inference.
+   - `priority_targets`: Flags direct-hire enterprise employers and tier-1 system integrators (*Deloitte*, *Capgemini*, *EY*, *Rockwell Automation*, *Siemens*, *General Motors*, *Ford*, *Stellantis*) with a `⭐ Priority Target` badge.
+2. **Hiring Manager Connection Invite Automation:**
+   - For all matches $> 7.0/10$, the AI generates a strict $\le 300$-character LinkedIn connection request note tailored for the Engineering Director or Hiring Manager, directly accessible in `#pitch-modal` with a 1-click copy action.
+3. **Recruiter InMail Triage & Sentiment Scoring:**
+   - Dedicated `💬 InMail Assistant` modal analyzes inbound recruiter pitches.
+   - Evaluates **Intent Score** (1-10) and categorizes into *High-Intent Screening Call*, *Medium-Intent Inquiry*, or *Low-Intent Mass Blast*.
+   - Evaluates candidate constraint compliance (strictly enforces Senior MES scope and Remote / Detroit Metro 48307 location) and auto-drafts a guardrailed professional response.
+4. **Candidate Pipeline Conversion Funnel Widget:**
+   - Tracks the progression of opportunities across 4 stages: `Discovered` ➔ `Qualified (> 7.0)` ➔ `Applied` ➔ `Recruiter Replies`.
+   - Displays real-time pass-through metrics: AI Gate Pass Rate %, Application Rate %, and Recruiter Reply Rate %.
+5. **Endpoints:**
+   - `GET /api/pipeline/conversion`: Returns funnel counts and conversion percentages.
+   - `POST /api/recruiter/triage`: Evaluates message text and returns intent score, compliance checks, and drafted response.
+   - `POST /api/jobs/:id/recruiter-reply`: Records inbound recruiter responses in the pipeline.
 
 ---
 

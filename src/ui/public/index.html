@@ -85,6 +85,10 @@
       </div>
 
       <div class="flex items-center space-x-2 sm:space-x-3">
+        <button onclick="openRecruiterTriageModal()" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-sky-300 hover:text-white bg-sky-950/40 hover:bg-sky-900/60 border border-sky-500/30 transition flex items-center space-x-1.5 shadow-sm" title="Analyze recruiter InMail and draft guardrailed reply">
+          <span>💬</span>
+          <span class="hidden sm:inline">InMail Assistant</span>
+        </button>
         <button onclick="openProfileModal()" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-200 hover:text-white bg-slate-800 hover:bg-slate-700 border border-slate-700 transition flex items-center space-x-1.5 shadow-sm">
           <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
           <span id="header-active-profile-name">primary_user</span>
@@ -136,7 +140,54 @@
       </div>
     </div>
 
-    <!-- Compact Sprint Control Menu (Collapsible) -->
+    <!-- Pipeline Conversion Funnel Widget (30-Day Target Conversion Tracker) -->
+    <div class="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-3.5 sm:p-4 shadow-sm space-y-2.5">
+      <div class="flex items-center justify-between flex-wrap gap-2">
+        <div class="flex items-center space-x-2">
+          <span class="text-sm">🎯</span>
+          <span class="text-xs font-bold text-white uppercase tracking-wider">Candidate Pipeline Conversion Funnel (30-Day Sprint Target)</span>
+        </div>
+        <div class="flex items-center space-x-3 text-[11px] text-slate-400">
+          <span>AI Gate Pass: <strong id="funnel-pass-rate" class="text-emerald-400 font-mono">0%</strong></span>
+          <span class="text-slate-600">•</span>
+          <span>Application: <strong id="funnel-apply-rate" class="text-sky-400 font-mono">0%</strong></span>
+          <span class="text-slate-600">•</span>
+          <span>Recruiter Reply: <strong id="funnel-reply-rate" class="text-amber-400 font-mono">0%</strong></span>
+        </div>
+      </div>
+
+      <!-- Funnel Bar Progression -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+        <div class="bg-slate-950/70 p-2.5 rounded-xl border border-slate-800 flex items-center justify-between">
+          <div>
+            <span class="text-[11px] text-slate-400 block">1. Discovered</span>
+            <span id="funnel-discovered" class="text-base font-bold text-white font-mono">0</span>
+          </div>
+          <span class="text-slate-500 text-[11px] font-semibold">100%</span>
+        </div>
+        <div class="bg-slate-950/70 p-2.5 rounded-xl border border-emerald-500/20 flex items-center justify-between">
+          <div>
+            <span class="text-[11px] text-emerald-400 block">2. Qualified (> 7.0)</span>
+            <span id="funnel-suitable" class="text-base font-bold text-emerald-400 font-mono">0</span>
+          </div>
+          <span id="funnel-pass-badge" class="text-emerald-400 text-[11px] font-semibold font-mono">0%</span>
+        </div>
+        <div class="bg-slate-950/70 p-2.5 rounded-xl border border-sky-500/20 flex items-center justify-between">
+          <div>
+            <span class="text-[11px] text-sky-400 block">3. Applied</span>
+            <span id="funnel-applied" class="text-base font-bold text-sky-400 font-mono">0</span>
+          </div>
+          <span id="funnel-apply-badge" class="text-sky-400 text-[11px] font-semibold font-mono">0%</span>
+        </div>
+        <div class="bg-slate-950/70 p-2.5 rounded-xl border border-amber-500/20 flex items-center justify-between">
+          <div>
+            <span class="text-[11px] text-amber-400 block">4. Recruiter Replies</span>
+            <span id="funnel-replies" class="text-base font-bold text-amber-400 font-mono">0</span>
+          </div>
+          <span id="funnel-reply-badge" class="text-amber-400 text-[11px] font-semibold font-mono">0%</span>
+        </div>
+      </div>
+    </div>
     <div class="bg-slate-900/80 border border-slate-800 rounded-2xl shadow-lg overflow-hidden transition-all duration-200">
       <!-- Main Toolbar Row (Slim & Compact) -->
       <div class="p-3 sm:p-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
@@ -440,16 +491,111 @@
         </div>
 
         <div>
+          <div class="flex items-center justify-between mb-2">
+            <span class="font-bold text-amber-400 uppercase tracking-wider flex items-center space-x-1">
+              <span>🤝</span>
+              <span>Hiring Manager LinkedIn Connection Invite (300-Char Limit)</span>
+            </span>
+            <div class="flex items-center space-x-2">
+              <span id="modal-conn-note-chars" class="text-[11px] text-slate-500 font-mono">0 / 300</span>
+              <button onclick="copyToClipboard('modal-conn-note')" class="text-xs text-slate-400 hover:text-white bg-slate-800 px-2.5 py-1 rounded border border-slate-700">Copy</button>
+            </div>
+          </div>
+          <div id="modal-conn-note" class="bg-slate-950 p-3.5 rounded-xl border border-slate-800 leading-relaxed text-slate-300 select-text font-mono text-[11px]"></div>
+        </div>
+
+        <div>
           <span class="font-bold text-violet-400 uppercase tracking-wider block mb-2">Key Selling Points</span>
           <ul id="modal-selling-points" class="list-disc list-inside space-y-1 text-slate-300"></ul>
         </div>
       </div>
-      <div class="p-4 bg-slate-950 border-t border-slate-800 flex justify-end space-x-3">
-        <a id="modal-apply-link" href="#" target="_blank" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-medium text-xs transition">
-          Open on LinkedIn
-        </a>
-        <button id="modal-mark-applied" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-medium text-xs transition">
-          Mark as Applied
+      <div class="p-4 bg-slate-950 border-t border-slate-800 flex items-center justify-between">
+        <button id="modal-mark-replied" onclick="recordActiveJobReply()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/30 font-medium text-xs transition flex items-center space-x-1.5">
+          <span>💬</span>
+          <span>Mark Recruiter Replied</span>
+        </button>
+        <div class="flex items-center space-x-3">
+          <a id="modal-apply-link" href="#" target="_blank" class="px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-medium text-xs transition">
+            Open on LinkedIn ↗
+          </a>
+          <button id="modal-mark-applied" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-medium text-xs transition">
+            Mark as Applied
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recruiter InMail Triage & Sentiment Assistant Modal -->
+  <div id="recruiter-triage-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-2xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
+      <!-- Modal Header -->
+      <div class="p-5 border-b border-slate-800 flex items-center justify-between bg-slate-900/90">
+        <div class="flex items-center space-x-3">
+          <div class="w-9 h-9 rounded-xl bg-sky-500/10 border border-sky-500/30 flex items-center justify-center text-sky-400 font-bold">
+            💬
+          </div>
+          <div>
+            <h3 class="text-base font-bold text-white">Recruiter InMail Triage &amp; Guardrailed Responder</h3>
+            <p class="text-xs text-slate-400">Score recruiter intent and draft auto-responses enforcing Detroit/Remote &amp; Senior MES rules</p>
+          </div>
+        </div>
+        <button onclick="closeRecruiterTriageModal()" class="text-slate-400 hover:text-white transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="p-6 overflow-y-auto space-y-4 text-xs">
+        <div>
+          <label class="block font-semibold text-slate-300 mb-1.5 flex items-center justify-between">
+            <span>Paste Recruiter InMail / Message:</span>
+            <span class="text-[11px] text-slate-500">Evaluates against 16+ yr MES profile</span>
+          </label>
+          <textarea id="triage-input-msg" rows="5" placeholder="Paste incoming LinkedIn recruiter message here... (e.g. 'Hi Adrian, we are looking for a Senior MES Lead for an EV Battery project in Detroit Metro...')" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-slate-200 placeholder-slate-600 focus:outline-none focus:border-sky-500 font-sans text-xs leading-relaxed"></textarea>
+        </div>
+
+        <div class="flex justify-end">
+          <button id="btn-run-triage" onclick="submitRecruiterTriage()" class="px-4 py-2 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-semibold text-xs shadow-md shadow-sky-600/30 transition flex items-center space-x-1.5">
+            <span id="triage-btn-icon">🧠</span>
+            <span id="triage-btn-text">Score Intent &amp; Draft Response</span>
+          </button>
+        </div>
+
+        <!-- Triage Results Output Container -->
+        <div id="triage-results-box" class="hidden space-y-3 pt-2 border-t border-slate-800">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800 space-y-1">
+              <span class="text-slate-400 text-[11px] font-medium uppercase tracking-wider">Intent Evaluation</span>
+              <div class="flex items-center space-x-2 pt-0.5">
+                <span id="triage-intent-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/10 text-emerald-300 border border-emerald-500/30">High-Intent Screening Call</span>
+                <span id="triage-intent-score" class="text-slate-400 font-mono text-xs">9 / 10</span>
+              </div>
+            </div>
+            <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800 space-y-1">
+              <span class="text-slate-400 text-[11px] font-medium uppercase tracking-wider">Candidate Constraints Check</span>
+              <div id="triage-compliance-status" class="pt-0.5 flex flex-wrap gap-1"></div>
+            </div>
+          </div>
+
+          <!-- Drafted Guardrailed Response -->
+          <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-2">
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-sky-400 uppercase tracking-wider flex items-center space-x-1">
+                <span>✍️</span>
+                <span>Guardrailed Recruiter Reply</span>
+              </span>
+              <button onclick="copyToClipboard('triage-draft-reply')" class="text-xs text-slate-400 hover:text-white bg-slate-800 px-2.5 py-1 rounded border border-slate-700">Copy Reply</button>
+            </div>
+            <div id="triage-draft-reply" class="whitespace-pre-wrap leading-relaxed text-slate-200 text-xs select-text font-sans"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="p-4 bg-slate-950 border-t border-slate-800 flex justify-end">
+        <button onclick="closeRecruiterTriageModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium border border-slate-700 transition">
+          Close
         </button>
       </div>
     </div>
@@ -929,8 +1075,45 @@
             ).join('');
           }
         }
+
+        // Refresh Funnel conversion statistics
+        fetchFunnelStats();
       } catch (err) {
         console.error('Error fetching status:', err);
+      }
+    }
+
+    async function fetchFunnelStats() {
+      try {
+        const res = await fetch('/api/pipeline/conversion');
+        const data = await res.json();
+        if (data.success && data.funnel) {
+          const f = data.funnel;
+          const dis = document.getElementById('funnel-discovered');
+          if (dis) dis.textContent = f.discovered;
+          const suit = document.getElementById('funnel-suitable');
+          if (suit) suit.textContent = f.suitable;
+          const app = document.getElementById('funnel-applied');
+          if (app) app.textContent = f.applied;
+          const rep = document.getElementById('funnel-replies');
+          if (rep) rep.textContent = f.recruiter_replies;
+
+          const pRate = document.getElementById('funnel-pass-rate');
+          if (pRate) pRate.textContent = `${f.pass_rate_pct}%`;
+          const aRate = document.getElementById('funnel-apply-rate');
+          if (aRate) aRate.textContent = `${f.apply_rate_pct}%`;
+          const rRate = document.getElementById('funnel-reply-rate');
+          if (rRate) rRate.textContent = `${f.reply_rate_pct}%`;
+
+          const pBadge = document.getElementById('funnel-pass-badge');
+          if (pBadge) pBadge.textContent = `${f.pass_rate_pct}%`;
+          const aBadge = document.getElementById('funnel-apply-badge');
+          if (aBadge) aBadge.textContent = `${f.apply_rate_pct}%`;
+          const rBadge = document.getElementById('funnel-reply-badge');
+          if (rBadge) rBadge.textContent = `${f.reply_rate_pct}%`;
+        }
+      } catch (err) {
+        console.warn('Funnel fetch warning:', err);
       }
     }
 
@@ -1018,6 +1201,18 @@
                   ${hasTailoredResume ? `
                     <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-300 font-semibold border border-emerald-500/30" title="ATS Resume tailored with missing target keywords">
                       📄 Tailored ATS Resume
+                    </span>
+                  ` : ''}
+                  ${job.is_priority_target ? `
+                    <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 font-bold border border-amber-500/40 flex items-center space-x-1" title="Priority Target Employer (perfil.json)">
+                      <span>⭐</span>
+                      <span>Priority Target</span>
+                    </span>
+                  ` : ''}
+                  ${job.recruiter_reply_received ? `
+                    <span class="text-[10px] px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300 font-semibold border border-sky-500/30 flex items-center space-x-1">
+                      <span>💬</span>
+                      <span>Recruiter Replied</span>
                     </span>
                   ` : ''}
                 </div>
@@ -1236,9 +1431,12 @@
       }
     }
 
+    let activePitchJobId = null;
+
     function openPitchModal(jobId) {
       const job = state.jobs.find(j => j.job_id === jobId);
       if (!job) return;
+      activePitchJobId = job.job_id;
 
       document.getElementById('modal-title').textContent = `${job.title} • ${job.company}`;
       document.getElementById('modal-subtitle').textContent = `Match Score: ${(job.evaluation?.score || 0).toFixed(1)} / 10 • ${job.location}`;
@@ -1247,6 +1445,13 @@
       
       const selling = (job.tailored?.key_selling_points || []).map(p => `<li>${p}</li>`).join('');
       document.getElementById('modal-selling-points').innerHTML = selling || '<li>Senior MES Leadership</li>';
+
+      // Hiring Manager Connection Request Note (LinkedIn 300 char limit)
+      const connNote = job.tailored?.connection_request_note || `Hi, I noticed the ${job.title} role at ${job.company}. With 16+ yrs implementing GE Proficy & Siemens across automotive/battery gigafactories in Michigan, I'd welcome connecting!`;
+      const connEl = document.getElementById('modal-conn-note');
+      if (connEl) connEl.textContent = connNote;
+      const charsEl = document.getElementById('modal-conn-note-chars');
+      if (charsEl) charsEl.textContent = `${connNote.length} / 300`;
 
       // FR-TH-02: Pre-Submission Tailored Resume
       const tailoredSec = document.getElementById('modal-tailored-resume-section');
@@ -1275,6 +1480,95 @@
       };
 
       document.getElementById('pitch-modal').classList.remove('hidden');
+    }
+
+    async function recordActiveJobReply() {
+      if (!activePitchJobId) return;
+      try {
+        const res = await fetch(`/api/jobs/${activePitchJobId}/recruiter-reply`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ notes: 'Recruiter replied on LinkedIn' })
+        });
+        const data = await res.json();
+        if (data.success) {
+          alert('Recruiter reply recorded in conversion pipeline!');
+          fetchStatus();
+          fetchJobs();
+          fetchFunnelStats();
+        }
+      } catch (err) {
+        alert('Error: ' + err.message);
+      }
+    }
+
+    function openRecruiterTriageModal() {
+      const modal = document.getElementById('recruiter-triage-modal');
+      if (modal) modal.classList.remove('hidden');
+    }
+
+    function closeRecruiterTriageModal() {
+      const modal = document.getElementById('recruiter-triage-modal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    async function submitRecruiterTriage() {
+      const input = document.getElementById('triage-input-msg');
+      const msg = input ? input.value.trim() : '';
+      if (!msg) {
+        alert('Please paste a recruiter message to evaluate.');
+        return;
+      }
+
+      const btn = document.getElementById('btn-run-triage');
+      const icon = document.getElementById('triage-btn-icon');
+      const text = document.getElementById('triage-btn-text');
+      if (btn) btn.disabled = true;
+      if (icon) icon.textContent = '⏳';
+      if (text) text.textContent = 'Scoring with Qwen 3.5...';
+
+      try {
+        const res = await fetch('/api/recruiter/triage', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message: msg })
+        });
+        const data = await res.json();
+        if (data.success && data.triage) {
+          const t = data.triage;
+          const box = document.getElementById('triage-results-box');
+          if (box) box.classList.remove('hidden');
+
+          const badge = document.getElementById('triage-intent-badge');
+          if (badge) {
+            badge.textContent = t.intent_category;
+            badge.className = t.intent_score >= 8
+              ? 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/10 text-emerald-300 border border-emerald-500/30'
+              : (t.intent_score >= 5 ? 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-amber-500/10 text-amber-300 border border-amber-500/30' : 'px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-500/10 text-rose-300 border border-rose-500/30');
+          }
+          const scoreEl = document.getElementById('triage-intent-score');
+          if (scoreEl) scoreEl.textContent = `${t.intent_score} / 10`;
+
+          const compCont = document.getElementById('triage-compliance-status');
+          if (compCont) {
+            compCont.innerHTML = (t.compliance_notes || []).map(note => {
+              const isGood = note.toLowerCase().includes('compliant') || note.toLowerCase().includes('match');
+              return `<span class="px-2 py-0.5 rounded text-[11px] font-medium border ${isGood ? 'bg-emerald-500/10 text-emerald-300 border-emerald-500/30' : 'bg-rose-500/10 text-rose-300 border-rose-500/30'}">${note}</span>`;
+            }).join('');
+          }
+
+          const draftEl = document.getElementById('triage-draft-reply');
+          if (draftEl) draftEl.textContent = t.draft_response;
+        } else {
+          alert('Triage error: ' + (data.error || 'Unknown error'));
+        }
+      } catch (err) {
+        alert('Triage error: ' + err.message);
+      } finally {
+        if (btn) btn.disabled = false;
+        if (icon) icon.textContent = '🧠';
+        if (text) text.textContent = 'Score Intent & Draft Response';
+      }
     }
 
     function closeModal() {
@@ -1920,7 +2214,7 @@
         
         return `
           <button type="button" onclick="addSingleAnalyticsTag('${safeTag}', this)" class="analytics-tag-pill px-3 py-1.5 rounded-lg ${relevanceClass} border hover:border-amber-400 text-xs font-medium transition flex items-center space-x-1.5 shadow-sm" title="Filtered across ${item.count} role(s). Click to add to profile tags.">
-            <span>+</span>
+            <span>⭐ Add</span>
             <span class="font-bold">${item.tag}</span>
             <span class="ml-1 px-1.5 py-0.2 rounded bg-black/40 text-[10px] font-mono">${item.count}</span>
           </button>

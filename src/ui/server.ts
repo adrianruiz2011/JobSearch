@@ -466,6 +466,55 @@ app.get("/api/sprint/analytics", (req, res) => {
   }
 });
 
+// Pipeline Conversion Funnel API
+app.get("/api/pipeline/conversion", (req, res) => {
+  try {
+    const funnel = orchestrator.getConversionFunnel();
+    res.json({ success: true, funnel });
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Recruiter InMail Triage & Sentiment Scoring API
+app.post("/api/recruiter/triage", async (req, res) => {
+  try {
+    const { message } = req.body || {};
+    if (!message || typeof message !== "string" || !message.trim()) {
+      return res.status(400).json({ error: "Message text is required" });
+    }
+    const profile = getCandidateProfile();
+    let activeUser = null;
+    try {
+      activeUser = getActiveUserProfile();
+    } catch {}
+
+    const triage = await aiService.triageRecruiterMessage(message, profile, activeUser?.preferences);
+    res.json({ success: true, triage });
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Record recruiter reply / outreach interaction
+app.post("/api/jobs/:id/recruiter-reply", (req, res) => {
+  try {
+    const { id } = req.params;
+    const { notes } = req.body || {};
+    const data = trackerService.getData();
+    const job = data.jobs.find((j) => j.job_id === id);
+    if (!job) {
+      return res.status(404).json({ error: "Job not found" });
+    }
+    job.recruiter_reply_received = true;
+    if (notes) job.notes = (job.notes ? job.notes + " | " : "") + notes;
+    trackerService.saveData(data);
+    res.json({ success: true, id, recruiter_reply_received: true });
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 // Manual test scoring API
 app.post("/api/test/score", async (req, res) => {
   try {
