@@ -296,16 +296,18 @@ Preferences configured in the menu are dynamically bound to both the LinkedIn MC
 
 ### 4.3 Responsive UI Architecture & Streamlined Dashboard (`http://10.0.0.132:3000`)
 The interface features a decluttered, mobile-first design optimized for desktop and mobile viewports:
-- **Decluttered Layout (Redundant Middle Card Removed):** The bulky active profile card was removed from the main screen. Profile switching, resume uploads, verification, and credentials now reside cleanly in the top-right header `Preferences & Profile ⚙️` drawer/modal.
-- **Header Active Profile Pill:** Displays the active user key with live status dot (`● primary_user ⚙️`) directly in the sticky navigation bar.
+- **Decluttered Layout (Redundant Middle Cards Removed):** The bulky active profile card and standalone tags cloud were removed from the main screen body. Profile switching, resume uploads, verification, tag management, and credentials now reside cleanly in the top-right header `Preferences & Profile ⚙️` drawer/modal.
+- **Header Active Profile Pill:** Displays the active user key with live status dot (`● primary_user ⚙️`) directly in the sticky navigation bar for instantaneous access.
+- **Compact Collapsible Sprint Control Menu:**
+  - *Slim Toolbar:* Houses a compact status pill, live status badge (`Idle` / `Running`), primary `Run AI Sprint` action button, and a collapsible `Settings & Logs ⚙️` toggle.
+  - *Expandable Settings Drawer:* Slides open on demand to expose sprint batch size controls (`Batch Limit: 1-50`), local AI execution engine details (`Qwen 3.5 9B on Vulkan GPU`), and a live collapsible terminal stream with clear logs action.
 - **Mobile-First Responsive Grid:**
   - *Metrics Row:* Collapses from 5 columns on desktop (`lg:grid-cols-5`) to a 2/3 column layout (`grid-cols-2 sm:grid-cols-3`) with compact touch padding on mobile.
-  - *Search Tags Cloud:* Rendered as a compact, responsive chip container with direct `Manage Tags & Profile` quick action.
-  - *Sprint Action Console:* Automatically stacks vertically on mobile screens so "Run AI Sprint" and status cards scale without horizontal scrolling.
-  - *Responsive Job Cards:* Match badges (`Match 8.5/10 (>7)` vs `Filtered 6.2/10 (≤7)`), company details, and action buttons (`View Package`, `LinkedIn ↗`, `Mark Applied`) wrap neatly across all screen sizes.
-- **Interactive Profile Switcher & Preferences:** Switch between configured profiles (`primary_user`, `secondary_user`) or adjust location/remote constraints anytime.
-- **Add Recommended Tags (AI-Powered):** One-click button to automatically add all missing industry keywords discovered by the AI Resume Audit directly into the active profile's search tags, or click individual keyword pills to add specific tags selectively.
-- **Real-Time Persistence:** Profile changes are saved directly to `config/perfil.json` without server restarts.
+  - *Responsive Job Cards:* Match badges (`Match 8.5/10 (>7)` vs `Filtered 6.2/10 (≤7)`), company details, and action buttons (`View Package`, `LinkedIn ↗`, `Mark Applied`) wrap neatly across all screen sizes without horizontal scrollbars.
+- **Add Recommended Tags (AI-Powered):**
+  - Inside the AI Resume ATS Audit & Alignment Report, users have a one-click `➕ Add Recommended Tags` button to immediately add all missing industry keywords discovered during the audit into their active profile's search tags.
+  - Individual keyword pills can also be clicked interactively (`+ Keyword`) to append specific tags on demand.
+- **Real-Time Persistence:** Profile changes and tag additions are saved directly to `config/perfil.json` without server restarts.
 
 ### 4.4 Profile REST API Endpoints
 - `GET /api/profiles`: Lists all profiles, search tags, resumes, and the current active user key.
