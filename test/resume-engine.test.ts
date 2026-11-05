@@ -127,3 +127,4 @@ test("FR-AI-03: reviewResume produces structured ATS gap report (Mode A)", async
     fs.unlinkSync(savedReportPath);
   }
 });
+

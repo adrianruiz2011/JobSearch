@@ -178,4 +178,46 @@ export function updateUserProfile(
   return config;
 }
 
+/**
+ * Appends new search tags to a user profile in config/perfil.json without duplicating existing ones.
+ */
+export function addTagsToProfile(
+  profileKey: string,
+  newTags: string[],
+  configPath: string = CONFIG.PERFIL_CONFIG_PATH
+): { updated_tags: string[]; added_count: number; added_tags: string[] } {
+  const config = loadMultiUserConfig(configPath);
+  if (!config.profiles[profileKey]) {
+    throw new Error(
+      `Cannot add tags to profile "${profileKey}". Available profiles: ${Object.keys(config.profiles).join(", ")}`
+    );
+  }
+
+  const existing = config.profiles[profileKey];
+  const currentTags: string[] = Array.isArray(existing.job_search_tags)
+    ? [...existing.job_search_tags]
+    : [];
+
+  const added: string[] = [];
+  for (const rawTag of newTags) {
+    const trimmed = String(rawTag || "").trim();
+    if (!trimmed) continue;
+    const exists = currentTags.some((t) => t.toLowerCase() === trimmed.toLowerCase());
+    if (!exists) {
+      currentTags.push(trimmed);
+      added.push(trimmed);
+    }
+  }
+
+  existing.job_search_tags = currentTags;
+  config.profiles[profileKey] = existing;
+  fs.writeFileSync(configPath, JSON.stringify(config, null, 2), "utf-8");
+
+  return {
+    updated_tags: currentTags,
+    added_count: added.length,
+    added_tags: added,
+  };
+}
+
 

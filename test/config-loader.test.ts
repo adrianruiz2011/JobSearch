@@ -8,6 +8,7 @@ import {
   getActiveSearchTags,
   resolveResumePath,
   updateUserProfile,
+  addTagsToProfile,
 } from "../src/configLoader.js";
 import { getCandidateProfile } from "../src/services/profile.js";
 
@@ -98,6 +99,36 @@ test("updateUserProfile modifies preferences and location targeting", () => {
   assert.strictEqual(updated.profiles.primary_user.preferences.target_zip, "48307");
   assert.deepStrictEqual(updated.profiles.primary_user.preferences.work_models, ["remote", "hybrid"]);
   assert.strictEqual(updated.profiles.primary_user.preferences.location_radius_miles, 30);
+});
+
+test("addTagsToProfile appends recommended tags without duplicating existing ones", () => {
+  const tempConfigPath = path.resolve("./config/test_add_tags_perfil.json");
+  const baseConfig = loadMultiUserConfig();
+  fs.writeFileSync(tempConfigPath, JSON.stringify(baseConfig, null, 2), "utf-8");
+
+  try {
+    const result = addTagsToProfile("primary_user", [
+      "GE Proficy Plant Applications",
+      "Siemens SIMATIC IT",
+      "Rockwell FactoryTalk",
+      "Automation Engineer", // duplicate, should be skipped
+    ], tempConfigPath);
+
+    assert.ok(result.updated_tags.includes("GE Proficy Plant Applications"));
+    assert.ok(result.updated_tags.includes("Rockwell FactoryTalk"));
+    assert.strictEqual(result.added_count, 3); // GE Proficy, Siemens SIMATIC IT, Rockwell FactoryTalk are newly added
+
+    // Calling again with the same tags should return added_count: 0
+    const repeat = addTagsToProfile("primary_user", [
+      "GE Proficy Plant Applications",
+      "Rockwell FactoryTalk",
+    ], tempConfigPath);
+    assert.strictEqual(repeat.added_count, 0);
+  } finally {
+    if (fs.existsSync(tempConfigPath)) {
+      fs.unlinkSync(tempConfigPath);
+    }
+  }
 });
 
 

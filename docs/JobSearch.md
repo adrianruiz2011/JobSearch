@@ -300,6 +300,7 @@ Preferences configured in the menu are dynamically bound to both the LinkedIn MC
 - **Work Model Controls:** Toggle Remote, Hybrid, or On-site, and set Target ZIP (e.g. `48307`), Metro Region (`Detroit, MI`), and Proximity Radius (`30 miles`).
 - **Dynamic Constraint Preview:** Shows the exact search scope and AI constraint that will be enforced before starting a sprint.
 - **Search Tag Editor:** Add or remove job search tags interactively with one click.
+- **Add Recommended Tags (AI-Powered):** One-click button to automatically add all missing industry keywords discovered by the AI Resume Audit directly into the active profile's search tags, or click individual keyword pills to add specific tags selectively.
 - **Resume Verification:** Displays the attached resume path and whether the PDF is verified on disk (`assets/resumes/`).
 - **Real-Time Save:** Updates are persisted to `config/perfil.json` via REST API without restarting services.
 
@@ -307,6 +308,19 @@ Preferences configured in the menu are dynamically bound to both the LinkedIn MC
 - `GET /api/profiles`: Lists all profiles, search tags, resumes, and the current active user key.
 - `POST /api/profiles/switch`: `{ "profile_key": "secondary_user" }` switches default active profile.
 - `POST /api/profiles/:key/update`: Saves modified preferences, search tags, candidate metadata, and resume paths.
+- `POST /api/profiles/:key/tags/add`: Appends unique search tags without duplicates:
+  ```json
+  // Request
+  { "tags": ["GE Proficy Plant Applications", "Siemens SIMATIC IT", "Rockwell FactoryTalk"] }
+  // Response
+  {
+    "success": true,
+    "profile_key": "primary_user",
+    "added_count": 3,
+    "added_tags": ["GE Proficy Plant Applications", "Siemens SIMATIC IT", "Rockwell FactoryTalk"],
+    "job_search_tags": [...]
+  }
+  ```
 
 ### 4.5 AI Resume Review & Auto-Update Engine (FR-AI-01 to FR-AI-04)
 The system incorporates an automated AI Resume Review and Auto-Update Engine running locally on the Vulkan GPU AI node:
@@ -337,7 +351,11 @@ Uploaded Resume (PDF/DOCX)
 - `POST /api/resumes/upload`: Uploads new PDF/DOCX resumes (up to 50 MB) and attaches them to the profile.
 - `GET /api/resumes/download/:filename`: Streams master resume PDF inline.
 - `GET /api/resumes/optimized/:filename`: Streams AI-optimized PDF resume inline.
-- `GET /api/resumes/reports/:filename`: Streams generated markdown audit report.
+#### Interactive Keyword Tagging & Search Query Integration
+When running **Mode A (Review & Recommend)** or **Mode B (Auto-Update)**, the AI analyzes missing critical industry keywords (e.g. `GE Proficy Plant Applications`, `Siemens SIMATIC IT`, `Rockwell FactoryTalk`, `OPC UA`, `Kepware`). The report UI surfaces:
+1. **`➕ Add Recommended Tags` Button:** Automatically extracts all missing industry keywords discovered in the report and merges them into the candidate's `job_search_tags` in `config/perfil.json` without duplicates.
+2. **Interactive Keyword Badges:** Each missing keyword badge is an interactive pill (`+ Keyword`). Clicking any individual badge immediately appends that specific keyword to the profile and changes state to `✓ Keyword`.
+3. **Instant Query Engine Update:** Added tags are instantly reflected in the dashboard header, the Profile modal tags editor, and passed to subsequent LinkedIn search iterations.
 
 ---
 

@@ -8,7 +8,7 @@ import { LinkedInMcpClient } from "../services/linkedin.js";
 import { TrackerService } from "../services/tracker.js";
 import { getCandidateProfile } from "../services/profile.js";
 import { SprintOrchestrator } from "../agent/orchestrator.js";
-import { getActiveUserProfile, loadMultiUserConfig, setActiveProfile, updateUserProfile } from "../configLoader.js";
+import { getActiveUserProfile, loadMultiUserConfig, setActiveProfile, updateUserProfile, addTagsToProfile } from "../configLoader.js";
 import { extractResumeText } from "../services/resumeParser.js";
 import { ResumeEngine } from "../services/resumeEngine.js";
 
@@ -121,6 +121,31 @@ app.post("/api/profiles/:key/update", (req, res) => {
       success: true,
       active_profile: updated.active_profile,
       profile: updated.profiles[key],
+    });
+  } catch (err: any) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+// Add search tags to profile API
+app.post("/api/profiles/:key/tags/add", (req, res) => {
+  try {
+    const { key } = req.params;
+    let { tags, tag } = req.body;
+    if (tag && !tags) {
+      tags = [tag];
+    }
+    if (!Array.isArray(tags) || tags.length === 0) {
+      return res.status(400).json({ error: "Missing or invalid 'tags' array in request body." });
+    }
+    const result = addTagsToProfile(key, tags);
+    res.json({
+      success: true,
+      profile_key: key,
+      added_count: result.added_count,
+      added_tags: result.added_tags,
+      job_search_tags: result.updated_tags,
+      message: `Successfully added ${result.added_count} tag(s) to ${key}.`,
     });
   } catch (err: any) {
     res.status(400).json({ error: err.message });

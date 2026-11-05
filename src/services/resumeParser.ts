@@ -78,3 +78,4 @@ export async function extractResumeText(filePath: string): Promise<ExtractedResu
     filename,
   };
 }
+
