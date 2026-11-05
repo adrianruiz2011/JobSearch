@@ -14,7 +14,8 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const app = express();
-app.use(express.json());
+app.use(express.json({ limit: "50mb" }));
+app.use(express.urlencoded({ extended: true, limit: "50mb" }));
 
 const aiService = new AIService();
 const trackerService = new TrackerService();
@@ -120,6 +121,92 @@ app.post("/api/profiles/:key/update", (req, res) => {
     });
   } catch (err: any) {
     res.status(400).json({ error: err.message });
+  }
+});
+
+// Resume Management API - list, upload, and preview attachments
+app.get("/api/resumes", (req, res) => {
+  try {
+    if (!fs.existsSync(CONFIG.RESUMES_DIR)) {
+      fs.mkdirSync(CONFIG.RESUMES_DIR, { recursive: true });
+    }
+    const files = fs.readdirSync(CONFIG.RESUMES_DIR);
+    const resumes = files
+      .filter((f) => f.toLowerCase().endsWith(".pdf"))
+      .map((f) => {
+        const full = path.join(CONFIG.RESUMES_DIR, f);
+        const stat = fs.statSync(full);
+        return {
+          filename: f,
+          path: `./assets/resumes/${f}`,
+          size_bytes: stat.size,
+          size_kb: (stat.size / 1024).toFixed(1),
+          modified_at: stat.mtime.toISOString(),
+        };
+      });
+    res.json({ resumes });
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.post("/api/resumes/upload", (req, res) => {
+  try {
+    const { filename, dataBase64, profileKey } = req.body;
+    if (!filename || !dataBase64) {
+      return res.status(400).json({ error: "Missing filename or dataBase64 in request body." });
+    }
+
+    if (!fs.existsSync(CONFIG.RESUMES_DIR)) {
+      fs.mkdirSync(CONFIG.RESUMES_DIR, { recursive: true });
+    }
+
+    let cleanName = path.basename(filename).replace(/[^a-zA-Z0-9._-]/g, "_");
+    if (!cleanName.toLowerCase().endsWith(".pdf")) {
+      cleanName += ".pdf";
+    }
+
+    const base64Clean = dataBase64.replace(/^data:application\/pdf;base64,/, "").replace(/^data:[^;]+;base64,/, "");
+    const buffer = Buffer.from(base64Clean, "base64");
+
+    const targetPath = path.join(CONFIG.RESUMES_DIR, cleanName);
+    fs.writeFileSync(targetPath, buffer);
+
+    const relativePath = `./assets/resumes/${cleanName}`;
+
+    if (profileKey) {
+      try {
+        updateUserProfile(profileKey, { resume_path: relativePath });
+      } catch (e: any) {
+        console.warn(`[ResumeUpload] Warning updating profile ${profileKey}:`, e.message);
+      }
+    }
+
+    res.json({
+      success: true,
+      filename: cleanName,
+      path: relativePath,
+      size_bytes: buffer.length,
+      size_kb: (buffer.length / 1024).toFixed(1),
+      message: `Resume "${cleanName}" attached successfully.`,
+    });
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.get("/api/resumes/download/:filename", (req, res) => {
+  try {
+    const safeName = path.basename(req.params.filename);
+    const fullPath = path.join(CONFIG.RESUMES_DIR, safeName);
+    if (!fs.existsSync(fullPath)) {
+      return res.status(404).send("Resume file not found.");
+    }
+    res.setHeader("Content-Type", "application/pdf");
+    res.setHeader("Content-Disposition", `inline; filename="${safeName}"`);
+    fs.createReadStream(fullPath).pipe(res);
+  } catch (err: any) {
+    res.status(500).send("Error reading file: " + err.message);
   }
 });
 
