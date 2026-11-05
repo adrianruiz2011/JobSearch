@@ -1,5 +1,12 @@
 import { CONFIG } from "../config.js";
-import { CandidateProfile, JobDetails, JobEvaluation, TailoredApplication } from "../types.js";
+import {
+  CandidateProfile,
+  JobDetails,
+  JobEvaluation,
+  TailoredApplication,
+  PostSprintAnalytics,
+  MissingTagMetric,
+} from "../types.js";
 
 interface ChatMessage {
   role: "system" | "user" | "assistant";
@@ -96,8 +103,9 @@ EVALUATION CRITERIA:
 - fit_summary: 2-3 sentences explaining the assessment.
 - pros: List of 3-5 specific matching skills or experiences.
 - cons: List of any gaps, risks, or misalignment.
+- missing_keywords: List 2 to 5 high-priority industry tags/keywords/technologies mentioned in the job description that the candidate is missing or could highlight more (e.g. "Siemens Opcenter", "ISA-95", "TISAX", "Ignition SCADA", "DeltaV").
 - pitch_angle: Key angle to pitch Adrian's experience to this employer (e.g. Gigafactory, GE Proficy, SAP ERP, Kepware).
-- status: "SUITABLE" if matches_constraints is true and score >= ${CONFIG.MIN_SCORE_THRESHOLD}, otherwise "REJECTED".
+- status: "SUITABLE" if matches_constraints is true and score > 7.0. If matches_constraints is true but score <= 7.0, status is "FILTERED_OUT". If matches_constraints is false, status is "REJECTED".
 
 Respond ONLY with valid JSON inside a code fence or as raw JSON in this exact structure:
 {
@@ -106,6 +114,7 @@ Respond ONLY with valid JSON inside a code fence or as raw JSON in this exact st
   "fit_summary": "...",
   "pros": ["...", "..."],
   "cons": ["..."],
+  "missing_keywords": ["Siemens Opcenter", "ISA-95", "TISAX"],
   "pitch_angle": "...",
   "status": "SUITABLE"
 }
@@ -166,14 +175,33 @@ Respond ONLY with valid JSON in this exact structure:
     try {
       const cleaned = raw.replace(/^```json\s*/m, "").replace(/\s*```$/m, "").trim();
       const parsed = JSON.parse(cleaned);
+
+      const score = typeof parsed.score === "number" ? parsed.score : 5.0;
+      const matchesConstraints = Boolean(parsed.matches_constraints);
+
+      // FR-TH-01: Threshold gate: score > 7.0 is SUITABLE; score <= 7.0 is FILTERED_OUT; constraint failure is REJECTED
+      let status: "SUITABLE" | "REJECTED" | "FILTERED_OUT" = "FILTERED_OUT";
+      if (!matchesConstraints) {
+        status = "REJECTED";
+      } else if (score > 7.0) {
+        status = "SUITABLE";
+      } else {
+        status = "FILTERED_OUT";
+      }
+
+      const missingKeywords: string[] = Array.isArray(parsed.missing_keywords)
+        ? parsed.missing_keywords.map((k: any) => String(k).trim()).filter(Boolean)
+        : [];
+
       return {
-        score: typeof parsed.score === "number" ? parsed.score : 5.0,
-        matches_constraints: Boolean(parsed.matches_constraints),
+        score,
+        matches_constraints: matchesConstraints,
         fit_summary: parsed.fit_summary || "Automated evaluation completed.",
         pros: Array.isArray(parsed.pros) ? parsed.pros : [],
         cons: Array.isArray(parsed.cons) ? parsed.cons : [],
+        missing_keywords: missingKeywords,
         pitch_angle: parsed.pitch_angle || "Senior MES and industrial IT integration expertise.",
-        status: parsed.status === "SUITABLE" ? "SUITABLE" : "REJECTED",
+        status,
         evaluated_at: new Date().toISOString(),
       };
     } catch {
@@ -183,11 +211,78 @@ Respond ONLY with valid JSON in this exact structure:
         fit_summary: raw.slice(0, 300),
         pros: [],
         cons: [],
+        missing_keywords: [],
         pitch_angle: "Senior MES experience",
-        status: "REJECTED",
+        status: "FILTERED_OUT",
         evaluated_at: new Date().toISOString(),
       };
     }
+  }
+
+  /**
+   * FR-TH-03: Post-Sprint Missing Tag Analytics
+   * Aggregates all missing industry tags and keywords across filtered/rejected jobs
+   * and ranks them by occurrence frequency and relevance.
+   */
+  public aggregateMissingTags(
+    evaluatedJobs: Array<{
+      job_id: string;
+      title: string;
+      company: string;
+      status: string;
+      evaluation?: JobEvaluation;
+    }>
+  ): PostSprintAnalytics {
+    const filteredJobs = evaluatedJobs.filter(
+      (j) => j.status === "FILTERED_OUT" || j.status === "REJECTED" || (j.evaluation && j.evaluation.score <= 7.0)
+    );
+    const suitableJobs = evaluatedJobs.filter((j) => j.status === "SUITABLE" || (j.evaluation && j.evaluation.score > 7.0));
+
+    const tagCounts: Record<string, { count: number; sample_jobs: string[] }> = {};
+
+    for (const job of filteredJobs) {
+      const keywords = job.evaluation?.missing_keywords || [];
+      for (const kw of keywords) {
+        const normalized = kw.trim();
+        if (!normalized) continue;
+        if (!tagCounts[normalized]) {
+          tagCounts[normalized] = { count: 0, sample_jobs: [] };
+        }
+        tagCounts[normalized].count += 1;
+        if (!tagCounts[normalized].sample_jobs.includes(job.title) && tagCounts[normalized].sample_jobs.length < 3) {
+          tagCounts[normalized].sample_jobs.push(`${job.title} (${job.company})`);
+        }
+      }
+    }
+
+    const sortedTags: MissingTagMetric[] = Object.entries(tagCounts)
+      .map(([tag, data]) => {
+        let relevance: "High" | "Medium" | "Low" = "Low";
+        if (data.count >= 3) relevance = "High";
+        else if (data.count >= 2) relevance = "Medium";
+        return {
+          tag,
+          count: data.count,
+          relevance,
+          sample_jobs: data.sample_jobs,
+        };
+      })
+      .sort((a, b) => b.count - a.count || a.tag.localeCompare(b.tag));
+
+    const topList = sortedTags.slice(0, 10);
+    const summary = topList.length > 0
+      ? `Top missing tags across ${filteredJobs.length} filtered roles: ${topList.map((t) => `"${t.tag}" (${t.count})`).join(", ")}. Adding these tags to your profile will boost ATS match scores above 7.0.`
+      : `No significant keyword gaps identified across ${filteredJobs.length} filtered roles.`;
+
+    return {
+      total_jobs_evaluated: evaluatedJobs.length,
+      total_filtered_out: filteredJobs.length,
+      total_suitable: suitableJobs.length,
+      threshold: 7.0,
+      top_missing_tags: topList,
+      summary,
+      generated_at: new Date().toISOString(),
+    };
   }
 
   private parseTailored(raw: string): TailoredApplication {

@@ -7,6 +7,8 @@ import {
   ResumeReviewReport,
   OptimizedResumeData,
   ResumeAIMode,
+  JobDetails,
+  JobEvaluation,
 } from "../types.js";
 import { AIService } from "./ai.js";
 
@@ -265,6 +267,149 @@ Output pure raw JSON only.
       report,
       optimizedData,
       outputPdfPath,
+    };
+  }
+
+  /**
+   * FR-TH-02: Pre-Submission Resume Tailoring
+   * For qualifying matches (score > 7.0), dynamically injects missing high-priority keywords
+   * from the job description into the resume payload, compiling a fresh tailored ATS PDF.
+   */
+  public async tailorResumeForJob(options: {
+    job: JobDetails;
+    candidate: CandidateProfile;
+    evaluation?: JobEvaluation;
+    sourceResumePath?: string;
+  }): Promise<{
+    tailoredPdfPath: string;
+    tailoredPdfFilename: string;
+    injectedKeywords: string[];
+    tailoredData: OptimizedResumeData;
+  }> {
+    this.ensureDirectories();
+    const { job, candidate, evaluation } = options;
+
+    const rawKeywords = evaluation?.missing_keywords || [];
+    const targetKeywords = rawKeywords.length > 0
+      ? rawKeywords
+      : ["MES Architecture", "OPC UA", "Plant Floor Integration", "SCADA"];
+
+    const prompt = `
+You are an executive ATS resume optimization specialist.
+A candidate has qualified for a high-priority job match (Score > 7.0).
+Tailor their resume to explicitly incorporate the target keywords required by the job description to ensure 100% ATS clearance.
+
+CANDIDATE:
+Name: ${candidate.candidate.name}
+Title: ${candidate.candidate.title}
+Experience: ${candidate.candidate.years_experience} years
+Core Platforms: ${candidate.skills.mes_platforms.join(", ")}
+Protocols: ${candidate.skills.automation_protocols.join(", ")}
+Enterprise: ${candidate.skills.enterprise_integration.join(", ")}
+
+JOB DETAILS:
+Title: ${job.title}
+Company: ${job.company}
+Target Keywords To Inject: ${JSON.stringify(targetKeywords)}
+Job Description Excerpt:
+"""
+${job.description.slice(0, 3000)}
+"""
+
+INSTRUCTIONS:
+1. Reword the candidate's professional summary to directly address this role at ${job.company}, explicitly integrating the target keywords: ${targetKeywords.join(", ")}.
+2. In 'core_competencies', include all target keywords alongside candidate strengths.
+3. In 'experience' bullets, tailor 2-3 bullets to reflect relevant integration or architecture experience aligning with these exact technologies.
+4. Output ONLY valid raw JSON matching this TypeScript schema:
+{
+  "full_name": "${candidate.candidate.name}",
+  "title": "${job.title}",
+  "contact": {
+    "email": "${candidate.candidate.email}",
+    "phone": "${candidate.candidate.phone}",
+    "location": "${candidate.candidate.location}",
+    "linkedin": "${candidate.candidate.linkedin}"
+  },
+  "summary": "Tailored executive summary...",
+  "core_competencies": ["Keyword 1", "Keyword 2"],
+  "experience": [
+    {
+      "title": "Role Title",
+      "company": "Company",
+      "period": "Years",
+      "location": "Location",
+      "bullets": ["Bullet 1 with injected keyword", "Bullet 2"]
+    }
+  ],
+  "education": [
+    {
+      "degree": "Degree",
+      "institution": "University",
+      "year": "Years"
+    }
+  ],
+  "certifications": ["Certification 1", "Certification 2"]
+}
+`;
+
+    let tailoredData: OptimizedResumeData;
+    let injected: string[] = [...targetKeywords];
+
+    try {
+      const rawResponse = await this.callAI(prompt, 0.2);
+      const cleaned = rawResponse.replace(/```json/g, "").replace(/```/g, "").trim();
+      tailoredData = JSON.parse(cleaned);
+      for (const kw of targetKeywords) {
+        if (!tailoredData.core_competencies.some((c) => c.toLowerCase() === kw.toLowerCase())) {
+          tailoredData.core_competencies.unshift(kw);
+        }
+      }
+    } catch {
+      tailoredData = {
+        full_name: candidate.candidate.name,
+        title: job.title || candidate.candidate.title,
+        contact: {
+          email: candidate.candidate.email,
+          phone: candidate.candidate.phone,
+          location: candidate.candidate.location,
+          linkedin: candidate.candidate.linkedin,
+        },
+        summary: `Accomplished MES Systems Architect with 16+ years specializing in ${targetKeywords.slice(0, 3).join(", ")} and manufacturing operations integration for ${job.company}. Proven track record integrating shop-floor automation with enterprise systems.`,
+        core_competencies: [
+          ...targetKeywords,
+          ...candidate.skills.mes_platforms,
+          ...candidate.skills.automation_protocols,
+          "Microsoft SQL Server",
+          "FAT / SAT Validation",
+        ],
+        experience: candidate.experience.map((exp, idx) => ({
+          title: exp.title,
+          company: exp.company,
+          period: exp.period,
+          location: exp.location,
+          bullets: idx === 0
+            ? [`Led deployment of ${targetKeywords[0] || "MES"} solutions aligned with ${job.company} operational standards.`, ...exp.highlights]
+            : exp.highlights,
+        })),
+        education: candidate.candidate.education.map((edu) => ({
+          degree: edu.degree,
+          year: edu.years,
+        })),
+        certifications: candidate.candidate.certifications,
+      };
+    }
+
+    const safeJobId = String(job.job_id).replace(/[^a-zA-Z0-9_-]/g, "_");
+    const tailoredPdfFilename = `tailored_${safeJobId}.pdf`;
+    const tailoredPdfPath = path.join(CONFIG.RESUMES_OPTIMIZED_DIR, tailoredPdfFilename);
+
+    await this.generateOptimizedPdf(tailoredData, tailoredPdfPath);
+
+    return {
+      tailoredPdfPath,
+      tailoredPdfFilename,
+      injectedKeywords: injected,
+      tailoredData,
     };
   }
 

@@ -1,26 +1,36 @@
 import { AIService } from "../services/ai.js";
 import { LinkedInMcpClient } from "../services/linkedin.js";
 import { TrackerService } from "../services/tracker.js";
+import { ResumeEngine } from "../services/resumeEngine.js";
 import { getCandidateProfile } from "../services/profile.js";
 import { getActiveUserProfile } from "../configLoader.js";
-import { SprintProgress, TrackedJob, JobDetails, ActiveUserProfile } from "../types.js";
+import {
+  SprintProgress,
+  TrackedJob,
+  JobDetails,
+  ActiveUserProfile,
+  PostSprintAnalytics,
+} from "../types.js";
 import { CONFIG } from "../config.js";
 
 export class SprintOrchestrator {
   private aiService: AIService;
   private linkedin: LinkedInMcpClient;
   private tracker: TrackerService;
+  private resumeEngine: ResumeEngine;
   private activeSprint: SprintProgress | null = null;
   private abortController: AbortController | null = null;
 
   constructor(
     aiService = new AIService(),
     linkedin = new LinkedInMcpClient(),
-    tracker = new TrackerService()
+    tracker = new TrackerService(),
+    resumeEngine = new ResumeEngine(aiService)
   ) {
     this.aiService = aiService;
     this.linkedin = linkedin;
     this.tracker = tracker;
+    this.resumeEngine = resumeEngine;
   }
 
   public getProgress(): SprintProgress {
@@ -101,7 +111,7 @@ export class SprintOrchestrator {
     this.log(`📍 Target Search Locations: ${locations.join(" | ")}`);
 
     // Run asynchronously
-    this.runSprintLoop(keywords, locations, maxJobs, profile).catch((err) => {
+    this.runSprintLoop(keywords, locations, maxJobs, profile, activeUser).catch((err) => {
       this.log(`❌ Sprint encountered error: ${err.message}`);
       if (this.activeSprint) {
         this.activeSprint.status = "error";
@@ -125,14 +135,22 @@ export class SprintOrchestrator {
     }
   }
 
+  public getMissingTagAnalytics(): PostSprintAnalytics {
+    const filtered = this.tracker.getFilteredJobs();
+    return this.aiService.aggregateMissingTags(filtered);
+  }
+
   private async runSprintLoop(
     keywords: string[],
     locations: string[],
     maxJobs: number,
-    profile: ReturnType<typeof getCandidateProfile>
+    profile: ReturnType<typeof getCandidateProfile>,
+    activeUser?: ActiveUserProfile | null
   ) {
     let totalProcessed = 0;
     let totalSuitable = 0;
+    let totalFiltered = 0;
+    const sprintEvaluatedJobs: TrackedJob[] = [];
 
     for (const kw of keywords) {
       if (this.abortController?.signal.aborted) break;
@@ -170,7 +188,7 @@ export class SprintOrchestrator {
             );
             if (blacklistedTerm) {
               this.log(`🚫 Filtering out blacklisted title: "${title}" (matched: "${blacklistedTerm}")`);
-              this.tracker.upsertJob({
+              const filteredJob: TrackedJob = {
                 job_id: jobId,
                 title: item.title || "Unknown",
                 company: item.company || "Unknown",
@@ -178,9 +196,13 @@ export class SprintOrchestrator {
                 workplace_type: item.workplace_type || "Unspecified",
                 easy_apply: Boolean(item.easy_apply),
                 discovered_at: new Date().toISOString(),
-                status: "REJECTED",
+                status: "FILTERED_OUT",
                 notes: `Title blacklisted: ${blacklistedTerm}`,
-              });
+              };
+              this.tracker.upsertJob(filteredJob);
+              sprintEvaluatedJobs.push(filteredJob);
+              totalFiltered++;
+              if (this.activeSprint) this.activeSprint.filtered_count = totalFiltered;
               continue;
             }
 
@@ -209,18 +231,48 @@ export class SprintOrchestrator {
             totalProcessed++;
             this.activeSprint!.processed_count = totalProcessed;
 
-            const isSuitable = evaluation.status === "SUITABLE" && evaluation.score >= CONFIG.MIN_SCORE_THRESHOLD;
+            // FR-TH-01: Match Score Gate: Threshold > 7.0
+            const score = evaluation.score;
+            const isMatch = evaluation.matches_constraints && score > 7.0;
 
             let tailored = undefined;
-            if (isSuitable) {
+            let tailoredResumePath: string | undefined = undefined;
+
+            if (isMatch) {
               totalSuitable++;
               this.activeSprint!.suitable_count = totalSuitable;
-              this.log(`🌟 MATCH FOUND! Score: ${evaluation.score}/10 (${details.title} at ${details.company})`);
+              this.log(`🌟 MATCH FOUND! Score: ${score}/10 > 7.0 threshold (${details.title} at ${details.company})`);
               this.log(`   Fit: ${evaluation.fit_summary}`);
-              this.log(`✍️ Pre-generating tailored cover letter & recruiter message...`);
-              tailored = await this.aiService.tailorApplication(details, profile, evaluation);
+
+              // FR-TH-02: Pre-Submission Resume Tailoring
+              try {
+                const missingTags = evaluation.missing_keywords || [];
+                this.log(`🎯 [FR-TH-02] Tailoring resume with target keywords: ${missingTags.join(", ") || "Standard MES"}...`);
+                const tailoredResume = await this.resumeEngine.tailorResumeForJob({
+                  job: details,
+                  candidate: profile,
+                  evaluation,
+                  sourceResumePath: activeUser?.resolved_resume_path,
+                });
+                tailoredResumePath = tailoredResume.tailoredPdfPath;
+                this.log(`📄 Generated tailored ATS resume: ${tailoredResume.tailoredPdfFilename}`);
+
+                this.log(`✍️ Pre-generating tailored cover letter & recruiter message...`);
+                tailored = await this.aiService.tailorApplication(details, profile, evaluation);
+                tailored.tailored_resume_path = tailoredResume.tailoredPdfPath;
+                tailored.tailored_resume_filename = tailoredResume.tailoredPdfFilename;
+                tailored.injected_keywords = tailoredResume.injectedKeywords;
+              } catch (tailorErr: any) {
+                this.log(`⚠️ Resume tailoring notice: ${tailorErr.message}. Fallback to standard materials.`);
+                tailored = await this.aiService.tailorApplication(details, profile, evaluation);
+              }
             } else {
-              this.log(`➖ Rejected (Score: ${evaluation.score}/10). Reason: ${evaluation.cons.join(", ") || evaluation.fit_summary}`);
+              totalFiltered++;
+              if (this.activeSprint) this.activeSprint.filtered_count = totalFiltered;
+              const reason = !evaluation.matches_constraints
+                ? `Location/constraint mismatch (${evaluation.cons.join(", ")})`
+                : `Score ${score}/10 <= 7.0 threshold`;
+              this.log(`🚫 [FR-TH-01] Filtered Out (${reason}): "${details.title}" at "${details.company}". Skipping application.`);
             }
 
             const trackedJob: TrackedJob = {
@@ -232,12 +284,15 @@ export class SprintOrchestrator {
               apply_url: details.apply_url,
               easy_apply: details.easy_apply || false,
               discovered_at: new Date().toISOString(),
-              status: isSuitable ? "SUITABLE" : "REJECTED",
+              status: isMatch ? "SUITABLE" : (!evaluation.matches_constraints ? "REJECTED" : "FILTERED_OUT"),
               evaluation,
               tailored,
+              tailored_resume_path: tailoredResumePath,
+              notes: isMatch ? undefined : `Filtered out: Score ${score}/10 (Threshold > 7.0)`,
             };
 
             this.tracker.upsertJob(trackedJob);
+            sprintEvaluatedJobs.push(trackedJob);
 
             // Polite delay between requests to avoid rate limits
             await new Promise((r) => setTimeout(r, 2000));
@@ -248,10 +303,18 @@ export class SprintOrchestrator {
       }
     }
 
+    // FR-TH-03: Post-Sprint Missing Tag Analytics
+    const analytics = this.aiService.aggregateMissingTags(sprintEvaluatedJobs);
     if (this.activeSprint) {
+      this.activeSprint.analytics = analytics;
       this.activeSprint.status = "completed";
       this.activeSprint.completed_at = new Date().toISOString();
-      this.log(`🏁 Sprint complete! Processed ${totalProcessed} jobs, found ${totalSuitable} high-confidence matches.`);
+      this.log(`🏁 Sprint complete! Processed ${totalProcessed} jobs, found ${totalSuitable} high-confidence matches (> 7.0), ${totalFiltered} filtered out.`);
+
+      if (analytics.top_missing_tags.length > 0) {
+        this.log(`📊 [FR-TH-03] Post-Sprint Missing Tag Analytics:`);
+        this.log(`   ${analytics.summary}`);
+      }
     }
   }
 }

@@ -420,6 +420,16 @@ app.get("/api/sprint/progress", (req, res) => {
   res.json(orchestrator.getProgress());
 });
 
+// Post-Sprint Missing Tag Analytics API (FR-TH-03)
+app.get("/api/sprint/analytics", (req, res) => {
+  try {
+    const analytics = orchestrator.getMissingTagAnalytics();
+    res.json({ success: true, analytics });
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 // Manual test scoring API
 app.post("/api/test/score", async (req, res) => {
   try {

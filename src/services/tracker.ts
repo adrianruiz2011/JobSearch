@@ -111,6 +111,7 @@ export class TrackerService {
       suitable: data.jobs.filter((j) => j.status === "SUITABLE").length,
       applied: data.jobs.filter((j) => j.status === "APPLIED").length,
       rejected: data.jobs.filter((j) => j.status === "REJECTED").length,
+      filtered_out: data.jobs.filter((j) => j.status === "FILTERED_OUT").length,
       skipped: data.jobs.filter((j) => j.status === "SKIPPED").length,
       today_applied_count: data.jobs.filter(
         (j) => j.status === "APPLIED" && j.applied_at?.startsWith(today)
@@ -118,6 +119,13 @@ export class TrackerService {
       today_date: today,
     };
     data.stats = stats;
+  }
+
+  public getFilteredJobs(): TrackedJob[] {
+    const data = this.getData();
+    return data.jobs.filter(
+      (j) => j.status === "FILTERED_OUT" || j.status === "REJECTED" || (j.evaluation && j.evaluation.score <= 7.0)
+    );
   }
 }
 

@@ -357,6 +357,38 @@ When running **Mode A (Review & Recommend)** or **Mode B (Auto-Update)**, the AI
 2. **Interactive Keyword Badges:** Each missing keyword badge is an interactive pill (`+ Keyword`). Clicking any individual badge immediately appends that specific keyword to the profile and changes state to `✓ Keyword`.
 3. **Instant Query Engine Update:** Added tags are instantly reflected in the dashboard header, the Profile modal tags editor, and passed to subsequent LinkedIn search iterations.
 
+### 4.6 Threshold-Based AI Resume Optimization & Missing Tag Analytics (FR-TH-01 to FR-TH-03)
+To prevent low-compatibility disqualifications and ensure high-conversion applications, the sprint loop implements strict score thresholds, dynamic pre-submission ATS resume tailoring, and post-sprint missing tag aggregation:
+
+```
+[Candidate Job Evaluation (Qwen 3.5 Vulkan GPU)]
+                        │
+       ┌────────────────┴────────────────┐
+       ▼                                 ▼
+Score > 7.0 (Qualifying Match)     Score ≤ 7.0 (Filtered Out)
+       │                                 │
+[FR-TH-01: Application Gate]       [FR-TH-01: Auto-Skip]
+       │                                 │
+[FR-TH-02: Pre-Submission          Zero applications submitted
+ Resume Tailoring]                       │
+ • Inject missing target keywords   [FR-TH-03: Post-Sprint Analytics]
+ • Compile custom ATS PDF variant   • Aggregate missing keywords across all filtered roles
+ • Queue for automatic submission   • Rank by occurrence frequency (e.g. Opcenter, ISA-95, TISAX)
+                                    • One-click profile tag ingestion to boost future scores
+```
+
+#### Specifications:
+| Requirement ID | Component / Feature | Description | Acceptance Criteria |
+| :--- | :--- | :--- | :--- |
+| **FR-TH-01** | **Match Score Gate (Threshold > 7.0)** | Evaluates job descriptions against candidate constraints and assigns a score out of 10. Roles scoring $\le 7.0$ are marked as `FILTERED_OUT` and skipped. Roles scoring $> 7.0$ trigger resume optimization and application queues. | Zero applications submitted for roles scoring 7 or below. Roles scoring above 7 automatically proceed. |
+| **FR-TH-02** | **Pre-Submission Resume Tailoring** | For matches scoring $> 7.0$, the local LLM dynamically injects missing high-priority keywords from the job description into the candidate's resume payload and compiles an ATS PDF into `assets/resumes/optimized/tailored_<job_id>.pdf`. | Generated resume variant incorporates target keywords explicitly required by the specific job description. |
+| **FR-TH-03** | **Post-Sprint Missing Tag Analytics** | After an Automated Opportunity Sprint concludes, aggregates all jobs that fell below the threshold (or were filtered out) into a ranked frequency report of top missing industry tags. | Outputs a clear summary list (e.g. "Siemens Opcenter", "ISA-95", "TISAX") with batch profile ingestion. |
+
+#### Analytics Endpoints & UI Integration:
+- `GET /api/sprint/analytics`: Returns the aggregated post-sprint missing keyword frequencies, sample roles, and recommendations.
+- **Web UI Widget:** Surfaces a **Post-Sprint Missing Tag Analytics** card under the sprint console displaying missing tag count pills (e.g., `Siemens Opcenter (5)`), individual `+` add buttons, and an `➕ Add All Top Tags to Profile` batch button.
+- **Tailored Resume Preview:** Inside `#pitch-modal`, qualifying matches display a **Job-Tailored ATS Resume (FR-TH-02)** section with direct PDF download and injected keywords tags.
+
 ---
 
 ## 5. MCP Server Integrations

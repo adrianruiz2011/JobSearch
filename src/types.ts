@@ -62,7 +62,8 @@ export interface JobEvaluation {
   pros: string[];
   cons: string[];
   pitch_angle: string;
-  status: "SUITABLE" | "REJECTED" | "SKIPPED";
+  status: "SUITABLE" | "REJECTED" | "SKIPPED" | "FILTERED_OUT";
+  missing_keywords?: string[];
   evaluated_at: string;
 }
 
@@ -70,6 +71,9 @@ export interface TailoredApplication {
   cover_letter: string;
   recruiter_message: string;
   key_selling_points: string[];
+  tailored_resume_path?: string;
+  tailored_resume_filename?: string;
+  injected_keywords?: string[];
   generated_at: string;
 }
 
@@ -82,9 +86,10 @@ export interface TrackedJob {
   apply_url?: string;
   easy_apply: boolean;
   discovered_at: string;
-  status: "DISCOVERED" | "EVALUATED" | "SUITABLE" | "REJECTED" | "APPLIED" | "SKIPPED";
+  status: "DISCOVERED" | "EVALUATED" | "SUITABLE" | "REJECTED" | "APPLIED" | "SKIPPED" | "FILTERED_OUT";
   evaluation?: JobEvaluation;
   tailored?: TailoredApplication;
+  tailored_resume_path?: string;
   applied_at?: string;
   notes?: string;
 }
@@ -96,6 +101,7 @@ export interface TrackerStats {
   applied: number;
   rejected: number;
   skipped: number;
+  filtered_out?: number;
   today_applied_count: number;
   today_date: string;
 }
@@ -107,12 +113,31 @@ export interface TrackerData {
   jobs: TrackedJob[];
 }
 
+export interface MissingTagMetric {
+  tag: string;
+  count: number;
+  relevance: "High" | "Medium" | "Low";
+  sample_jobs?: string[];
+}
+
+export interface PostSprintAnalytics {
+  total_jobs_evaluated: number;
+  total_filtered_out: number;
+  total_suitable: number;
+  threshold: number;
+  top_missing_tags: MissingTagMetric[];
+  summary: string;
+  generated_at: string;
+}
+
 export interface SprintProgress {
   status: "idle" | "running" | "completed" | "error";
   current_keyword?: string;
   processed_count: number;
   suitable_count: number;
+  filtered_count?: number;
   logs: string[];
+  analytics?: PostSprintAnalytics;
   started_at?: string;
   completed_at?: string;
   error?: string;
