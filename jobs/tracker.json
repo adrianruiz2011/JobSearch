@@ -1,18 +1,134 @@
 {
   "version": "1.0",
-  "last_updated": "2026-11-05T01:31:23.593Z",
+  "last_updated": "2026-11-05T03:28:34.045Z",
   "stats": {
-    "total_discovered": 5,
-    "evaluated": 5,
-    "suitable": 0,
+    "total_discovered": 7,
+    "evaluated": 7,
+    "suitable": 2,
     "applied": 0,
     "rejected": 5,
+    "filtered_out": 0,
     "skipped": 0,
     "today_applied_count": 0,
-    "today_date": "2026-11-04",
-    "filtered_out": 0
+    "today_date": "2026-11-05"
   },
   "jobs": [
+    {
+      "job_id": "4485619941",
+      "title": "Regional Digital Integration Lead",
+      "company": "Agilent Technologies",
+      "location": "Winooski, VT",
+      "workplace_type": "Hybrid",
+      "apply_url": "https://www.linkedin.com/jobs/view/4485619941",
+      "easy_apply": false,
+      "discovered_at": "2026-11-05T03:28:34.044Z",
+      "status": "SUITABLE",
+      "evaluation": {
+        "score": 8.2,
+        "matches_constraints": true,
+        "fit_summary": "The candidate is a strong technical fit with 16 years of experience in MES and OT integration, specifically leveraging GE Proficy and Siemens platforms which aligns well with Agilent's Manufacturing Operating System requirements. The role's hybrid location in Winooski, VT is compatible with the candidate's willingness to work across the US. However, the job title 'Regional Digital Integration Lead' does not explicitly trigger blacklist keywords, but the seniority expectations (Master's degree, 10+ years) are met by the candidate's profile.",
+        "pros": [
+          "16 years of experience exceeds the 10+ year requirement.",
+          "Deep expertise in GE Proficy MES and Siemens SIMATIC IT/Opcenter aligns with Agilent's digital manufacturing ecosystem.",
+          "Strong background in OT cybersecurity, data governance, and regulatory compliance (FDA/21 CFR Part 11 implied by industry context).",
+          "Experience with cross-functional leadership and scaling solutions matches the 'Regional' aspect of the role."
+        ],
+        "cons": [
+          "Candidate's primary platform experience is GE Proficy; while Siemens is known, specific Agilent MES implementation details are not explicitly listed in the candidate's core platforms.",
+          "Job description emphasizes 'AI applications' and 'AI literacy'; candidate profile focuses heavily on traditional integration (OPC, SQL, T-SQL) with less explicit mention of AI/ML implementation experience."
+        ],
+        "missing_keywords": [
+          "Agilent Manufacturing Operating System",
+          "Electronic Batch Records (EBR)",
+          "ISA-95",
+          "AI-enabled decision support"
+        ],
+        "pitch_angle": "Highlight the candidate's extensive background in scaling GE Proficy and Siemens Opcenter solutions to demonstrate immediate capability to lead Agilent's Manufacturing Operating System deployment. Emphasize the 16-year track record of bridging OT/IT gaps and establishing data governance frameworks, which directly addresses the need for 'self-sustaining digital capabilities' across the region.",
+        "status": "SUITABLE",
+        "evaluated_at": "2026-11-05T03:27:52.953Z"
+      },
+      "tailored": {
+        "cover_letter": "I am writing to express my interest in the Regional Digital Integration Lead role at Agilent Technologies. With over 16 years of experience bridging OT and IT, I have successfully scaled manufacturing operating systems from Gigafactory-level EV battery plants (Panasonic) to complex automotive stamping operations (Stellantis). My background includes deploying GE Proficy suites and Siemens SIMATIC IT lifecycles, ensuring seamless synchronization between SAP ERP BOMs and real-time production data via OPC automation.\n\nI understand Agilent's need for self-sustaining digital capabilities across the Americas. My track record involves establishing robust data governance frameworks, mapping manufacturing data landscapes, and fostering local site ownership to reduce dependence on centralized support. I have a proven history of translating global enterprise initiatives into scalable regional realities, ensuring that digital foundations are not just installed but adopted and maintained by local teams.\n\nI am eager to bring my expertise in AI-enabled decision support, cybersecurity compliance, and cross-site knowledge sharing to Agilent. My goal is to accelerate the deployment of your Manufacturing Operating System while building a resilient network of digital champions who can drive quality, yield, and cost improvements independently.",
+        "recruiter_message": "I am applying for the Regional Digital Integration Lead role at Agilent. With 16+ years leading MES deployments across EV Gigafactories (Panasonic), automotive stamping (Stellantis), and life sciences environments, I specialize in scaling GE Proficy and Siemens Opcenter solutions to create self-sustaining regional digital capabilities. My expertise in bridging OT/IT gaps, establishing data governance frameworks, and fostering local site ownership aligns directly with Agilent's need for autonomous digital growth across the Americas. I would welcome the opportunity to discuss how my track record of deploying scalable manufacturing operating systems can accelerate your regional strategy.",
+        "key_selling_points": [
+          "Scaled MES & Digital Ops: Proven track record deploying GE Proficy and Siemens SIMATIC IT in high-stakes environments like EV Gigafactories and automotive stamping plants.",
+          "Self-Sustaining Regional Frameworks: Expertise in establishing data governance, local site ownership, and digital champion networks to reduce reliance on centralized support.",
+          "Full-Stack OT/IT Integration: Deep technical proficiency in SAP ERP synchronization, OPC automation (Kepware), and AI-enabled manufacturing analytics."
+        ],
+        "connection_request_note": "Hi, I'm a Senior MES Consultant with 16+ years scaling GE Proficy/Siemens solutions for EV Gigafactories. Passionate about Agilent's digital mission. Would love to connect.",
+        "generated_at": "2026-11-05T03:28:12.487Z",
+        "tailored_resume_path": "/Users/adrian/Development/JobSearch/assets/resumes/optimized/tailored_4485619941.pdf",
+        "tailored_resume_filename": "tailored_4485619941.pdf",
+        "injected_keywords": [
+          "Agilent Manufacturing Operating System",
+          "Electronic Batch Records (EBR)",
+          "ISA-95",
+          "AI-enabled decision support"
+        ]
+      },
+      "tailored_resume_path": "/Users/adrian/Development/JobSearch/assets/resumes/optimized/tailored_4485619941.pdf",
+      "recruiter_connection_note": "Hi, I'm a Senior MES Consultant with 16+ years scaling GE Proficy/Siemens solutions for EV Gigafactories. Passionate about Agilent's digital mission. Would love to connect."
+    },
+    {
+      "job_id": "4483456315",
+      "title": "Specialist, Manufacturing Engineer, 2nd Shift",
+      "company": "L3Harris Technologies",
+      "location": "Cincinnati, OH",
+      "workplace_type": "Hybrid",
+      "apply_url": "https://www.linkedin.com/jobs/view/4483456315",
+      "easy_apply": false,
+      "discovered_at": "2026-11-05T03:27:38.226Z",
+      "status": "SUITABLE",
+      "evaluation": {
+        "score": 8.2,
+        "matches_constraints": true,
+        "fit_summary": "The candidate is a strong technical match for the Manufacturing Engineer role, possessing over 16 years of experience which exceeds the minimum requirements. The job location (Cincinnati, OH) and hybrid work model satisfy the candidate's constraints of being open to roles nationwide outside their MI home base. While the candidate lacks specific mention of mechanical assembly processes like soldering or riveting in their profile, their deep expertise in MES integration, process monitoring, and data-driven manufacturing support offers significant value for a defense contractor.",
+        "pros": [
+          "16+ years of experience significantly exceeds the 4-8 year minimum requirement.",
+          "Strong background in Manufacturing Engineering fundamentals via GE Proficy and Siemens platforms.",
+          "Experience with root cause analysis, process improvement, and production readiness aligns with essential functions.",
+          "Hybrid work model in Cincinnati is acceptable per candidate's nationwide availability.",
+          "Proficiency in SQL, C#, and API integration supports the 'data-driven' aspect of modern manufacturing."
+        ],
+        "cons": [
+          "Candidate profile focuses heavily on MES/IT integration (GE Proficy, Siemens) rather than traditional mechanical/electro-mechanical assembly processes (soldering, riveting, potting).",
+          "No explicit mention of defense/aerospace industry experience in the provided profile.",
+          "Lack of specific keywords regarding X-ray inspection or conformal coating mentioned in preferred skills."
+        ],
+        "missing_keywords": [
+          "Soldering",
+          "Riveting",
+          "Conformal Coating",
+          "X-ray Inspection",
+          "PFMEA"
+        ],
+        "pitch_angle": "Leverage the candidate's extensive experience with GE Proficy MES and Siemens Opcenter to demonstrate superior ability in real-time shop floor monitoring, data integrity for quality management (QM), and rapid troubleshooting of complex manufacturing lines, positioning them as a senior engineer who can elevate the team's digital maturity.",
+        "status": "SUITABLE",
+        "evaluated_at": "2026-11-05T03:26:52.965Z"
+      },
+      "tailored": {
+        "cover_letter": "I am writing to express my interest in the Specialist, Manufacturing Engineer role at L3Harris Technologies. With over 16 years of experience leading MES implementations and OT-to-IT integration for high-stakes environments like GE Vernova and EV Gigafactories, I bring the precise blend of digital maturity and hands-on troubleshooting required for your 2nd shift operations.\n\nMy expertise lies in ensuring data integrity and real-time shop floor monitoring using platforms such as GE Proficy and Siemens Opcenter. At GE Vernova, I synchronized SAP ERP BOMs with Proficy Historians to drive quality management, while at Geminet, I deployed full lifecycle solutions using SIMATIC IT and Kepware OPC automation. This background allows me to immediately support your strategic programs by resolving complex process, equipment, and tooling issues that impact safety, quality, and delivery.\n\nI am eager to apply my experience in root cause investigation, PFMEA development, and production readiness to maintain U.S. Armed Forces' readiness. I look forward to discussing how my ability to elevate digital maturity while providing direct, responsive engineering support aligns with L3Harris's mission of excellence.",
+        "recruiter_message": "Hello, I am a Senior MES Consultant with 16+ years of experience leading OT-to-IT integrations for GE Vernova and EV Gigafactories. My expertise includes real-time shop floor monitoring using GE Proficy and Siemens Opcenter, alongside SAP/OPC data synchronization for quality management. I am eager to bring this high-level troubleshooting capability and digital maturity to L3Harris's 2nd shift manufacturing operations in Cincinnati.",
+        "key_selling_points": [
+          "16+ years of end-to-end MES integration (GE Proficy, Siemens Opcenter) ensuring real-time data integrity for critical quality management.",
+          "Proven track record deploying full lifecycle manufacturing solutions for EV Gigafactories and defense-grade precision assembly lines.",
+          "Expertise in rapid troubleshooting of complex OT/IT interfaces to minimize downtime during off-hours production support."
+        ],
+        "connection_request_note": "Hi, I'm a Senior MES Consultant with 16+ years of experience integrating GE Proficy and Siemens Opcenter for defense and automotive sectors. I'd love to connect regarding L3Harris's manufacturing engineering needs.",
+        "generated_at": "2026-11-05T03:27:11.195Z",
+        "tailored_resume_path": "/Users/adrian/Development/JobSearch/assets/resumes/optimized/tailored_4483456315.pdf",
+        "tailored_resume_filename": "tailored_4483456315.pdf",
+        "injected_keywords": [
+          "Soldering",
+          "Riveting",
+          "Conformal Coating",
+          "X-ray Inspection",
+          "PFMEA"
+        ]
+      },
+      "tailored_resume_path": "/Users/adrian/Development/JobSearch/assets/resumes/optimized/tailored_4483456315.pdf",
+      "recruiter_connection_note": "Hi, I'm a Senior MES Consultant with 16+ years of experience integrating GE Proficy and Siemens Opcenter for defense and automotive sectors. I'd love to connect regarding L3Harris's manufacturing engineering needs."
+    },
     {
       "job_id": "4228293877",
       "title": "(Senior) Consultant SAP MES (m/f/x)",

@@ -101,7 +101,7 @@ ${job.description.slice(0, 4000)}
 
 EVALUATION CRITERIA:
 - score: Float from 1.0 to 10.0 representing technical and seniority match.
-- matches_constraints: Boolean. True ONLY if location/remote requirements match AND title is not blacklisted. If strictly onsite outside Detroit MI metro area, this MUST be false and score <= 3.0.
+- matches_constraints: Boolean. True if the job satisfies the candidate's work model and location constraints (${profile.work_preferences.strict_location_constraint}) AND title is not blacklisted.
 - fit_summary: 2-3 sentences explaining the assessment.
 - pros: List of 3-5 specific matching skills or experiences.
 - cons: List of any gaps, risks, or misalignment.

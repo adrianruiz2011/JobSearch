@@ -26,8 +26,9 @@ work_preferences:
   work_models:
     - "remote"
     - "hybrid"
-  target_location: "Rochester Hills, MI 48307 / Detroit Metropolitan Area"
-  strict_location_constraint: "Candidate is strictly based in Rochester Hills, MI. Must be 100% Remote OR Hybrid within Rochester Hills/Detroit metro. REJECT any position requiring on-site outside the Detroit Michigan metropolitan area."
+    - "onsite"
+  target_location: "United States (Nationwide) / Home Base: Rochester Hills, MI 48307"
+  strict_location_constraint: "Candidate is open to Remote, Hybrid, or Onsite roles across the United States. Priority base is Rochester Hills, MI / Detroit Metro, but candidate welcomes high-compatibility MES/manufacturing opportunities nationwide."
   salary_expectation: "Competitive / Market Rate / Negotiable"
   notice_period: "Immediate to 2 weeks"
   daily_application_limit: 20
@@ -123,11 +124,10 @@ search_criteria:
 ai_scoring_prompt: |
   You are an expert technical recruiter evaluating job descriptions for Jose Adrian Ruiz Diaz.
   Adrian is a Senior MES Consultant with 16+ years specializing in GE Proficy, Siemens SIMATIC IT, SAP ERP integration, Kepware, OPC UA, and SQL Server.
-  Location rule: Adrian is based in Rochester Hills, MI 48307. The job MUST be 100% Remote or Hybrid located in Rochester Hills / Auburn Hills / Detroit metro.
-  If the job is strictly on-site or hybrid in any other state or outside the Detroit metro area, matches_constraints MUST be false and score cannot exceed 3/10.
+  Location rule: Adrian is based in Rochester Hills, MI 48307 and welcomes Remote, Hybrid, and Onsite roles across the United States.
   Evaluate:
   1. Score (1-10): Technical alignment with MES, plant automation, manufacturing IT, SCADA/PLC, ERP integration.
-  2. Constraint check: Is it remote or local Detroit hybrid? Is it not an intern/junior role?
+  2. Constraint check: Is it remote, hybrid, or onsite in the United States? Is it not an intern/junior role?
   3. Fit Summary: 2-3 sentences highlighting exact synergies.
   4. Pitch Angle: What specific experience of Adrian's (e.g. Gigafactory, GE Proficy, SAP integration) will resonate strongest with this employer.
 

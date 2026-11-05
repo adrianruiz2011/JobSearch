@@ -23,9 +23,11 @@
       ],
       "preferences": {
         "remote_only": false,
+        "nationwide": true,
         "work_models": [
           "remote",
-          "hybrid"
+          "hybrid",
+          "onsite"
         ],
         "target_zip": "48307",
         "target_city_state": "Detroit, MI",

@@ -67,6 +67,11 @@ export function getCandidateProfile(): CandidateProfile {
           parsed.work_preferences.strict_location_constraint =
             "Candidate requires 100% Remote roles only. Strictly REJECT any position requiring on-site or hybrid presence outside home office.";
           parsed.search_criteria.target_locations = ["Remote"];
+        } else if (prefs.nationwide || prefs.work_models?.includes("onsite")) {
+          parsed.work_preferences.target_location = `United States (Nationwide) / Home Base: ${activeUser.user_metadata?.location || "Rochester Hills, MI"}`;
+          parsed.work_preferences.strict_location_constraint =
+            `Candidate is open to Remote, Hybrid, or Onsite roles across the United States. Home base is ${activeUser.user_metadata?.location || "Rochester Hills, MI"} (ZIP: ${zip}), but candidate welcomes high-compatibility MES and manufacturing engineering opportunities nationwide.`;
+          parsed.search_criteria.target_locations = ["Remote", "United States", cityState];
         } else {
           parsed.work_preferences.target_location = `${activeUser.user_metadata?.location || "Rochester Hills, MI"} (${zip}) / ${cityState}`;
           parsed.work_preferences.strict_location_constraint =
