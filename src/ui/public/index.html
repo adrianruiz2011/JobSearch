@@ -84,116 +84,99 @@
         </div>
       </div>
 
-      <div class="flex items-center space-x-3">
+      <div class="flex items-center space-x-2 sm:space-x-3">
         <button onclick="openProfileModal()" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-200 hover:text-white bg-slate-800 hover:bg-slate-700 border border-slate-700 transition flex items-center space-x-1.5 shadow-sm">
-          <span>⚙️</span>
-          <span>Preferences & Profile</span>
+          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          <span id="header-active-profile-name">primary_user</span>
+          <span class="text-slate-400 text-[11px]">⚙️</span>
         </button>
       </div>
     </div>
   </header>
 
   <!-- Main Container -->
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1 w-full space-y-6">
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 flex-1 w-full space-y-4 sm:space-y-6">
 
-    <!-- Hero / Metrics Dashboard -->
-    <div class="grid grid-cols-2 md:grid-cols-5 gap-4">
-      <div class="bg-slate-900/60 border border-slate-800/80 rounded-xl p-4 flex flex-col justify-between">
+    <!-- Hero / Metrics Dashboard (Responsive 2/3/5 Grid) -->
+    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-4">
+      <div class="bg-slate-900/60 border border-slate-800/80 rounded-xl p-3 sm:p-4 flex flex-col justify-between shadow-sm">
         <span class="text-xs text-slate-400 font-medium">Total Discovered</span>
-        <div class="flex items-baseline space-x-2 mt-2">
-          <span class="text-2xl font-bold text-white mono" id="stat-total">0</span>
-          <span class="text-xs text-slate-500">jobs</span>
+        <div class="flex items-baseline space-x-1.5 sm:space-x-2 mt-1 sm:mt-2">
+          <span class="text-xl sm:text-2xl font-bold text-white mono" id="stat-total">0</span>
+          <span class="text-[11px] sm:text-xs text-slate-500">jobs</span>
         </div>
       </div>
-      <div class="bg-slate-900/60 border border-slate-800/80 rounded-xl p-4 flex flex-col justify-between">
+      <div class="bg-slate-900/60 border border-slate-800/80 rounded-xl p-3 sm:p-4 flex flex-col justify-between shadow-sm">
         <span class="text-xs text-slate-400 font-medium">AI Evaluated</span>
-        <div class="flex items-baseline space-x-2 mt-2">
-          <span class="text-2xl font-bold text-violet-400 mono" id="stat-evaluated">0</span>
-          <span class="text-xs text-slate-500">processed</span>
+        <div class="flex items-baseline space-x-1.5 sm:space-x-2 mt-1 sm:mt-2">
+          <span class="text-xl sm:text-2xl font-bold text-violet-400 mono" id="stat-evaluated">0</span>
+          <span class="text-[11px] sm:text-xs text-slate-500">processed</span>
         </div>
       </div>
-      <div class="bg-slate-900/60 border border-emerald-500/20 bg-emerald-950/10 rounded-xl p-4 flex flex-col justify-between">
-        <span class="text-xs text-emerald-400 font-medium">High Match (Suitable)</span>
-        <div class="flex items-baseline space-x-2 mt-2">
-          <span class="text-2xl font-bold text-emerald-400 mono" id="stat-suitable">0</span>
-          <span class="text-xs text-emerald-500/80">≥ 7.0 score</span>
+      <div class="bg-slate-900/60 border border-emerald-500/20 bg-emerald-950/10 rounded-xl p-3 sm:p-4 flex flex-col justify-between shadow-sm">
+        <span class="text-xs text-emerald-400 font-medium">Matches (> 7.0)</span>
+        <div class="flex items-baseline space-x-1.5 sm:space-x-2 mt-1 sm:mt-2">
+          <span class="text-xl sm:text-2xl font-bold text-emerald-400 mono" id="stat-suitable">0</span>
+          <span class="text-[11px] sm:text-xs text-emerald-500/80">qualified</span>
         </div>
       </div>
-      <div class="bg-slate-900/60 border border-slate-800/80 rounded-xl p-4 flex flex-col justify-between">
+      <div class="bg-slate-900/60 border border-slate-800/80 rounded-xl p-3 sm:p-4 flex flex-col justify-between shadow-sm">
         <span class="text-xs text-slate-400 font-medium">Applied</span>
-        <div class="flex items-baseline space-x-2 mt-2">
-          <span class="text-2xl font-bold text-sky-400 mono" id="stat-applied">0</span>
-          <span class="text-xs text-slate-500">submitted</span>
+        <div class="flex items-baseline space-x-1.5 sm:space-x-2 mt-1 sm:mt-2">
+          <span class="text-xl sm:text-2xl font-bold text-sky-400 mono" id="stat-applied">0</span>
+          <span class="text-[11px] sm:text-xs text-slate-500">submitted</span>
         </div>
       </div>
-      <div class="bg-slate-900/60 border border-slate-800/80 rounded-xl p-4 flex flex-col justify-between col-span-2 md:col-span-1">
+      <div class="bg-slate-900/60 border border-slate-800/80 rounded-xl p-3 sm:p-4 flex flex-col justify-between col-span-2 sm:col-span-1 shadow-sm">
         <span class="text-xs text-slate-400 font-medium">Daily Limit Today</span>
-        <div class="flex items-baseline space-x-2 mt-2">
-          <span class="text-2xl font-bold text-amber-400 mono" id="stat-today">0</span>
-          <span class="text-xs text-slate-500">/ 20 cap</span>
+        <div class="flex items-baseline space-x-1.5 sm:space-x-2 mt-1 sm:mt-2">
+          <span class="text-xl sm:text-2xl font-bold text-amber-400 mono" id="stat-today">0</span>
+          <span class="text-[11px] sm:text-xs text-slate-500">/ 20 cap</span>
         </div>
       </div>
     </div>
 
-    <!-- Active Profile & Tag Engine Card -->
-    <div class="bg-slate-900/70 border border-slate-800 rounded-2xl p-4 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-      <div class="flex flex-col sm:flex-row sm:items-center gap-3 w-full md:w-auto">
-        <div class="flex items-center space-x-2">
-          <span class="text-xs text-slate-400 font-medium">Active Profile:</span>
-          <select id="profile-select" onchange="switchProfile(this.value)" class="bg-slate-800 border border-slate-700 text-xs rounded-lg px-2.5 py-1.5 text-white font-medium focus:outline-none focus:border-emerald-500">
-            <option value="primary_user">primary_user</option>
-          </select>
-          <button onclick="openProfileModal(document.getElementById('profile-select').value)" class="px-2 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 transition flex items-center space-x-1" title="Configure Profile & Preferences">
-            <span>⚙️</span>
-            <span>Configure</span>
-          </button>
-        </div>
-
-        <div class="flex items-center space-x-2 text-xs">
-          <span class="text-slate-400">Attached Resume:</span>
-          <span id="resume-badge" onclick="openProfileModal(document.getElementById('profile-select').value)" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700/80 cursor-pointer border border-slate-700 text-slate-200 font-mono text-[11px] flex items-center space-x-1.5 transition" title="Click to manage or attach resume">
-            <span>📎</span>
-            <span id="resume-filename">latest_resume.pdf</span>
-            <span id="resume-status-dot" class="text-emerald-400 font-semibold">[Verified]</span>
-          </span>
-          <a id="header-resume-preview" href="/api/resumes/download/latest_resume.pdf" target="_blank" class="px-2 py-1 rounded bg-slate-800 hover:bg-slate-700 text-sky-400 text-xs border border-slate-700 transition" title="Preview Attached Resume PDF">
-            👁️ Preview
-          </a>
-        </div>
-      </div>
-
-      <!-- Search Tags Pills -->
-      <div class="flex flex-wrap items-center gap-1.5 w-full md:w-auto justify-start md:justify-end">
-        <span class="text-xs text-slate-400 mr-1">Search Tags:</span>
-        <div id="search-tags-container" class="flex flex-wrap gap-1.5">
+    <!-- Compact Search Tags Cloud (Clean & Mobile-Friendly) -->
+    <div class="bg-slate-900/50 border border-slate-800/80 rounded-xl p-3 sm:p-3.5 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2.5 shadow-sm">
+      <div class="flex items-center space-x-2 w-full sm:w-auto overflow-hidden">
+        <span class="text-xs text-slate-400 font-medium flex items-center space-x-1 whitespace-nowrap">
+          <span>🏷️</span>
+          <span class="hidden sm:inline">Active Search Tags:</span>
+          <span class="sm:hidden">Tags:</span>
+        </span>
+        <div id="search-tags-container" class="flex flex-wrap items-center gap-1.5 overflow-hidden max-h-16 sm:max-h-none">
           <!-- Injected dynamically -->
         </div>
       </div>
+      <button onclick="openProfileModal()" class="text-xs text-sky-400 hover:text-sky-300 font-medium whitespace-nowrap flex items-center space-x-1 self-end sm:self-auto transition">
+        <span>⚙️</span>
+        <span>Manage Tags & Profile</span>
+      </button>
     </div>
 
-    <!-- Sprint Controller Bar -->
-    <div class="bg-gradient-to-r from-slate-900 via-slate-900/90 to-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl flex flex-col md:flex-row items-center justify-between gap-4">
+    <!-- Sprint Controller Bar (Mobile-First Responsive) -->
+    <div class="bg-gradient-to-r from-slate-900 via-slate-900/90 to-slate-900 border border-slate-800 rounded-2xl p-4 sm:p-5 shadow-xl flex flex-col md:flex-row items-stretch md:items-center justify-between gap-4">
       <div class="flex-1 space-y-1">
         <div class="flex items-center space-x-2">
           <h2 class="text-base font-bold text-white">Automated Opportunity Sprint</h2>
           <span id="sprint-status-badge" class="text-xs px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700">Idle</span>
         </div>
         <p class="text-xs text-slate-400">
-          Executes LinkedIn MCP queries across Detroit Metro / Remote, queries Qwen 3.5 on Vulkan GPU to filter constraints, and prepares custom pitch packages.
+          Executes LinkedIn MCP queries across Detroit Metro / Remote, evaluates against strict &gt; 7.0 gate, and dynamically tailors resumes with target ATS keywords.
         </p>
       </div>
 
-      <div class="flex items-center space-x-3 w-full md:w-auto">
-        <button id="btn-start-sprint" onclick="triggerSprint()" class="flex-1 md:flex-none px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white font-semibold text-xs tracking-wide shadow-lg shadow-emerald-600/30 transition flex items-center justify-center space-x-2">
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-3 w-full md:w-auto">
+        <button id="btn-start-sprint" onclick="triggerSprint()" class="w-full sm:w-auto px-5 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white font-semibold text-xs tracking-wide shadow-lg shadow-emerald-600/30 transition flex items-center justify-center space-x-2">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
           <span>Run AI Sprint</span>
         </button>
 
-        <button id="btn-stop-sprint" onclick="stopSprint()" class="hidden px-4 py-2.5 rounded-xl bg-red-600/20 hover:bg-red-600/30 text-red-400 border border-red-500/30 font-medium text-xs transition">
+        <button id="btn-stop-sprint" onclick="stopSprint()" class="hidden w-full sm:w-auto px-4 py-2.5 rounded-xl bg-red-600/20 hover:bg-red-600/30 text-red-400 border border-red-500/30 font-medium text-xs transition">
           Stop
         </button>
 
-        <button onclick="toggleTerminal()" class="px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-medium text-xs border border-slate-700 transition flex items-center space-x-1.5">
+        <button onclick="toggleTerminal()" class="w-full sm:w-auto px-3.5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-medium text-xs border border-slate-700 transition flex items-center justify-center space-x-1.5">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 9l3 3-3 3m5 0h3M5 20h14a2 2 0 002-2V6a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
           <span id="term-toggle-text">Show Logs</span>
         </button>
@@ -787,25 +770,29 @@
         // Active Profile & Resume status
         if (data.active_profile && !data.active_profile.error) {
           const p = data.active_profile;
+          const headerProfile = document.getElementById('header-active-profile-name');
+          if (headerProfile) {
+            headerProfile.textContent = p.profile_key || 'primary_user';
+          }
+
           const resumeFilename = p.resume_path ? p.resume_path.split('/').pop() : 'latest_resume.pdf';
-          document.getElementById('resume-filename').textContent = resumeFilename;
+          const rFile = document.getElementById('resume-filename');
+          if (rFile) rFile.textContent = resumeFilename;
+
           const headerPreview = document.getElementById('header-resume-preview');
           if (headerPreview) {
             headerPreview.href = `/api/resumes/download/${resumeFilename}`;
           }
           const resumeDot = document.getElementById('resume-status-dot');
-          if (p.resume_exists) {
-            resumeDot.textContent = '[Verified]';
-            resumeDot.className = 'text-emerald-400 font-semibold';
-          } else {
-            resumeDot.textContent = '[Missing on disk]';
-            resumeDot.className = 'text-amber-400 font-semibold';
+          if (resumeDot) {
+            resumeDot.textContent = p.resume_exists ? '[Verified]' : '[Missing on disk]';
+            resumeDot.className = p.resume_exists ? 'text-emerald-400 font-semibold' : 'text-amber-400 font-semibold';
           }
 
           const tagsCont = document.getElementById('search-tags-container');
           if (tagsCont && Array.isArray(p.job_search_tags)) {
             tagsCont.innerHTML = p.job_search_tags.map(t => 
-              `<span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 text-[11px] border border-slate-700 font-medium">${t}</span>`
+              `<span class="px-2 py-0.5 rounded-md bg-slate-800 text-slate-300 text-[11px] border border-slate-700 font-medium whitespace-nowrap">${t}</span>`
             ).join('');
           }
         }
@@ -1800,6 +1787,10 @@
       try {
         const res = await fetch('/api/profiles');
         const data = await res.json();
+        const headerProfile = document.getElementById('header-active-profile-name');
+        if (headerProfile && data.active_profile) {
+          headerProfile.textContent = data.active_profile;
+        }
         const sel = document.getElementById('profile-select');
         if (sel && Array.isArray(data.profiles)) {
           sel.innerHTML = data.profiles.map(p => 

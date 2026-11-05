@@ -294,15 +294,18 @@ Preferences configured in the menu are dynamically bound to both the LinkedIn MC
 | **Hybrid + Remote** | `remote_only: false`, `work_models: ["remote", "hybrid"]`, `target_zip: "48307"` | Searches both `Remote` and local target (`Detroit, MI` / `48307`). | Hard constraint: Accepts Remote OR Hybrid within a 30-mile radius of `48307`. Strictly rejects on-site roles outside this radius. |
 | **Search Tags** | `job_search_tags: [...]` | Dynamically iterates through each tag across target locations. | Injected into candidate alignment evaluation for platform & domain matching. |
 
-### 4.3 Web UI Menu Features (`http://10.0.0.132:3000`)
-- **Quick Access:** Click `Preferences & Profile ⚙️` in the top header or `⚙️ Configure` next to the Active Profile selector.
-- **Interactive Profile Switcher:** Switch between configured profiles (`primary_user`, `secondary_user`) or set a default active user.
-- **Work Model Controls:** Toggle Remote, Hybrid, or On-site, and set Target ZIP (e.g. `48307`), Metro Region (`Detroit, MI`), and Proximity Radius (`30 miles`).
-- **Dynamic Constraint Preview:** Shows the exact search scope and AI constraint that will be enforced before starting a sprint.
-- **Search Tag Editor:** Add or remove job search tags interactively with one click.
+### 4.3 Responsive UI Architecture & Streamlined Dashboard (`http://10.0.0.132:3000`)
+The interface features a decluttered, mobile-first design optimized for desktop and mobile viewports:
+- **Decluttered Layout (Redundant Middle Card Removed):** The bulky active profile card was removed from the main screen. Profile switching, resume uploads, verification, and credentials now reside cleanly in the top-right header `Preferences & Profile ⚙️` drawer/modal.
+- **Header Active Profile Pill:** Displays the active user key with live status dot (`● primary_user ⚙️`) directly in the sticky navigation bar.
+- **Mobile-First Responsive Grid:**
+  - *Metrics Row:* Collapses from 5 columns on desktop (`lg:grid-cols-5`) to a 2/3 column layout (`grid-cols-2 sm:grid-cols-3`) with compact touch padding on mobile.
+  - *Search Tags Cloud:* Rendered as a compact, responsive chip container with direct `Manage Tags & Profile` quick action.
+  - *Sprint Action Console:* Automatically stacks vertically on mobile screens so "Run AI Sprint" and status cards scale without horizontal scrolling.
+  - *Responsive Job Cards:* Match badges (`Match 8.5/10 (>7)` vs `Filtered 6.2/10 (≤7)`), company details, and action buttons (`View Package`, `LinkedIn ↗`, `Mark Applied`) wrap neatly across all screen sizes.
+- **Interactive Profile Switcher & Preferences:** Switch between configured profiles (`primary_user`, `secondary_user`) or adjust location/remote constraints anytime.
 - **Add Recommended Tags (AI-Powered):** One-click button to automatically add all missing industry keywords discovered by the AI Resume Audit directly into the active profile's search tags, or click individual keyword pills to add specific tags selectively.
-- **Resume Verification:** Displays the attached resume path and whether the PDF is verified on disk (`assets/resumes/`).
-- **Real-Time Save:** Updates are persisted to `config/perfil.json` via REST API without restarting services.
+- **Real-Time Persistence:** Profile changes are saved directly to `config/perfil.json` without server restarts.
 
 ### 4.4 Profile REST API Endpoints
 - `GET /api/profiles`: Lists all profiles, search tags, resumes, and the current active user key.
