@@ -400,6 +400,26 @@ app.post("/api/jobs/:id/skip", (req, res) => {
   }
 });
 
+// Clear matched jobs API
+app.post("/api/jobs/clear-matched", (req, res) => {
+  try {
+    const result = trackerService.clearMatchedJobs();
+    res.json({ success: true, ...result });
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Clear all jobs API
+app.post("/api/jobs/clear-all", (req, res) => {
+  try {
+    const result = trackerService.clearAllJobs();
+    res.json({ success: true, ...result });
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 // Sprint control APIs
 app.post("/api/sprint/start", async (req, res) => {
   try {

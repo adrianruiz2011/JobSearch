@@ -283,6 +283,10 @@
 
       <div class="flex items-center space-x-2 w-full sm:w-auto">
         <input type="text" id="filter-search" oninput="renderJobs()" placeholder="Search title or company..." class="w-full sm:w-64 bg-slate-900 border border-slate-800 text-xs rounded-lg px-3 py-2 text-slate-200 placeholder-slate-500 focus:outline-none focus:border-emerald-500">
+        <button onclick="clearMatchedJobsUI()" class="px-3 py-2 rounded-lg bg-slate-900 hover:bg-red-950/40 text-slate-400 hover:text-red-400 border border-slate-800 hover:border-red-500/30 text-xs font-medium transition whitespace-nowrap flex items-center space-x-1" title="Clean all currently matched jobs from tracker">
+          <span>🗑️</span>
+          <span class="hidden sm:inline">Clean Matches</span>
+        </button>
       </div>
     </div>
 
@@ -1216,6 +1220,20 @@
 
     function clearLogs() {
       document.getElementById('terminal-output').textContent = '';
+    }
+
+    async function clearMatchedJobsUI() {
+      if (!confirm('Are you sure you want to clean all currently matched jobs from the board?')) return;
+      try {
+        const res = await fetch('/api/jobs/clear-matched', { method: 'POST' });
+        const data = await res.json();
+        if (data.success) {
+          fetchStatus();
+          fetchJobs();
+        }
+      } catch (err) {
+        alert('Error clearing matched jobs: ' + err.message);
+      }
     }
 
     function openPitchModal(jobId) {

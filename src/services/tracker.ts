@@ -127,5 +127,22 @@ export class TrackerService {
       (j) => j.status === "FILTERED_OUT" || j.status === "REJECTED" || (j.evaluation && j.evaluation.score <= 7.0)
     );
   }
+
+  public clearMatchedJobs(): { removed_count: number; remaining_count: number } {
+    const data = this.getData();
+    const beforeCount = data.jobs.length;
+    data.jobs = data.jobs.filter((j) => j.status !== "SUITABLE");
+    const removed_count = beforeCount - data.jobs.length;
+    this.saveData(data);
+    return { removed_count, remaining_count: data.jobs.length };
+  }
+
+  public clearAllJobs(): { removed_count: number; remaining_count: number } {
+    const data = this.getData();
+    const removed_count = data.jobs.length;
+    data.jobs = [];
+    this.saveData(data);
+    return { removed_count, remaining_count: 0 };
+  }
 }
 
