@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>JobSearch AI Console | Enterprise Career Dashboard</title>
+  <title>JobSearch | Enterprise Career Dashboard</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -73,7 +73,7 @@
           </div>
           <div class="min-w-0">
             <div class="flex items-center space-x-1.5 sm:space-x-2">
-              <span class="font-bold text-base sm:text-lg tracking-tight text-slate-900 dark:text-white truncate">JobSearch AI</span>
+              <span class="font-bold text-base sm:text-lg tracking-tight text-slate-900 dark:text-white truncate">JobSearch</span>
               <span class="hidden sm:inline-block text-[10px] sm:text-xs px-2 py-0.5 rounded-full bg-blue-50 dark:bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-200 dark:border-blue-500/30 font-medium whitespace-nowrap">Enterprise Ecosystem</span>
             </div>
             <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 truncate">Jose Adrian Ruiz Diaz • Senior MES &amp; Integration Lead</p>
@@ -87,20 +87,16 @@
           <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
           <span class="text-slate-600 dark:text-slate-300 font-medium">GPU AI:</span>
           <select id="ai-model-selector" onchange="switchAiModel(this.value)" class="bg-transparent text-blue-600 dark:text-emerald-400 font-mono font-bold text-xs focus:outline-none cursor-pointer pr-1" title="Select active Ollama model on Fedora GPU server">
-            <option value="qwen3.5:9b" class="bg-white dark:bg-slate-900 text-slate-800 dark:text-emerald-400">qwen3.5:9b (Recommended)</option>
-            <option value="mimo-v2.6:latest" class="bg-white dark:bg-slate-900 text-slate-800 dark:text-emerald-400">mimo-v2.6:latest</option>
-            <option value="gemma4:e4b" class="bg-white dark:bg-slate-900 text-slate-800 dark:text-emerald-400">gemma4:e4b</option>
-            <option value="qwen2.5-coder:7b-instruct" class="bg-white dark:bg-slate-900 text-slate-800 dark:text-emerald-400">qwen2.5-coder:7b-instruct</option>
+            <option value="qwen3.5:9b" class="bg-white dark:bg-slate-900 text-slate-800 dark:text-emerald-400">Qwen 3.5 9B</option>
+            <option value="mimo-v2.6:latest" class="bg-white dark:bg-slate-900 text-slate-800 dark:text-emerald-400">Mimo v2.6</option>
+            <option value="gemma4:e4b" class="bg-white dark:bg-slate-900 text-slate-800 dark:text-emerald-400">Gemma 4</option>
+            <option value="qwen2.5-coder:7b-instruct" class="bg-white dark:bg-slate-900 text-slate-800 dark:text-emerald-400">Qwen 2.5 Coder 7B</option>
           </select>
         </div>
         <div onclick="openMcpModal()" class="flex items-center space-x-2 px-3 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800/80 hover:bg-slate-100 dark:hover:bg-slate-700/80 border border-slate-200 dark:border-slate-700/60 shadow-sm cursor-pointer transition" title="Inspect LinkedIn MCP autonomous scraper diagnostics">
           <span class="w-2 h-2 rounded-full bg-blue-500" id="linkedin-dot"></span>
           <span class="text-slate-600 dark:text-slate-300 font-medium">LinkedIn MCP:</span>
           <span class="text-blue-600 dark:text-blue-400 font-mono font-bold" id="linkedin-status">Active</span>
-        </div>
-        <div onclick="switchMenuTab('applications')" class="flex items-center space-x-2 px-3 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800/80 hover:bg-slate-100 dark:hover:bg-slate-700/80 border border-slate-200 dark:border-slate-700/60 shadow-sm cursor-pointer transition" title="View tracked application quota & submissions">
-          <span class="text-slate-600 dark:text-slate-300 font-medium">Quota:</span>
-          <span class="text-slate-900 dark:text-white font-mono font-bold" id="quota-status">0 / 20</span>
         </div>
       </div>
 
@@ -114,9 +110,9 @@
           <span>💬</span>
           <span class="hidden sm:inline">InMail</span>
         </button>
-        <button onclick="openProfileModal()" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition flex items-center space-x-1 sm:space-x-1.5 shadow-sm">
+        <button onclick="openProfileModal()" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition flex items-center space-x-1 sm:space-x-1.5 shadow-sm" title="Jose Adrian Ruiz Diaz (JR)">
           <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
-          <span id="header-active-profile-name" class="max-w-[70px] sm:max-w-[110px] truncate">primary_user</span>
+          <span id="header-active-profile-name" class="font-bold">JR</span>
           <span class="text-slate-400 text-[11px]">⚙️</span>
         </button>
       </div>
@@ -128,10 +124,10 @@
         <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0"></span>
         <span class="text-slate-600 dark:text-slate-400 text-[11px]">GPU:</span>
         <select id="ai-model-selector-mobile" onchange="switchAiModel(this.value)" class="bg-transparent text-blue-600 dark:text-emerald-400 font-mono font-medium text-[11px] focus:outline-none cursor-pointer max-w-[130px] truncate" title="Select active Ollama model">
-          <option value="qwen3.5:9b" class="bg-white dark:bg-slate-900 text-slate-800 dark:text-emerald-400">qwen3.5:9b</option>
-          <option value="mimo-v2.6:latest" class="bg-white dark:bg-slate-900 text-slate-800 dark:text-emerald-400">mimo-v2.6:latest</option>
-          <option value="gemma4:e4b" class="bg-white dark:bg-slate-900 text-slate-800 dark:text-emerald-400">gemma4:e4b</option>
-          <option value="qwen2.5-coder:7b-instruct" class="bg-white dark:bg-slate-900 text-slate-800 dark:text-emerald-400">qwen2.5-coder</option>
+          <option value="qwen3.5:9b" class="bg-white dark:bg-slate-900 text-slate-800 dark:text-emerald-400">Qwen 3.5 9B</option>
+          <option value="mimo-v2.6:latest" class="bg-white dark:bg-slate-900 text-slate-800 dark:text-emerald-400">Mimo v2.6</option>
+          <option value="gemma4:e4b" class="bg-white dark:bg-slate-900 text-slate-800 dark:text-emerald-400">Gemma 4</option>
+          <option value="qwen2.5-coder:7b-instruct" class="bg-white dark:bg-slate-900 text-slate-800 dark:text-emerald-400">Qwen 2.5 Coder 7B</option>
         </select>
       </div>
       <div class="flex items-center space-x-2.5 text-[11px] shrink-0">
@@ -139,10 +135,6 @@
           <span class="w-1.5 h-1.5 rounded-full bg-blue-500" id="linkedin-dot-mobile"></span>
           <span class="text-slate-600 dark:text-slate-400">MCP:</span>
           <span class="text-blue-600 dark:text-blue-400 font-mono font-bold" id="linkedin-status-mobile">Ready</span>
-        </div>
-        <div onclick="switchMenuTab('applications')" class="flex items-center space-x-1 border-l border-slate-200 dark:border-slate-800 pl-2 cursor-pointer">
-          <span class="text-slate-600 dark:text-slate-400">Cap:</span>
-          <span class="text-slate-900 dark:text-white font-mono font-bold" id="quota-status-mobile">0/20</span>
         </div>
       </div>
     </div>
@@ -2746,7 +2738,8 @@
           const p = data.active_profile;
           const headerProfile = document.getElementById('header-active-profile-name');
           if (headerProfile) {
-            headerProfile.textContent = p.profile_key || 'primary_user';
+            headerProfile.textContent = 'JR';
+            headerProfile.title = `${data.candidate?.name || 'Jose Adrian Ruiz Diaz'} (${p.profile_key || 'primary_user'})`;
           }
 
           const resumeFilename = p.resume_path ? p.resume_path.split('/').pop() : 'latest_resume.pdf';
@@ -4475,8 +4468,8 @@
         const res = await fetch('/api/profiles');
         const data = await res.json();
         const headerProfile = document.getElementById('header-active-profile-name');
-        if (headerProfile && data.active_profile) {
-          headerProfile.textContent = data.active_profile;
+        if (headerProfile) {
+          headerProfile.textContent = 'JR';
         }
         const sel = document.getElementById('profile-select');
         if (sel && Array.isArray(data.profiles)) {
@@ -4529,6 +4522,15 @@
       }, duration);
     }
 
+    function formatAiModelName(name) {
+      if (!name) return '';
+      if (name.includes('qwen3.5:9b')) return 'Qwen 3.5 9B';
+      if (name.includes('qwen2.5-coder')) return 'Qwen 2.5 Coder 7B';
+      if (name.includes('gemma4')) return 'Gemma 4';
+      if (name.includes('mimo')) return 'Mimo v2.6';
+      return name.split(':')[0].replace(/[-_]/g, ' ');
+    }
+
     async function loadAiModels() {
       try {
         const res = await fetch('/api/ai/models');
@@ -4537,22 +4539,17 @@
         const selectorMobile = document.getElementById('ai-model-selector-mobile');
         if (!data.models || !Array.isArray(data.models)) return;
 
-        const htmlFull = data.models.map(m => {
-          const isRec = m.name.includes('qwen3.5:9b') ? ' ⭐ Recommended' : '';
-          const sizeMb = m.size ? ` (${(m.size / 1e9).toFixed(1)} GB)` : '';
-          return `<option value="${m.name}" class="bg-slate-900 text-emerald-400 font-mono">${m.name}${sizeMb}${isRec}</option>`;
-        }).join('');
-
-        const htmlMobile = data.models.map(m => {
-          return `<option value="${m.name}" class="bg-slate-900 text-emerald-400 font-mono">${m.name}</option>`;
+        const html = data.models.map(m => {
+          const cleanName = formatAiModelName(m.name);
+          return `<option value="${m.name}" class="bg-white dark:bg-slate-900 text-slate-800 dark:text-emerald-400 font-medium">${cleanName}</option>`;
         }).join('');
 
         if (selector) {
-          selector.innerHTML = htmlFull;
+          selector.innerHTML = html;
           if (data.current) selector.value = data.current;
         }
         if (selectorMobile) {
-          selectorMobile.innerHTML = htmlMobile;
+          selectorMobile.innerHTML = html;
           if (data.current) selectorMobile.value = data.current;
         }
       } catch (err) {
