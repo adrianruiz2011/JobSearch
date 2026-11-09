@@ -317,9 +317,9 @@ export class LinkedInMcpClient {
     }
   }
 
-  public async getJobDetails(jobId: string): Promise<JobDetails> {
+  public async getJobDetails(jobId: string, summary?: Partial<JobDetails>): Promise<JobDetails> {
     if (this.mcpCooldownUntil > Date.now()) {
-      return await this.getJobDetailsFallback(jobId);
+      return await this.getJobDetailsFallback(jobId, summary);
     }
 
     try {
@@ -336,10 +336,10 @@ export class LinkedInMcpClient {
 
       return {
         job_id: jobId,
-        title: rawObj.title || rawObj.job_title || "MES Engineer",
-        company: rawObj.company || rawObj.company_name || "Unknown Company",
-        location: rawObj.location || "Remote / Unspecified",
-        workplace_type: rawObj.workplace_type || rawObj.work_type || "Remote",
+        title: rawObj.title || rawObj.job_title || summary?.title || "Unknown Title",
+        company: rawObj.company || rawObj.company_name || summary?.company || "Unknown Company",
+        location: rawObj.location || summary?.location || "Unspecified",
+        workplace_type: rawObj.workplace_type || rawObj.work_type || summary?.workplace_type || "Remote",
         posted_time: rawObj.posted_time || rawObj.date_posted || "",
         description: rawObj.description || rawObj.job_description || JSON.stringify(rawObj),
         apply_url: rawObj.apply_url || `https://www.linkedin.com/jobs/view/${jobId}`,
@@ -347,11 +347,11 @@ export class LinkedInMcpClient {
       };
     } catch (err: any) {
       console.warn(`[LinkedIn MCP] get_job_details for ${jobId} failed: ${err.message}. Using guest fallback...`);
-      return await this.getJobDetailsFallback(jobId);
+      return await this.getJobDetailsFallback(jobId, summary);
     }
   }
 
-  public async getJobDetailsFallback(jobId: string): Promise<JobDetails> {
+  public async getJobDetailsFallback(jobId: string, summary?: Partial<JobDetails>): Promise<JobDetails> {
     try {
       const url = `https://www.linkedin.com/jobs-guest/jobs/api/jobPosting/${jobId}`;
       const res = await fetch(url, {
@@ -371,10 +371,10 @@ export class LinkedInMcpClient {
       const locMatch = html.match(/<span class="topcard__flavor topcard__flavor--bullet">([\s\S]*?)<\/span>/);
       const descMatch = html.match(/<div class="show-more-less-html__markup[^"]*">([\s\S]*?)<\/div>/);
 
-      const title = titleMatch ? titleMatch[1].replace(/<[^>]+>/g, "").trim() : "MES Engineer";
-      const company = compMatch ? compMatch[1].replace(/<[^>]+>/g, "").trim() : "Manufacturing Company";
-      const location = locMatch ? locMatch[1].replace(/<[^>]+>/g, "").trim() : "Detroit, MI";
-      const description = descMatch ? descMatch[1].replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim() : "Full description on LinkedIn.";
+      const title = titleMatch ? titleMatch[1].replace(/<[^>]+>/g, "").trim() : (summary?.title || "Unknown Title");
+      const company = compMatch ? compMatch[1].replace(/<[^>]+>/g, "").trim() : (summary?.company || "Unknown Company");
+      const location = locMatch ? locMatch[1].replace(/<[^>]+>/g, "").trim() : (summary?.location || "Unspecified");
+      const description = descMatch ? descMatch[1].replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim() : (summary?.description || "Full description on LinkedIn.");
 
       return {
         job_id: jobId,
@@ -387,16 +387,19 @@ export class LinkedInMcpClient {
         easy_apply: false,
       };
     } catch (err: any) {
-      return {
-        job_id: jobId,
-        title: "Senior MES Consultant",
-        company: "Industrial Client",
-        location: "Detroit, MI",
-        workplace_type: "Hybrid",
-        description: "Industrial MES and automation integration role.",
-        apply_url: `https://www.linkedin.com/jobs/view/${jobId}`,
-        easy_apply: false,
-      };
+      if (summary && summary.title) {
+        return {
+          job_id: jobId,
+          title: summary.title,
+          company: summary.company || "Unknown Company",
+          location: summary.location || "Unspecified",
+          workplace_type: summary.workplace_type || "Remote",
+          description: summary.description || "Description unavailable.",
+          apply_url: `https://www.linkedin.com/jobs/view/${jobId}`,
+          easy_apply: Boolean(summary.easy_apply),
+        };
+      }
+      throw new Error(`Could not fetch job details for ${jobId}: ${err.message}`);
     }
   }
 

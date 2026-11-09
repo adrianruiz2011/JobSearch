@@ -330,7 +330,7 @@ export class SprintOrchestrator {
             this.log(`📄 Fetching full details for job ${jobId}...`);
             let details: JobDetails;
             try {
-              details = await this.linkedin.getJobDetails(jobId);
+              details = await this.linkedin.getJobDetails(jobId, item);
             } catch (err: any) {
               this.log(`⚠️ Failed to fetch details for ${jobId}: ${err.message}. Using summary data.`);
               details = {
