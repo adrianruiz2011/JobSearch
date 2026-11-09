@@ -15,12 +15,15 @@ import {
 } from "../types.js";
 import { CONFIG } from "../config.js";
 
-export function isLocationCompliant(job: {
-  location?: string;
-  workplace_type?: string;
-  title?: string;
-  description?: string;
-}): { compliant: boolean; reason?: string } {
+export function isLocationCompliant(
+  job: {
+    location?: string;
+    workplace_type?: string;
+    title?: string;
+    description?: string;
+  },
+  strictRemoteOnly: boolean = false
+): { compliant: boolean; reason?: string } {
   const loc = (job.location || "").toLowerCase().trim();
   const workplace = (job.workplace_type || "").toLowerCase().trim();
   const title = (job.title || "").toLowerCase();
@@ -38,6 +41,14 @@ export function isLocationCompliant(job: {
 
   if (isRemote) {
     return { compliant: true };
+  }
+
+  // If this phase is strictly Remote-Only, non-remote roles are rejected
+  if (strictRemoteOnly) {
+    return {
+      compliant: false,
+      reason: `Location "${job.location || "Unspecified"}" (${job.workplace_type || "Hybrid/On-site"}) is not remote. Remote-Only sprint phase requires 100% Remote roles.`,
+    };
   }
 
   // 2. If it is Hybrid or On-site, it MUST be located in Michigan
@@ -144,16 +155,59 @@ export class SprintOrchestrator {
 
     const keywords = options.keywords || loadedSearchTags;
     
-    // Bind locations based on user preferences (Remote and Michigan local target)
+    // Multi-Phase Execution Strategy:
+    // Phase 1: Local Michigan (Detroit Metro / Nearby within radius)
+    // Phase 2: Remote-Only (100% Remote, executed strictly AFTER local Michigan search completes)
     const prefs = activeUser?.preferences;
-    let defaultLocations: string[] = ["Remote"];
-    if (prefs && !prefs.remote_only) {
-      const localTarget = prefs.target_city_state || (prefs.target_zip ? `${prefs.target_zip}` : "Detroit, MI");
-      if (!defaultLocations.includes(localTarget)) defaultLocations.push(localTarget);
-    } else if (!prefs) {
-      defaultLocations = ["Remote", "Detroit, MI"];
+    const localTarget = prefs?.target_city_state || (prefs?.target_zip ? `${prefs.target_zip}` : "Detroit, MI");
+    const wantsRemote = Boolean(
+      prefs?.remote_only ||
+      prefs?.work_models?.includes("remote") ||
+      !prefs
+    );
+    const wantsLocal = !prefs?.remote_only;
+
+    interface SprintPhase {
+      name: string;
+      location: string;
+      isRemoteOnly: boolean;
     }
-    const locations = options.locations || defaultLocations;
+
+    const phases: SprintPhase[] = [];
+    if (options.locations && options.locations.length > 0) {
+      for (const loc of options.locations) {
+        phases.push({
+          name: loc.toLowerCase() === "remote" ? "Remote Only" : `Local (${loc})`,
+          location: loc,
+          isRemoteOnly: loc.toLowerCase() === "remote",
+        });
+      }
+    } else {
+      // Phase 1: Local Michigan first
+      if (wantsLocal) {
+        phases.push({
+          name: `Phase 1: Local Michigan & Nearby (${localTarget})`,
+          location: localTarget,
+          isRemoteOnly: false,
+        });
+      }
+      // Phase 2: Remote-Only second (executed after local sprint finishes)
+      if (wantsRemote) {
+        phases.push({
+          name: `Phase 2: Remote Only (100% Remote, post-local search)`,
+          location: "Remote",
+          isRemoteOnly: true,
+        });
+      }
+      if (phases.length === 0) {
+        phases.push({
+          name: `Local Search (${localTarget})`,
+          location: localTarget,
+          isRemoteOnly: false,
+        });
+      }
+    }
+
     const maxJobs = options.maxJobs || 15;
 
     this.isStopRequested = false;
@@ -178,14 +232,14 @@ export class SprintOrchestrator {
       this.log(`📎 Resume: ${activeUser.resume_path} (${activeUser.resume_exists ? "Verified on disk" : "Pending upload"})`);
       const prefSummary = prefs?.remote_only
         ? "100% Remote Only"
-        : `Remote + Hybrid (ZIP ${prefs?.target_zip || "48307"} / ${prefs?.target_city_state || "Detroit, MI"} within ${prefs?.location_radius_miles || 30} mi)`;
+        : `Phase 1: Local Michigan (${prefs?.target_city_state || "Detroit, MI"}) ➔ Phase 2: Remote Follow-Up`;
       this.log(`⚙️ Search Preferences: ${prefSummary}`);
     }
     this.log(`🎯 Active Search Tags: ${keywords.join(" | ")}`);
-    this.log(`📍 Target Search Locations: ${locations.join(" | ")}`);
+    this.log(`📍 Execution Order: ${phases.map((p) => p.name).join(" ➔ ")}`);
 
     // Run asynchronously
-    this.runSprintLoop(keywords, locations, maxJobs, timeframeDays, profile, activeUser).catch((err) => {
+    this.runSprintLoop(keywords, phases, maxJobs, timeframeDays, profile, activeUser).catch((err) => {
       this.log(`❌ Sprint encountered error: ${err.message}`);
       if (this.activeSprint) {
         this.activeSprint.status = "error";
@@ -251,7 +305,7 @@ export class SprintOrchestrator {
 
   private async runSprintLoop(
     keywords: string[],
-    locations: string[],
+    phases: Array<{ name: string; location: string; isRemoteOnly: boolean }>,
     maxJobs: number,
     timeframeDays: number,
     profile: ReturnType<typeof getCandidateProfile>,
@@ -263,20 +317,29 @@ export class SprintOrchestrator {
     let totalFiltered = 0;
     const sprintEvaluatedJobs: TrackedJob[] = [];
 
-    for (const kw of keywords) {
+    for (let phaseIdx = 0; phaseIdx < phases.length; phaseIdx++) {
+      const phase = phases[phaseIdx];
       if (this.isStopped()) break;
       if (totalProcessed >= maxJobs) break;
 
-      this.activeSprint!.current_keyword = kw;
-      this.log(`🔍 Searching LinkedIn for "${kw}" (past ${timeframeDays} days)...`);
+      const phaseNum = phaseIdx + 1;
+      const totalPhases = phases.length;
+      this.log(`\n============================================================`);
+      this.log(`🚀 [${phase.name}] Starting Phase ${phaseNum}/${totalPhases}`);
+      this.log(`📍 Location Target: "${phase.location}" | Filter Mode: ${phase.isRemoteOnly ? "Strictly 100% Remote" : "Michigan On-Site / Hybrid / Local"}`);
+      this.log(`============================================================\n`);
 
-      for (const loc of locations) {
+      for (const kw of keywords) {
         if (this.isStopped()) break;
         if (totalProcessed >= maxJobs) break;
 
+        const phaseTag = phase.isRemoteOnly ? "Remote" : "Local MI";
+        this.activeSprint!.current_keyword = `${kw} [${phaseTag}]`;
+        this.log(`🔍 [${phaseTag}] Searching LinkedIn for "${kw}" in "${phase.location}" (past ${timeframeDays} days)...`);
+
         try {
-          const rawResults = await this.linkedin.searchJobs(kw, loc, timeframeDays);
-          this.log(`📋 Found ${rawResults.length} postings for "${kw}" in "${loc}" (window: ${timeframeDays}d)`);
+          const rawResults = await this.linkedin.searchJobs(kw, phase.location, timeframeDays);
+          this.log(`📋 [${phaseTag}] Found ${rawResults.length} postings for "${kw}" in "${phase.location}" (window: ${timeframeDays}d)`);
 
           for (const item of rawResults) {
             if (this.isStopped()) break;
@@ -292,6 +355,23 @@ export class SprintOrchestrator {
               continue;
             }
 
+            // Remote Phase Fast Pre-Filter:
+            // If in Remote-Only phase, skip roles whose raw metadata indicates on-site or hybrid outside Michigan
+            if (phase.isRemoteOnly) {
+              const rawWorkplace = (item.workplace_type || "").toLowerCase().trim();
+              const rawLoc = (item.location || "").toLowerCase().trim();
+              const isNonRemoteMetadata =
+                (rawWorkplace === "on-site" || rawWorkplace === "hybrid") &&
+                !rawLoc.includes("remote") &&
+                !rawLoc.includes("mi") &&
+                !rawLoc.includes("michigan");
+
+              if (isNonRemoteMetadata) {
+                this.log(`⏩ [Fast-Skip Remote] ${item.title || "Job"} at ${item.company || "Company"} (${item.location}, ${item.workplace_type}) is non-remote. Skipping detail fetch.`);
+                continue;
+              }
+            }
+
             // Quick title blacklist check
             const title = (item.title || item.job_title || "").toLowerCase();
             const blacklistedTerm = profile.search_criteria.title_blacklist.find((term) =>
@@ -303,7 +383,7 @@ export class SprintOrchestrator {
                 job_id: jobId,
                 title: item.title || "Unknown",
                 company: item.company || "Unknown",
-                location: item.location || loc,
+                location: item.location || phase.location,
                 workplace_type: item.workplace_type || "Unspecified",
                 easy_apply: Boolean(item.easy_apply),
                 discovered_at: new Date().toISOString(),
@@ -330,7 +410,7 @@ export class SprintOrchestrator {
                 job_id: jobId,
                 title: item.title || "Unknown",
                 company: companyName,
-                location: item.location || loc,
+                location: item.location || phase.location,
                 workplace_type: item.workplace_type || "Unspecified",
                 easy_apply: Boolean(item.easy_apply),
                 discovered_at: new Date().toISOString(),
@@ -364,8 +444,8 @@ export class SprintOrchestrator {
                 job_id: jobId,
                 title: item.title || kw,
                 company: item.company || "Unknown Company",
-                location: item.location || loc,
-                workplace_type: item.workplace_type || "Remote",
+                location: item.location || phase.location,
+                workplace_type: item.workplace_type || (phase.isRemoteOnly ? "Remote" : "Unspecified"),
                 description: item.description || item.snippet || "No description provided.",
                 apply_url: `https://www.linkedin.com/jobs/view/${jobId}`,
                 easy_apply: Boolean(item.easy_apply),
@@ -374,10 +454,11 @@ export class SprintOrchestrator {
 
             if (this.isStopped()) break;
 
-            // Strict Location Constraint Check: Must be 100% Remote OR in Michigan
-            const locCheck = isLocationCompliant(details);
+            // Strict Location Constraint Check: Must be 100% Remote (if remote phase) OR in Michigan
+            const locCheck = isLocationCompliant(details, phase.isRemoteOnly);
             if (!locCheck.compliant) {
-              this.log(`🚫 Filtering out non-Michigan / non-Remote job: "${details.title}" at "${details.company}" (${details.location}, ${details.workplace_type || "Hybrid/On-site"})`);
+              const filterLabel = phase.isRemoteOnly ? "non-Remote job in Remote Phase" : "non-Michigan / non-Remote job";
+              this.log(`🚫 Filtering out ${filterLabel}: "${details.title}" at "${details.company}" (${details.location}, ${details.workplace_type || "Hybrid/On-site"})`);
               const filteredJob: TrackedJob = {
                 job_id: jobId,
                 title: details.title,
@@ -394,7 +475,7 @@ export class SprintOrchestrator {
                   matches_constraints: false,
                   fit_summary: locCheck.reason || "Non-compliant location",
                   pros: [],
-                  cons: [locCheck.reason || "Geographic constraint mismatch: outside Michigan and not remote"],
+                  cons: [locCheck.reason || "Geographic constraint mismatch"],
                   missing_keywords: [],
                   pitch_angle: "N/A - Geographic constraints prevent engagement.",
                   status: "REJECTED",
@@ -494,9 +575,13 @@ export class SprintOrchestrator {
           }
         } catch (err: any) {
           if (!this.isStopped()) {
-            this.log(`⚠️ Search error on "${kw}" in "${loc}": ${err.message}`);
+            this.log(`⚠️ Search error on "${kw}" in "${phase.location}": ${err.message}`);
           }
         }
+      }
+
+      if (phaseIdx < phases.length - 1 && !this.isStopped() && totalProcessed < maxJobs) {
+        this.log(`\n✅ [${phase.name}] Completed. Advancing to next phase...\n`);
       }
     }
 

@@ -164,3 +164,46 @@ test("Sprint Orchestrator: stopSprint immediately halts sprint execution and set
 });
 
 
+
+test("Sprint Orchestrator: Multi-phase execution searches Local Michigan first, then Remote Only second", async () => {
+  const mockAi = new AIService("http://127.0.0.1:9999", "dummy");
+  const mockLinkedin = new LinkedInMcpClient();
+  const mockTracker = new TrackerService();
+  const mockResume = new ResumeEngine(mockAi);
+
+  const searchesPerformed: Array<{ kw: string; loc: string }> = [];
+  mockLinkedin.searchJobs = async (kw: string, loc: string) => {
+    searchesPerformed.push({ kw, loc });
+    return [];
+  };
+
+  const orchestrator = new SprintOrchestrator(
+    mockAi,
+    mockLinkedin,
+    mockTracker,
+    mockResume
+  );
+
+  const sprint = await orchestrator.startSprint({
+    maxJobs: 5,
+    timeframeDays: 7,
+  });
+
+  // Let the sprint run through empty searches
+  await new Promise((r) => setTimeout(r, 100));
+
+  assert.ok(searchesPerformed.length > 0, "Searches should have been recorded");
+  
+  // Find where Phase 1 ends and Phase 2 begins
+  const firstRemoteIdx = searchesPerformed.findIndex(s => s.loc.toLowerCase() === "remote");
+  const lastLocalIdx = searchesPerformed.map(s => s.loc).lastIndexOf("Detroit, MI");
+
+  assert.ok(firstRemoteIdx > -1, "Remote searches must occur in Phase 2");
+  assert.ok(lastLocalIdx > -1, "Local Detroit searches must occur in Phase 1");
+  assert.ok(
+    firstRemoteIdx > lastLocalIdx,
+    `All Detroit local searches (last at ${lastLocalIdx}) must complete before Remote search starts (first at ${firstRemoteIdx})`
+  );
+
+  orchestrator.stopSprint();
+});
