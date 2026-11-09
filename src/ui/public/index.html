@@ -428,8 +428,9 @@
               <span>Run AI Sprint</span>
             </button>
 
-            <button id="btn-stop-sprint" onclick="stopSprint()" class="hidden flex-1 sm:flex-none px-3.5 py-2 rounded-xl bg-rose-50 dark:bg-red-600/20 hover:bg-rose-100 dark:hover:bg-red-600/30 text-rose-600 dark:text-red-400 border border-rose-200 dark:border-red-500/30 font-medium text-xs transition">
-              Stop
+            <button id="btn-stop-sprint" onclick="stopSprint()" class="hidden flex-1 sm:flex-none px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 active:bg-red-700 text-white font-semibold text-xs tracking-wide shadow-md shadow-red-600/30 transition flex items-center justify-center space-x-1.5 animate-pulse">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2" stroke-width="2"></rect></svg>
+              <span>Stop Sprint</span>
             </button>
 
             <button onclick="openSprintConfigModal()" class="px-2.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-medium text-xs border border-slate-200 dark:border-slate-700 transition" title="Sprint Parameters">
@@ -2682,18 +2683,25 @@
           const quotaM = document.getElementById('quota-status-mobile');
           if (quotaM) quotaM.textContent = `${data.tracker.today_applied_count || 0}/${data.candidate.daily_limit || 20}`;
 
-          document.getElementById('stat-total').textContent = data.tracker.total_discovered || 0;
-          document.getElementById('stat-evaluated').textContent = data.tracker.evaluated || 0;
-          document.getElementById('stat-suitable').textContent = data.tracker.suitable || 0;
-          document.getElementById('stat-applied').textContent = data.tracker.applied || 0;
-          document.getElementById('stat-today').textContent = data.tracker.today_applied_count || 0;
+          const elTotal = document.getElementById('stat-total');
+          if (elTotal) elTotal.textContent = data.tracker.total_discovered || 0;
+          const elSuitable = document.getElementById('stat-suitable');
+          if (elSuitable) elSuitable.textContent = data.tracker.suitable || 0;
+          const elApplied = document.getElementById('stat-applied');
+          if (elApplied) elApplied.textContent = data.tracker.applied || 0;
+          const elAppToday = document.getElementById('app-stat-today');
+          if (elAppToday) elAppToday.textContent = `${data.tracker.today_applied_count || 0} / ${data.candidate?.daily_limit || 20}`;
 
-          document.getElementById('count-tab-suitable').textContent = data.tracker.suitable || 0;
+          const elTabSuit = document.getElementById('count-tab-suitable');
+          if (elTabSuit) elTabSuit.textContent = data.tracker.suitable || 0;
           const favEl = document.getElementById('count-tab-favorites');
           if (favEl) favEl.textContent = (state.jobs || []).filter(j => Boolean(j.is_favorite)).length;
-          document.getElementById('count-tab-all').textContent = data.tracker.total_discovered || 0;
-          document.getElementById('count-tab-applied').textContent = data.tracker.applied || 0;
-          document.getElementById('count-tab-rejected').textContent = (data.tracker.rejected || 0) + (data.tracker.filtered_out || 0);
+          const elTabAll = document.getElementById('count-tab-all');
+          if (elTabAll) elTabAll.textContent = data.tracker.total_discovered || 0;
+          const elTabApp = document.getElementById('count-tab-applied');
+          if (elTabApp) elTabApp.textContent = data.tracker.applied || 0;
+          const elTabRej = document.getElementById('count-tab-rejected');
+          if (elTabRej) elTabRej.textContent = (data.tracker.rejected || 0) + (data.tracker.filtered_out || 0);
         }
 
         // Sprint status
@@ -2702,21 +2710,30 @@
           const btnStart = document.getElementById('btn-start-sprint');
           const btnStop = document.getElementById('btn-stop-sprint');
           if (data.sprint.status === 'running') {
-            badge.textContent = `Running: ${data.sprint.current_keyword || ''} (${data.sprint.processed_count} evaluated)`;
-            badge.className = 'text-xs px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 animate-pulse';
-            btnStart.classList.add('hidden');
-            btnStop.classList.remove('hidden');
+            if (badge) {
+              badge.textContent = `Running: ${data.sprint.current_keyword || 'Autonomous Engine'} (${data.sprint.processed_count || 0} evaluated)`;
+              badge.className = 'text-xs px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 animate-pulse font-medium';
+            }
+            if (btnStart) btnStart.classList.add('hidden');
+            if (btnStop) {
+              btnStop.classList.remove('hidden');
+              btnStop.innerHTML = '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2" stroke-width="2"></rect></svg><span>Stop Sprint</span>';
+            }
           } else {
-            badge.textContent = data.sprint.status === 'completed' ? 'Completed' : 'Idle';
-            badge.className = 'text-xs px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700';
-            btnStart.classList.remove('hidden');
-            btnStop.classList.add('hidden');
+            if (badge) {
+              badge.textContent = data.sprint.status === 'completed' ? 'Completed' : 'Idle';
+              badge.className = 'text-xs px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700 font-medium';
+            }
+            if (btnStart) btnStart.classList.remove('hidden');
+            if (btnStop) btnStop.classList.add('hidden');
           }
 
           if (data.sprint.logs && data.sprint.logs.length) {
             const out = document.getElementById('terminal-output');
-            out.textContent = data.sprint.logs.join('\n');
-            out.scrollTop = out.scrollHeight;
+            if (out) {
+              out.textContent = data.sprint.logs.join('\n');
+              out.scrollTop = out.scrollHeight;
+            }
           }
 
           if (data.sprint.analytics && data.sprint.analytics.top_missing_tags) {
@@ -3412,7 +3429,21 @@
     }
 
     async function triggerSprint() {
+      const btnStart = document.getElementById('btn-start-sprint');
+      const btnStop = document.getElementById('btn-stop-sprint');
+      const badge = document.getElementById('sprint-status-badge');
+
       try {
+        if (btnStart) btnStart.classList.add('hidden');
+        if (btnStop) {
+          btnStop.classList.remove('hidden');
+          btnStop.innerHTML = '<svg class="w-3.5 h-3.5 animate-spin" viewBox="0 0 24 24" fill="none"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg><span>Starting...</span>';
+        }
+        if (badge) {
+          badge.textContent = 'Starting Sprint...';
+          badge.className = 'text-xs px-2.5 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 animate-pulse font-medium';
+        }
+
         // Reset terminal UI immediately on new sprint run
         const term = document.getElementById('terminal-output');
         if (term) {
@@ -3425,7 +3456,9 @@
         const tfSelect = document.getElementById('sprint-timeframe-select');
         const timeframeDays = tfSelect ? (parseInt(tfSelect.value, 10) || 7) : 7;
 
-        await fetch('/api/sprint/start', {
+        toggleSprintMenu(true);
+
+        const res = await fetch('/api/sprint/start', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -3434,10 +3467,20 @@
             clearLogs: true
           })
         });
-        toggleSprintMenu(true);
-        fetchStatus();
+        const startData = await res.json();
+        if (!res.ok || startData.error) {
+          throw new Error(startData.error || 'Failed to start sprint');
+        }
+
+        await fetchStatus();
       } catch (err) {
-        alert('Sprint start error: ' + err.message);
+        if (btnStart) btnStart.classList.remove('hidden');
+        if (btnStop) btnStop.classList.add('hidden');
+        if (typeof showToast === 'function') {
+          showToast('Sprint start error: ' + err.message, 'error');
+        } else {
+          alert('Sprint start error: ' + err.message);
+        }
       }
     }
 
@@ -3446,11 +3489,11 @@
       const badge = document.getElementById('sprint-status-badge');
       if (btnStop) {
         btnStop.disabled = true;
-        btnStop.innerHTML = '<span>Stopping...</span>';
+        btnStop.innerHTML = '<svg class="w-3.5 h-3.5 animate-spin" viewBox="0 0 24 24" fill="none"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg><span>Stopping...</span>';
         btnStop.classList.add('opacity-60', 'cursor-not-allowed');
       }
       if (badge) {
-        badge.textContent = '⏹️ Stopping...';
+        badge.textContent = '⏹️ Halting Sprint...';
         badge.className = 'text-xs px-2.5 py-0.5 rounded-full bg-amber-500/10 text-amber-400 border border-amber-500/30 animate-pulse';
       }
       if (typeof showToast === 'function') {
@@ -3471,7 +3514,7 @@
       } finally {
         if (btnStop) {
           btnStop.disabled = false;
-          btnStop.innerHTML = 'Stop';
+          btnStop.innerHTML = '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="2" stroke-width="2"></rect></svg><span>Stop Sprint</span>';
           btnStop.classList.remove('opacity-60', 'cursor-not-allowed');
         }
       }
