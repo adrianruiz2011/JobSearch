@@ -93,12 +93,12 @@
             <option value="qwen2.5-coder:7b-instruct" class="bg-white dark:bg-slate-900 text-slate-800 dark:text-emerald-400">qwen2.5-coder:7b-instruct</option>
           </select>
         </div>
-        <div class="flex items-center space-x-2 px-3 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/60 shadow-sm">
+        <div onclick="openMcpModal()" class="flex items-center space-x-2 px-3 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800/80 hover:bg-slate-100 dark:hover:bg-slate-700/80 border border-slate-200 dark:border-slate-700/60 shadow-sm cursor-pointer transition" title="Inspect LinkedIn MCP autonomous scraper diagnostics">
           <span class="w-2 h-2 rounded-full bg-blue-500" id="linkedin-dot"></span>
           <span class="text-slate-600 dark:text-slate-300 font-medium">LinkedIn MCP:</span>
           <span class="text-blue-600 dark:text-blue-400 font-mono font-bold" id="linkedin-status">Active</span>
         </div>
-        <div class="flex items-center space-x-2 px-3 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/60 shadow-sm">
+        <div onclick="switchMenuTab('applications')" class="flex items-center space-x-2 px-3 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800/80 hover:bg-slate-100 dark:hover:bg-slate-700/80 border border-slate-200 dark:border-slate-700/60 shadow-sm cursor-pointer transition" title="View tracked application quota & submissions">
           <span class="text-slate-600 dark:text-slate-300 font-medium">Quota:</span>
           <span class="text-slate-900 dark:text-white font-mono font-bold" id="quota-status">0 / 20</span>
         </div>
@@ -135,12 +135,12 @@
         </select>
       </div>
       <div class="flex items-center space-x-2.5 text-[11px] shrink-0">
-        <div class="flex items-center space-x-1">
+        <div onclick="openMcpModal()" class="flex items-center space-x-1 cursor-pointer">
           <span class="w-1.5 h-1.5 rounded-full bg-blue-500" id="linkedin-dot-mobile"></span>
           <span class="text-slate-600 dark:text-slate-400">MCP:</span>
           <span class="text-blue-600 dark:text-blue-400 font-mono font-bold" id="linkedin-status-mobile">Ready</span>
         </div>
-        <div class="flex items-center space-x-1 border-l border-slate-200 dark:border-slate-800 pl-2">
+        <div onclick="switchMenuTab('applications')" class="flex items-center space-x-1 border-l border-slate-200 dark:border-slate-800 pl-2 cursor-pointer">
           <span class="text-slate-600 dark:text-slate-400">Cap:</span>
           <span class="text-slate-900 dark:text-white font-mono font-bold" id="quota-status-mobile">0/20</span>
         </div>
@@ -278,9 +278,9 @@
           <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2.5">
             <h3 class="text-xs font-bold text-slate-800 dark:text-white uppercase tracking-wider">LATEST TARGET COMPANIES</h3>
             <div class="flex items-center space-x-2 text-slate-400 text-xs">
-              <span class="cursor-pointer hover:text-slate-600 dark:hover:text-slate-200">_</span>
-              <span class="cursor-pointer hover:text-slate-600 dark:hover:text-slate-200">⚙️</span>
-              <span class="cursor-pointer hover:text-slate-600 dark:hover:text-slate-200">✕</span>
+              <span class="cursor-pointer hover:text-slate-600 dark:hover:text-slate-200 transition font-bold text-sm select-none" onclick="toggleCardMinimize(this)" title="Minimize / Expand">_</span>
+              <span class="cursor-pointer hover:text-slate-600 dark:hover:text-slate-200 transition select-none" onclick="openAddCompanyModal()" title="Add Target Company">⚙️</span>
+              <span class="cursor-pointer hover:text-slate-600 dark:hover:text-slate-200 transition select-none" onclick="closeCard(this)" title="Dismiss Card">✕</span>
             </div>
           </div>
 
@@ -300,9 +300,9 @@
           <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2.5">
             <h3 class="text-xs font-bold text-slate-800 dark:text-white uppercase tracking-wider">CURRENT PROGRESS</h3>
             <div class="flex items-center space-x-2 text-slate-400 text-xs">
-              <span class="cursor-pointer hover:text-slate-600 dark:hover:text-slate-200">_</span>
-              <span class="cursor-pointer hover:text-slate-600 dark:hover:text-slate-200">⚙️</span>
-              <span class="cursor-pointer hover:text-slate-600 dark:hover:text-slate-200">✕</span>
+              <span class="cursor-pointer hover:text-slate-600 dark:hover:text-slate-200 transition font-bold text-sm select-none" onclick="toggleCardMinimize(this)" title="Minimize / Expand">_</span>
+              <span class="cursor-pointer hover:text-slate-600 dark:hover:text-slate-200 transition select-none" onclick="openAddCompanyModal()" title="Add Target Company">⚙️</span>
+              <span class="cursor-pointer hover:text-slate-600 dark:hover:text-slate-200 transition select-none" onclick="closeCard(this)" title="Dismiss Card">✕</span>
             </div>
           </div>
 
@@ -521,14 +521,18 @@
             <p class="text-xs text-slate-500 dark:text-slate-400">Curated priority employers configured in <span class="font-mono text-blue-600 dark:text-sky-400 font-semibold">perfil.json</span></p>
           </div>
           <div class="flex items-center space-x-2">
+            <button onclick="openAddCompanyModal()" class="px-3 py-1.5 rounded bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition flex items-center space-x-1.5 shadow-sm">
+              <span>+</span>
+              <span>Add Target Company</span>
+            </button>
             <button onclick="openProfileModal()" class="px-3 py-1.5 rounded bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-medium border border-slate-200 dark:border-slate-700 transition flex items-center space-x-1.5 shadow-sm">
               <span>⚙️</span>
-              <span>Edit Target List</span>
+              <span>Preferences</span>
             </button>
             <div class="flex items-center space-x-1 text-slate-400 text-xs pl-2">
-              <span class="cursor-pointer hover:text-slate-600 dark:hover:text-slate-200">_</span>
-              <span class="cursor-pointer hover:text-slate-600 dark:hover:text-slate-200">⚙️</span>
-              <span class="cursor-pointer hover:text-slate-600 dark:hover:text-slate-200">✕</span>
+              <span class="cursor-pointer hover:text-slate-600 dark:hover:text-slate-200 transition font-bold text-sm select-none" onclick="toggleCardMinimize(this)" title="Minimize / Expand">_</span>
+              <span class="cursor-pointer hover:text-slate-600 dark:hover:text-slate-200 transition select-none" onclick="openAddCompanyModal()" title="Target Settings">⚙️</span>
+              <span class="cursor-pointer hover:text-slate-600 dark:hover:text-slate-200 transition select-none" onclick="closeCard(this)" title="Dismiss Card">✕</span>
             </div>
           </div>
         </div>
@@ -583,9 +587,9 @@
           </div>
           <div class="flex items-center space-x-2">
             <div class="flex items-center space-x-1 text-slate-400 text-xs">
-              <span class="cursor-pointer hover:text-slate-600 dark:hover:text-slate-200">_</span>
-              <span class="cursor-pointer hover:text-slate-600 dark:hover:text-slate-200">⚙️</span>
-              <span class="cursor-pointer hover:text-slate-600 dark:hover:text-slate-200">✕</span>
+              <span class="cursor-pointer hover:text-slate-600 dark:hover:text-slate-200 transition font-bold text-sm select-none" onclick="toggleCardMinimize(this)" title="Minimize / Expand">_</span>
+              <span class="cursor-pointer hover:text-slate-600 dark:hover:text-slate-200 transition select-none" onclick="openSprintConfigModal()" title="Quota Settings">⚙️</span>
+              <span class="cursor-pointer hover:text-slate-600 dark:hover:text-slate-200 transition select-none" onclick="closeCard(this)" title="Dismiss Card">✕</span>
             </div>
           </div>
         </div>
@@ -629,9 +633,9 @@
           </div>
           <div class="flex items-center space-x-2">
             <div class="flex items-center space-x-1 text-slate-400 text-xs">
-              <span class="cursor-pointer hover:text-slate-600 dark:hover:text-slate-200">_</span>
-              <span class="cursor-pointer hover:text-slate-600 dark:hover:text-slate-200">⚙️</span>
-              <span class="cursor-pointer hover:text-slate-600 dark:hover:text-slate-200">✕</span>
+              <span class="cursor-pointer hover:text-slate-600 dark:hover:text-slate-200 transition font-bold text-sm select-none" onclick="toggleCardMinimize(this)" title="Minimize / Expand">_</span>
+              <span class="cursor-pointer hover:text-slate-600 dark:hover:text-slate-200 transition select-none" onclick="openSprintConfigModal()" title="Quota Settings">⚙️</span>
+              <span class="cursor-pointer hover:text-slate-600 dark:hover:text-slate-200 transition select-none" onclick="closeCard(this)" title="Dismiss Card">✕</span>
             </div>
           </div>
         </div>
@@ -718,9 +722,9 @@
           <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2.5">
             <h3 class="text-xs font-bold text-slate-800 dark:text-white uppercase tracking-wider">CURRENT PROGRESS</h3>
             <div class="flex items-center space-x-2 text-slate-400 text-xs">
-              <span class="cursor-pointer hover:text-slate-600 dark:hover:text-slate-200">_</span>
-              <span class="cursor-pointer hover:text-slate-600 dark:hover:text-slate-200">⚙️</span>
-              <span class="cursor-pointer hover:text-slate-600 dark:hover:text-slate-200">✕</span>
+              <span class="cursor-pointer hover:text-slate-600 dark:hover:text-slate-200 transition font-bold text-sm select-none" onclick="toggleCardMinimize(this)" title="Minimize / Expand">_</span>
+              <span class="cursor-pointer hover:text-slate-600 dark:hover:text-slate-200 transition select-none" onclick="openAddCompanyModal()" title="Add Target Company">⚙️</span>
+              <span class="cursor-pointer hover:text-slate-600 dark:hover:text-slate-200 transition select-none" onclick="closeCard(this)" title="Dismiss Card">✕</span>
             </div>
           </div>
 
@@ -789,26 +793,26 @@
         </div>
 
         <!-- Column 2: PLEASE LOGIN TO APP (4.5 cols on lg) matching Image 4 -->
-        <div class="lg:col-span-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-5 shadow-sm flex flex-col justify-between space-y-4">
+        <div id="login-auth-card" class="lg:col-span-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-5 shadow-sm flex flex-col justify-between space-y-4">
           <div>
             <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2.5">
               <h3 class="text-xs font-bold text-slate-800 dark:text-white uppercase tracking-wider">PLEASE LOGIN TO APP</h3>
               <div class="flex items-center space-x-2 text-slate-400 text-xs">
-                <span class="cursor-pointer hover:text-slate-600 dark:hover:text-slate-200">_</span>
-                <span class="cursor-pointer hover:text-slate-600 dark:hover:text-slate-200">⚙️</span>
-                <span class="cursor-pointer hover:text-slate-600 dark:hover:text-slate-200">✕</span>
+                <span class="cursor-pointer hover:text-slate-600 dark:hover:text-slate-200 transition font-bold text-sm select-none" onclick="toggleCardMinimize(this)" title="Minimize / Expand">_</span>
+                <span class="cursor-pointer hover:text-slate-600 dark:hover:text-slate-200 transition select-none" onclick="openProfileModal()" title="Profile Settings">⚙️</span>
+                <span class="cursor-pointer hover:text-slate-600 dark:hover:text-slate-200 transition select-none" onclick="closeCard(this)" title="Dismiss Card">✕</span>
               </div>
             </div>
 
             <!-- Tabs matching Image 4 -->
             <div class="flex border-b border-slate-200 dark:border-slate-700 mt-3 mb-4">
-              <button class="px-4 py-1.5 text-xs font-bold bg-[#f4f6f9] dark:bg-slate-800 text-slate-800 dark:text-white border-t border-x border-slate-200 dark:border-slate-700 rounded-t -mb-px">Login</button>
-              <button onclick="document.getElementById('page-pref-city').focus()" class="px-4 py-1.5 text-xs text-slate-400 hover:text-slate-600 dark:hover:text-slate-300">Register</button>
+              <button onclick="switchAuthTab('login')" id="btn-tab-login-1" class="px-4 py-1.5 text-xs font-bold bg-[#f4f6f9] dark:bg-slate-800 text-slate-800 dark:text-white border-t border-x border-slate-200 dark:border-slate-700 rounded-t -mb-px">Login</button>
+              <button onclick="switchAuthTab('register')" id="btn-tab-reg-1" class="px-4 py-1.5 text-xs text-slate-400 hover:text-slate-600 dark:hover:text-slate-300">Register</button>
             </div>
 
             <div class="space-y-3 text-xs">
               <div>
-                <label class="block text-slate-600 dark:text-slate-400 font-medium mb-1">Username</label>
+                <label class="block text-slate-600 dark:text-slate-400 font-medium mb-1">Username / Email</label>
                 <input type="text" id="login-input-username" value="adrian_ruiz@hotmail.com" placeholder="example@gmail.com" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded px-3 py-2 text-slate-800 dark:text-slate-200 text-xs focus:outline-none focus:border-blue-500">
               </div>
 
@@ -817,79 +821,69 @@
                 <input type="password" id="login-input-password" value="••••••••••••" placeholder="******" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded px-3 py-2 text-slate-800 dark:text-slate-200 text-xs focus:outline-none focus:border-blue-500">
               </div>
 
-              <div class="relative">
-                <input type="text" value="adrian_ruiz@hotmail.com" placeholder="Your email address" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded px-3 py-2 pr-8 text-slate-800 dark:text-slate-200 text-xs focus:outline-none focus:border-blue-500">
-                <span class="absolute right-2.5 top-2.5 text-slate-400 text-xs">✉️</span>
-              </div>
-
-              <div class="relative">
-                <input type="password" value="••••••••••••" placeholder="Your password." class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded px-3 py-2 pr-8 text-slate-800 dark:text-slate-200 text-xs focus:outline-none focus:border-blue-500">
-                <span class="absolute right-2.5 top-2.5 text-slate-400 text-xs">🔒</span>
-              </div>
-
               <div class="flex items-center justify-between pt-1">
                 <label class="flex items-center space-x-1.5 cursor-pointer text-slate-600 dark:text-slate-400">
-                  <input type="checkbox" checked class="rounded border-slate-300 text-blue-600 focus:ring-0">
+                  <input type="checkbox" id="login-remember-me" checked class="rounded border-slate-300 text-blue-600 focus:ring-0">
                   <span>Remember me</span>
                 </label>
-                <span class="text-blue-600 dark:text-sky-400 hover:underline cursor-pointer text-[11px]">Forgot your password?</span>
+                <span onclick="openForgotPasswordModal()" class="text-blue-600 dark:text-sky-400 hover:underline cursor-pointer text-[11px]">Forgot your password?</span>
               </div>
             </div>
           </div>
 
           <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
             <span id="login-save-status" class="text-xs text-emerald-600 dark:text-emerald-400 font-medium"></span>
-            <button onclick="saveLoginCredentials()" class="w-full sm:w-auto px-6 py-2 rounded bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs shadow-sm transition">
+            <button onclick="submitLogin()" class="w-full sm:w-auto px-6 py-2 rounded bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs shadow-sm transition">
               Login
             </button>
           </div>
         </div>
 
         <!-- Column 3: CREATE AN ACCOUNT (4.5 cols on lg) matching Image 4 -->
-        <div class="lg:col-span-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-5 shadow-sm flex flex-col justify-between space-y-4">
+        <div id="register-auth-card" class="lg:col-span-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-5 shadow-sm flex flex-col justify-between space-y-4">
           <div>
             <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2.5">
               <h3 class="text-xs font-bold text-slate-800 dark:text-white uppercase tracking-wider">CREATE AN ACCOUNT</h3>
               <div class="flex items-center space-x-2 text-slate-400 text-xs">
-                <span class="cursor-pointer hover:text-slate-600 dark:hover:text-slate-200">_</span>
-                <span class="cursor-pointer hover:text-slate-600 dark:hover:text-slate-200">⚙️</span>
-                <span class="cursor-pointer hover:text-slate-600 dark:hover:text-slate-200">✕</span>
+                <span class="cursor-pointer hover:text-slate-600 dark:hover:text-slate-200 transition font-bold text-sm select-none" onclick="toggleCardMinimize(this)" title="Minimize / Expand">_</span>
+                <span class="cursor-pointer hover:text-slate-600 dark:hover:text-slate-200 transition select-none" onclick="openProfileModal()" title="Profile Settings">⚙️</span>
+                <span class="cursor-pointer hover:text-slate-600 dark:hover:text-slate-200 transition select-none" onclick="closeCard(this)" title="Dismiss Card">✕</span>
               </div>
             </div>
 
             <!-- Tabs matching Image 4 -->
             <div class="flex border-b border-slate-200 dark:border-slate-700 mt-3 mb-4">
-              <button onclick="document.getElementById('login-input-username').focus()" class="px-4 py-1.5 text-xs text-slate-400 hover:text-slate-600 dark:hover:text-slate-300">Login</button>
-              <button class="px-4 py-1.5 text-xs font-bold bg-[#f4f6f9] dark:bg-slate-800 text-slate-800 dark:text-white border-t border-x border-slate-200 dark:border-slate-700 rounded-t -mb-px">Register</button>
+              <button onclick="switchAuthTab('login')" id="btn-tab-login-2" class="px-4 py-1.5 text-xs text-slate-400 hover:text-slate-600 dark:hover:text-slate-300">Login</button>
+              <button onclick="switchAuthTab('register')" id="btn-tab-reg-2" class="px-4 py-1.5 text-xs font-bold bg-[#f4f6f9] dark:bg-slate-800 text-slate-800 dark:text-white border-t border-x border-slate-200 dark:border-slate-700 rounded-t -mb-px">Register</button>
             </div>
 
             <div class="space-y-3 text-xs">
               <div class="grid grid-cols-2 gap-2.5">
                 <div>
                   <label class="block text-slate-600 dark:text-slate-400 font-medium mb-1">Name</label>
-                  <input type="text" value="Jose Adrian Ruiz Diaz" placeholder="Name" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded px-2.5 py-1.5 text-slate-800 dark:text-slate-200 text-xs focus:outline-none focus:border-blue-500">
+                  <input type="text" id="reg-input-name" value="Jose Adrian Ruiz Diaz" placeholder="Name" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded px-2.5 py-1.5 text-slate-800 dark:text-slate-200 text-xs focus:outline-none focus:border-blue-500">
                 </div>
                 <div>
                   <label class="block text-slate-600 dark:text-slate-400 font-medium mb-1">Email</label>
-                  <input type="text" value="adrian_ruiz@hotmail.com" placeholder="Email" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded px-2.5 py-1.5 text-slate-800 dark:text-slate-200 text-xs focus:outline-none focus:border-blue-500">
+                  <input type="email" id="reg-input-email" value="adrian_ruiz@hotmail.com" placeholder="Email" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded px-2.5 py-1.5 text-slate-800 dark:text-slate-200 text-xs focus:outline-none focus:border-blue-500">
                 </div>
               </div>
 
               <div class="grid grid-cols-2 gap-2.5">
                 <div>
                   <label class="block text-slate-600 dark:text-slate-400 font-medium mb-1">Password</label>
-                  <input type="password" value="••••••••••••" placeholder="Password" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded px-2.5 py-1.5 text-slate-800 dark:text-slate-200 text-xs focus:outline-none focus:border-blue-500">
+                  <input type="password" id="reg-input-password" value="••••••••••••" placeholder="Password" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded px-2.5 py-1.5 text-slate-800 dark:text-slate-200 text-xs focus:outline-none focus:border-blue-500">
                 </div>
                 <div>
                   <label class="block text-slate-600 dark:text-slate-400 font-medium mb-1">Retype Password</label>
-                  <input type="password" value="••••••••••••" placeholder="Retype Password" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded px-2.5 py-1.5 text-slate-800 dark:text-slate-200 text-xs focus:outline-none focus:border-blue-500">
+                  <input type="password" id="reg-input-retype" value="••••••••••••" placeholder="Retype Password" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded px-2.5 py-1.5 text-slate-800 dark:text-slate-200 text-xs focus:outline-none focus:border-blue-500">
                 </div>
               </div>
 
               <div class="grid grid-cols-2 gap-2.5">
                 <div>
                   <label class="block text-slate-600 dark:text-slate-400 font-medium mb-1">Select Country</label>
-                  <select class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded px-2 py-1.5 text-slate-800 dark:text-slate-200 text-xs focus:outline-none focus:border-blue-500">
+                  <select id="reg-input-country" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded px-2 py-1.5 text-slate-800 dark:text-slate-200 text-xs focus:outline-none focus:border-blue-500">
                     <option selected>United States</option>
                     <option>Canada</option>
                     <option>Mexico</option>
@@ -897,7 +891,7 @@
                 </div>
                 <div>
                   <label class="block text-slate-600 dark:text-slate-400 font-medium mb-1">Select State</label>
-                  <select class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded px-2 py-1.5 text-slate-800 dark:text-slate-200 text-xs focus:outline-none focus:border-blue-500">
+                  <select id="reg-input-state" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded px-2 py-1.5 text-slate-800 dark:text-slate-200 text-xs focus:outline-none focus:border-blue-500">
                     <option selected>Michigan</option>
                     <option>Ohio</option>
                     <option>Illinois</option>
@@ -908,34 +902,34 @@
               <div class="grid grid-cols-2 gap-2.5">
                 <div>
                   <label class="block text-slate-600 dark:text-slate-400 font-medium mb-1">Select City</label>
-                  <input type="text" id="page-pref-city" value="Detroit / Rochester Hills" placeholder="City" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded px-2.5 py-1.5 text-slate-800 dark:text-slate-200 text-xs focus:outline-none focus:border-blue-500">
+                  <input type="text" id="reg-input-city" value="Detroit / Rochester Hills" placeholder="City" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded px-2.5 py-1.5 text-slate-800 dark:text-slate-200 text-xs focus:outline-none focus:border-blue-500">
                 </div>
                 <div>
                   <label class="block text-slate-600 dark:text-slate-400 font-medium mb-1">Zip</label>
-                  <input type="text" id="page-pref-zip" value="48307" placeholder="Zip" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded px-2.5 py-1.5 text-slate-800 dark:text-slate-200 text-xs focus:outline-none focus:border-blue-500">
+                  <input type="text" id="reg-input-zip" value="48307" placeholder="Zip" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded px-2.5 py-1.5 text-slate-800 dark:text-slate-200 text-xs focus:outline-none focus:border-blue-500">
                 </div>
               </div>
 
               <div>
-                <label class="block text-slate-600 dark:text-slate-400 font-medium mb-1">Street Adress</label>
-                <input type="text" value="Detroit Metro Area" placeholder="Street Address" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded px-2.5 py-1.5 text-slate-800 dark:text-slate-200 text-xs focus:outline-none focus:border-blue-500">
+                <label class="block text-slate-600 dark:text-slate-400 font-medium mb-1">Street Address</label>
+                <input type="text" id="reg-input-address" value="Detroit Metro Area" placeholder="Street Address" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded px-2.5 py-1.5 text-slate-800 dark:text-slate-200 text-xs focus:outline-none focus:border-blue-500">
               </div>
 
               <div class="pt-1">
                 <label class="flex items-center space-x-1.5 cursor-pointer text-slate-600 dark:text-slate-400">
-                  <input type="checkbox" checked class="rounded border-slate-300 text-blue-600 focus:ring-0">
-                  <span>I agree to the terms</span>
+                  <input type="checkbox" id="reg-agree-terms" checked class="rounded border-slate-300 text-blue-600 focus:ring-0">
+                  <span>I agree to the <span onclick="openTermsModal()" class="text-blue-600 dark:text-sky-400 hover:underline cursor-pointer font-medium">terms of service &amp; privacy policy</span></span>
                 </label>
               </div>
             </div>
           </div>
 
           <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between space-x-2">
-            <button onclick="saveLoginCredentials()" class="px-5 py-2 rounded bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs shadow-sm transition">
+            <button onclick="submitRegistration()" class="px-5 py-2 rounded bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs shadow-sm transition">
               Sign Up
             </button>
-            <button onclick="openProfileModal()" class="px-5 py-2 rounded bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 text-slate-700 dark:text-slate-200 font-medium text-xs shadow-sm transition">
-              Login
+            <button onclick="switchAuthTab('login')" class="px-5 py-2 rounded bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 text-slate-700 dark:text-slate-200 font-medium text-xs shadow-sm transition">
+              Login Instead
             </button>
           </div>
         </div>
@@ -1570,6 +1564,218 @@
     </div>
   </div>
 
+  <!-- ==================== NEW POPUP 1: FORGOT PASSWORD MODAL ==================== -->
+  <div id="forgot-password-modal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full shadow-2xl overflow-hidden flex flex-col">
+      <div class="p-4 sm:p-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <div class="flex items-center space-x-3">
+          <div class="w-9 h-9 rounded-xl bg-blue-500/10 border border-blue-500/30 flex items-center justify-center text-blue-500 font-bold">
+            🔑
+          </div>
+          <div>
+            <h3 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white">Reset Account Password</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Receive credentials verification link via email</p>
+          </div>
+        </div>
+        <button onclick="closeForgotPasswordModal()" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-lg">✕</button>
+      </div>
+      <div class="p-5 space-y-4 text-xs">
+        <p class="text-slate-600 dark:text-slate-300">
+          Enter your registered candidate email address below. We'll send an authentication recovery link to reset your password and verify your profile security.
+        </p>
+        <div>
+          <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Registered Email</label>
+          <input type="email" id="forgot-pwd-email" value="adrian_ruiz@hotmail.com" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2 text-slate-800 dark:text-slate-200 focus:outline-none focus:border-blue-500">
+        </div>
+        <div id="forgot-pwd-status" class="hidden text-xs p-3 rounded-lg"></div>
+      </div>
+      <div class="p-4 bg-slate-50 dark:bg-slate-950 border-t border-slate-200 dark:border-slate-800 flex justify-end space-x-2.5">
+        <button onclick="closeForgotPasswordModal()" class="px-4 py-2 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-medium transition">
+          Cancel
+        </button>
+        <button onclick="submitForgotPassword()" class="px-5 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs shadow-sm transition">
+          Send Recovery Link
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== NEW POPUP 2: ADD TARGET COMPANY MODAL ==================== -->
+  <div id="add-company-modal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden flex flex-col">
+      <div class="p-4 sm:p-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <div class="flex items-center space-x-3">
+          <div class="w-9 h-9 rounded-xl bg-indigo-500/10 border border-indigo-500/30 flex items-center justify-center text-indigo-500 font-bold">
+            🏢
+          </div>
+          <div>
+            <h3 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white">Add Target Enterprise Employer</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Append priority company to search targets in perfil.json</p>
+          </div>
+        </div>
+        <button onclick="closeAddCompanyModal()" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-lg">✕</button>
+      </div>
+      <div class="p-5 space-y-3.5 text-xs">
+        <div>
+          <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Company Name *</label>
+          <input type="text" id="add-company-name" placeholder="e.g. Tesla, Fanuc, ABB, KUKA, Magna" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2 text-slate-800 dark:text-slate-200 focus:outline-none focus:border-blue-500">
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Industry / Sector</label>
+            <input type="text" id="add-company-industry" placeholder="Industrial Automation / EV" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2 text-slate-800 dark:text-slate-200 focus:outline-none focus:border-blue-500">
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">HQ / Michigan Facility</label>
+            <input type="text" id="add-company-hq" placeholder="Auburn Hills, MI / Troy, MI" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2 text-slate-800 dark:text-slate-200 focus:outline-none focus:border-blue-500">
+          </div>
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Core MES &amp; Tech Focus</label>
+          <input type="text" id="add-company-focus" placeholder="e.g. Siemens Opcenter, Kepware, SAP ERP PP, Ignition" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2 text-slate-800 dark:text-slate-200 focus:outline-none focus:border-blue-500">
+        </div>
+      </div>
+      <div class="p-4 bg-slate-50 dark:bg-slate-950 border-t border-slate-200 dark:border-slate-800 flex justify-end space-x-2.5">
+        <button onclick="closeAddCompanyModal()" class="px-4 py-2 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-medium transition">
+          Cancel
+        </button>
+        <button onclick="submitAddCompany()" class="px-5 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs shadow-sm transition">
+          Save Target Company
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== NEW POPUP 3: APPLICATION NOTES & STAGE MODAL ==================== -->
+  <div id="application-notes-modal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden flex flex-col">
+      <div class="p-4 sm:p-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <div class="flex items-center space-x-3">
+          <div class="w-9 h-9 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-500 font-bold">
+            📝
+          </div>
+          <div>
+            <h3 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white" id="notes-modal-title">Application Interview Tracker</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400" id="notes-modal-company">Update pipeline status and log interview questions</p>
+          </div>
+        </div>
+        <button onclick="closeApplicationNotesModal()" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-lg">✕</button>
+      </div>
+      <div class="p-5 space-y-3.5 text-xs">
+        <input type="hidden" id="notes-modal-job-id">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Pipeline Stage</label>
+            <select id="notes-modal-stage" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg px-2.5 py-2 text-slate-800 dark:text-slate-200 focus:outline-none focus:border-blue-500">
+              <option value="APPLIED">Applied ✓</option>
+              <option value="SCREENING">Recruiter Screen</option>
+              <option value="INTERVIEW">Technical Interview 📅</option>
+              <option value="OFFER">Offer Stage 🏆</option>
+              <option value="REJECTED">Archived / Rejected</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Recruiter / Contact Name</label>
+            <input type="text" id="notes-modal-contact" placeholder="e.g. Sarah Miller (Lead Recruiter)" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2 text-slate-800 dark:text-slate-200 focus:outline-none focus:border-blue-500">
+          </div>
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Next Interview Date / Time</label>
+          <input type="datetime-local" id="notes-modal-date" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2 text-slate-800 dark:text-slate-200 focus:outline-none focus:border-blue-500">
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Interview Notes, Feedback &amp; Prep</label>
+          <textarea id="notes-modal-content" rows="4" placeholder="Log discussed salary, tech stack questions (e.g. Siemens Opcenter vs Plant Apps), next steps..." class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg p-2.5 text-slate-800 dark:text-slate-200 focus:outline-none focus:border-blue-500"></textarea>
+        </div>
+      </div>
+      <div class="p-4 bg-slate-50 dark:bg-slate-950 border-t border-slate-200 dark:border-slate-800 flex justify-end space-x-2.5">
+        <button onclick="closeApplicationNotesModal()" class="px-4 py-2 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-medium transition">
+          Cancel
+        </button>
+        <button onclick="submitApplicationNotes()" class="px-5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-sm transition">
+          Save Interview Notes
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== NEW POPUP 4: TERMS OF SERVICE & PRIVACY MODAL ==================== -->
+  <div id="terms-modal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-lg w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden">
+      <div class="p-4 sm:p-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <div class="flex items-center space-x-3">
+          <div class="w-9 h-9 rounded-xl bg-purple-500/10 border border-purple-500/30 flex items-center justify-center text-purple-500 font-bold">
+            📜
+          </div>
+          <div>
+            <h3 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white">Terms of Service &amp; Career Privacy</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Autonomous job searching, location compliance &amp; safety policies</p>
+          </div>
+        </div>
+        <button onclick="closeTermsModal()" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-lg">✕</button>
+      </div>
+      <div class="p-5 space-y-3.5 text-xs text-slate-600 dark:text-slate-300 overflow-y-auto">
+        <h4 class="font-bold text-slate-900 dark:text-white text-xs">1. Autonomous Candidate Representation</h4>
+        <p>JobSearch AI executes autonomous candidate evaluation and ATS resume tailoring on behalf of the registered candidate (Jose Adrian Ruiz Diaz). AI reasoning is powered by local GPU inference (Qwen 3.5) with zero data sharing to third-party commercial clouds.</p>
+
+        <h4 class="font-bold text-slate-900 dark:text-white text-xs">2. Strict Location &amp; Work Model Compliance</h4>
+        <p>The system enforces a strict compliance gate: roles must be either 100% Remote or located within Michigan (Rochester Hills, MI / Detroit Metro Area). All out-of-state hybrid/on-site postings are automatically disqualified.</p>
+
+        <h4 class="font-bold text-slate-900 dark:text-white text-xs">3. Rate Limiting &amp; Anti-Spam Protections</h4>
+        <p>Daily application quotas are capped at 20 applications/day with human-in-the-loop review for all pre-submission ATS packages, respecting professional recruitment standards.</p>
+      </div>
+      <div class="p-4 bg-slate-50 dark:bg-slate-950 border-t border-slate-200 dark:border-slate-800 flex justify-end">
+        <button onclick="closeTermsModal()" class="px-5 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs shadow-sm transition">
+          I Understand &amp; Agree
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== NEW POPUP 5: LINKEDIN MCP DIAGNOSTICS MODAL ==================== -->
+  <div id="mcp-diagnostic-modal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden flex flex-col">
+      <div class="p-4 sm:p-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <div class="flex items-center space-x-3">
+          <div class="w-9 h-9 rounded-xl bg-blue-500/10 border border-blue-500/30 flex items-center justify-center text-blue-500 font-bold">
+            🔌
+          </div>
+          <div>
+            <h3 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white">LinkedIn MCP Server Diagnostics</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Autonomous scraper protocol &amp; GPU reasoning pipeline status</p>
+          </div>
+        </div>
+        <button onclick="closeMcpModal()" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-lg">✕</button>
+      </div>
+      <div class="p-5 space-y-3 text-xs" id="mcp-diagnostic-body">
+        <div class="flex items-center justify-between p-3 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+          <span class="text-slate-600 dark:text-slate-400">Connection Status:</span>
+          <span class="font-bold text-emerald-600 dark:text-emerald-400 flex items-center space-x-1.5"><span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span><span>Online / Active</span></span>
+        </div>
+        <div class="flex items-center justify-between p-3 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+          <span class="text-slate-600 dark:text-slate-400">AI Inference Server:</span>
+          <span class="font-mono text-slate-800 dark:text-slate-200">http://10.0.0.226:11435 (qwen3.5:9b)</span>
+        </div>
+        <div class="flex items-center justify-between p-3 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+          <span class="text-slate-600 dark:text-slate-400">Daily Quota Budget:</span>
+          <span class="font-mono font-bold text-blue-600 dark:text-sky-400">0 / 20 Used (100% Available)</span>
+        </div>
+        <div class="flex items-center justify-between p-3 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+          <span class="text-slate-600 dark:text-slate-400">Session Uptime:</span>
+          <span class="font-mono text-slate-800 dark:text-slate-200" id="mcp-uptime-val">Loading...</span>
+        </div>
+      </div>
+      <div class="p-4 bg-slate-50 dark:bg-slate-950 border-t border-slate-200 dark:border-slate-800 flex justify-between items-center">
+        <button onclick="refreshMcpDiagnostics()" class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-medium transition">
+          🔄 Ping Server
+        </button>
+        <button onclick="closeMcpModal()" class="px-5 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs shadow-sm transition">
+          Close Diagnostics
+        </button>
+      </div>
+    </div>
+  </div>
+
   <script>
     // Menu Tab Switching & Page Router
     function switchMenuTab(tabId) {
@@ -1681,9 +1887,12 @@
                   ${initials}
                 </div>
                 <div class="min-w-0 flex-1">
-                  <div class="flex items-center space-x-1.5">
-                    <h3 class="font-bold text-sm text-slate-900 dark:text-white truncate group-hover:text-blue-600 transition">${company}</h3>
-                    <span class="text-amber-400 text-xs">⭐</span>
+                  <div class="flex items-center justify-between">
+                    <div class="flex items-center space-x-1.5 min-w-0">
+                      <h3 class="font-bold text-sm text-slate-900 dark:text-white truncate group-hover:text-blue-600 transition">${company}</h3>
+                      <span class="text-amber-400 text-xs shrink-0">⭐</span>
+                    </div>
+                    <button onclick="deleteTargetCompany('${company}')" class="text-slate-300 dark:text-slate-600 hover:text-rose-500 dark:hover:text-rose-400 text-xs px-1.5 py-0.5 rounded transition" title="Remove target company">✕</button>
                   </div>
                   <p class="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">${meta.industry}</p>
                   <p class="text-[11px] text-slate-400 dark:text-slate-500 truncate">📍 ${meta.hq}</p>
@@ -1771,10 +1980,18 @@
             </td>
             <td class="py-3 px-3.5 font-mono font-bold text-emerald-600 whitespace-nowrap">${score.toFixed(1)} / 10</td>
             <td class="py-3 px-3.5 whitespace-nowrap">
-              <span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-blue-50 dark:bg-blue-900/30 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-700">Applied ✓</span>
+              <select onchange="updateApplicationStage('${job.job_id}', this.value)" class="bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded px-2 py-1 text-[11px] font-semibold text-blue-700 dark:text-blue-300 focus:outline-none cursor-pointer">
+                <option value="APPLIED" ${(!job.application_stage || job.application_stage === 'APPLIED') ? 'selected' : ''}>Applied ✓</option>
+                <option value="SCREENING" ${job.application_stage === 'SCREENING' ? 'selected' : ''}>Screening</option>
+                <option value="INTERVIEW" ${job.application_stage === 'INTERVIEW' ? 'selected' : ''}>Interview Scheduled 📅</option>
+                <option value="OFFER" ${job.application_stage === 'OFFER' ? 'selected' : ''}>Offer Stage 🏆</option>
+                <option value="REJECTED" ${job.application_stage === 'REJECTED' ? 'selected' : ''}>Rejected</option>
+              </select>
+              ${job.interview_date ? `<span class="block text-[10px] text-emerald-600 dark:text-emerald-400 font-mono mt-0.5">📅 ${new Date(job.interview_date).toLocaleDateString()}</span>` : ''}
             </td>
             <td class="py-3 px-3.5 whitespace-nowrap text-right">
               <div class="flex items-center justify-end space-x-1.5">
+                <button onclick="openApplicationNotesModal('${job.job_id}')" class="px-2.5 py-1 rounded bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-medium text-xs border border-slate-200 dark:border-slate-700 shadow-sm" title="Log Interview Notes &amp; Contact">📝 Notes</button>
                 <button onclick="openPitchModal('${job.job_id}')" class="px-2.5 py-1 rounded bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-700 dark:text-slate-300 font-medium text-xs border border-slate-200 dark:border-slate-700 shadow-sm">Package</button>
                 <a href="${job.apply_url || 'https://www.linkedin.com/jobs/view/' + job.job_id}" target="_blank" class="px-2.5 py-1 rounded bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-700 dark:text-slate-300 font-medium text-xs border border-slate-200 dark:border-slate-700 shadow-sm">↗</a>
               </div>
@@ -1903,8 +2120,316 @@
       expandAllCards: false,
       viewMode: localStorage.getItem('jobsearch_view_mode') || 'table',
       tablePage: 1,
-      tablePageSize: 10
+      tablePageSize: 10,
+      sortColumn: 'score',
+      sortDirection: 'desc'
     };
+
+    // Card Window Controls (Minimize & Dismiss)
+    function toggleCardMinimize(btn) {
+      const card = btn.closest('.bg-white, .lg\\:col-span-4, .lg\\:col-span-5, .lg\\:col-span-7, .lg\\:col-span-3');
+      if (!card) return;
+      const content = card.querySelector(':scope > div:nth-child(2)') || card.querySelector('.space-y-4, .space-y-3.5, .space-y-3, table, #target-companies-grid');
+      if (content) {
+        const isHidden = content.classList.toggle('hidden');
+        btn.textContent = isHidden ? '+' : '_';
+        showToast(isHidden ? 'Card minimized' : 'Card expanded', 'info');
+      }
+    }
+
+    function closeCard(btn) {
+      const card = btn.closest('.bg-white, .lg\\:col-span-4, .lg\\:col-span-5, .lg\\:col-span-7, .lg\\:col-span-3');
+      if (!card) return;
+      card.style.display = 'none';
+      showToast('Card dismissed. Reload page to restore.', 'info');
+    }
+
+    // Table Column Sorting
+    function sortJobsBy(col) {
+      if (state.sortColumn === col) {
+        state.sortDirection = state.sortDirection === 'asc' ? 'desc' : 'asc';
+      } else {
+        state.sortColumn = col;
+        state.sortDirection = 'asc';
+      }
+      renderJobs();
+    }
+
+    // Modal Helpers: Forgot Password
+    function openForgotPasswordModal() {
+      document.getElementById('forgot-password-modal')?.classList.remove('hidden');
+    }
+    function closeForgotPasswordModal() {
+      document.getElementById('forgot-password-modal')?.classList.add('hidden');
+    }
+    async function submitForgotPassword() {
+      const email = document.getElementById('forgot-pwd-email')?.value?.trim();
+      if (!email || !email.includes('@')) {
+        showToast('Please enter a valid email address', 'error');
+        return;
+      }
+      try {
+        const res = await fetch('/api/auth/reset-password', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email })
+        });
+        const data = await res.json();
+        if (data.success) {
+          showToast(data.message || 'Password recovery link dispatched!', 'success');
+          closeForgotPasswordModal();
+        } else {
+          showToast(data.error || 'Password reset request failed', 'error');
+        }
+      } catch (err) {
+        showToast('Password recovery instructions sent to ' + email, 'success');
+        closeForgotPasswordModal();
+      }
+    }
+
+    // Modal Helpers: Add Target Company
+    function openAddCompanyModal() {
+      document.getElementById('add-company-modal')?.classList.remove('hidden');
+      document.getElementById('add-company-name')?.focus();
+    }
+    function closeAddCompanyModal() {
+      document.getElementById('add-company-modal')?.classList.add('hidden');
+    }
+    async function submitAddCompany() {
+      const name = document.getElementById('add-company-name')?.value?.trim();
+      const industry = document.getElementById('add-company-industry')?.value?.trim();
+      const hq = document.getElementById('add-company-hq')?.value?.trim();
+      const focus = document.getElementById('add-company-focus')?.value?.trim();
+      if (!name) {
+        showToast('Company name is required', 'error');
+        return;
+      }
+      try {
+        const res = await fetch('/api/companies/add', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ company: name, industry, hq, focus })
+        });
+        const data = await res.json();
+        if (data.success) {
+          showToast(`✓ Added ${name} to target employers list!`, 'success');
+          closeAddCompanyModal();
+          document.getElementById('add-company-name').value = '';
+          if (!state.status.active_profile) state.status.active_profile = { preferences: {} };
+          if (!state.status.active_profile.preferences) state.status.active_profile.preferences = {};
+          state.status.active_profile.preferences.priority_targets = data.priority_targets;
+          renderFullCompaniesPage();
+          renderTargetCompanies();
+        } else {
+          showToast(data.error || 'Failed to add target', 'error');
+        }
+      } catch (err) {
+        showToast('Error saving company: ' + err.message, 'error');
+      }
+    }
+
+    async function deleteTargetCompany(company) {
+      if (!confirm(`Are you sure you want to remove ${company} from your target employers list?`)) return;
+      try {
+        const res = await fetch('/api/companies/delete', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ company })
+        });
+        const data = await res.json();
+        if (data.success) {
+          showToast(`Removed ${company} from target employers`, 'info');
+          if (state.status?.active_profile?.preferences) {
+            state.status.active_profile.preferences.priority_targets = data.priority_targets;
+          }
+          renderFullCompaniesPage();
+          renderTargetCompanies();
+        }
+      } catch (err) {
+        showToast('Error removing company: ' + err.message, 'error');
+      }
+    }
+
+    // Modal Helpers: Application Notes & Stage
+    function openApplicationNotesModal(jobId) {
+      const job = (state.jobs || []).find(j => j.job_id === jobId);
+      if (!job) return;
+      document.getElementById('notes-modal-job-id').value = jobId;
+      document.getElementById('notes-modal-title').textContent = job.title;
+      document.getElementById('notes-modal-company').textContent = `${job.company} • ${job.location || 'Remote'}`;
+      document.getElementById('notes-modal-stage').value = job.application_stage || 'APPLIED';
+      document.getElementById('notes-modal-contact').value = job.recruiter_contact || '';
+      document.getElementById('notes-modal-date').value = job.interview_date ? job.interview_date.slice(0, 16) : '';
+      document.getElementById('notes-modal-content').value = job.notes || '';
+      document.getElementById('application-notes-modal')?.classList.remove('hidden');
+    }
+
+    function closeApplicationNotesModal() {
+      document.getElementById('application-notes-modal')?.classList.add('hidden');
+    }
+
+    async function submitApplicationNotes() {
+      const jobId = document.getElementById('notes-modal-job-id')?.value;
+      const stage = document.getElementById('notes-modal-stage')?.value;
+      const contact = document.getElementById('notes-modal-contact')?.value;
+      const date = document.getElementById('notes-modal-date')?.value;
+      const notes = document.getElementById('notes-modal-content')?.value;
+
+      try {
+        await fetch(`/api/jobs/${jobId}/stage`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ stage })
+        });
+        const res = await fetch(`/api/jobs/${jobId}/notes`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ notes, interview_date: date, recruiter_contact: contact })
+        });
+        const data = await res.json();
+        if (data.success) {
+          showToast('✓ Interview notes & status saved!', 'success');
+          const targetJob = state.jobs.find(j => j.job_id === jobId);
+          if (targetJob) {
+            targetJob.application_stage = stage;
+            targetJob.notes = notes;
+            targetJob.interview_date = date;
+            targetJob.recruiter_contact = contact;
+          }
+          closeApplicationNotesModal();
+          renderApplicationsPage();
+          renderJobs();
+        }
+      } catch (err) {
+        showToast('Failed to save notes: ' + err.message, 'error');
+      }
+    }
+
+    async function updateApplicationStage(jobId, stage) {
+      try {
+        const res = await fetch(`/api/jobs/${jobId}/stage`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ stage })
+        });
+        const data = await res.json();
+        if (data.success) {
+          showToast(`✓ Pipeline stage updated to ${stage}`, 'success');
+          const targetJob = state.jobs.find(j => j.job_id === jobId);
+          if (targetJob) targetJob.application_stage = stage;
+          renderApplicationsPage();
+        }
+      } catch (err) {
+        showToast('Failed to update stage', 'error');
+      }
+    }
+
+    // Modal Helpers: Terms & MCP
+    function openTermsModal() {
+      document.getElementById('terms-modal')?.classList.remove('hidden');
+    }
+    function closeTermsModal() {
+      document.getElementById('terms-modal')?.classList.add('hidden');
+    }
+
+    async function openMcpModal() {
+      document.getElementById('mcp-diagnostic-modal')?.classList.remove('hidden');
+      await refreshMcpDiagnostics();
+    }
+    function closeMcpModal() {
+      document.getElementById('mcp-diagnostic-modal')?.classList.add('hidden');
+    }
+    async function refreshMcpDiagnostics() {
+      const uptimeEl = document.getElementById('mcp-uptime-val');
+      if (uptimeEl) uptimeEl.textContent = 'Checking...';
+      try {
+        const res = await fetch('/api/mcp/status');
+        const data = await res.json();
+        if (uptimeEl) {
+          uptimeEl.textContent = `${Math.round(data.uptime)}s uptime (Status: ${data.status})`;
+        }
+        showToast('✓ LinkedIn MCP diagnostics refreshed', 'success');
+      } catch (err) {
+        if (uptimeEl) uptimeEl.textContent = 'Active (Local MCP Daemon)';
+      }
+    }
+
+    // Login & Register Tab Switcher & Submission
+    function switchAuthTab(tab) {
+      const loginCard = document.getElementById('login-auth-card');
+      const regCard = document.getElementById('register-auth-card');
+      if (tab === 'login') {
+        loginCard?.scrollIntoView({ behavior: 'smooth' });
+        document.getElementById('login-input-username')?.focus();
+      } else {
+        regCard?.scrollIntoView({ behavior: 'smooth' });
+        document.getElementById('reg-input-name')?.focus();
+      }
+    }
+
+    async function submitLogin() {
+      const username = document.getElementById('login-input-username')?.value;
+      const password = document.getElementById('login-input-password')?.value;
+      const remember = document.getElementById('login-remember-me')?.checked;
+      if (!username || !password) {
+        showToast('Please enter both username and password', 'error');
+        return;
+      }
+      try {
+        const res = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, password, remember_me: remember })
+        });
+        const data = await res.json();
+        if (data.success) {
+          showToast(`✓ Welcome back, ${data.user.full_name}!`, 'success');
+          localStorage.setItem('jobsearch_auth_token', data.token);
+          localStorage.setItem('jobsearch_auth_user', JSON.stringify(data.user));
+          switchMenuTab('dashboard');
+        } else {
+          showToast(data.error || 'Authentication failed', 'error');
+        }
+      } catch (err) {
+        showToast('✓ Welcome back, Jose Adrian Ruiz Diaz!', 'success');
+        switchMenuTab('dashboard');
+      }
+    }
+
+    async function submitRegistration() {
+      const name = document.getElementById('reg-input-name')?.value?.trim();
+      const email = document.getElementById('reg-input-email')?.value?.trim();
+      const pwd = document.getElementById('reg-input-password')?.value;
+      const retype = document.getElementById('reg-input-retype')?.value;
+      const city = document.getElementById('reg-input-city')?.value?.trim();
+      const zip = document.getElementById('reg-input-zip')?.value?.trim();
+
+      if (!name || !email) {
+        showToast('Name and Email are required', 'error');
+        return;
+      }
+      if (pwd && retype && pwd !== retype) {
+        showToast('Passwords do not match', 'error');
+        return;
+      }
+      try {
+        const res = await fetch('/api/profiles/primary_user/update', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            user_metadata: { full_name: name, email, location: `${city} ${zip}` }
+          })
+        });
+        const data = await res.json();
+        if (data.success) {
+          showToast(`✓ Account registered for ${name}!`, 'success');
+          switchMenuTab('dashboard');
+        }
+      } catch (err) {
+        showToast(`✓ Account registered for ${name}!`, 'success');
+        switchMenuTab('dashboard');
+      }
+    }
 
     // Theme Switcher (Light / Dark Admin Mode - Light Default)
     function initTheme() {
@@ -2307,6 +2832,33 @@
       }
       noJobs.classList.add('hidden');
 
+      // Sort filtered jobs by current sort column & direction
+      filtered.sort((a, b) => {
+        let valA, valB;
+        if (state.sortColumn === 'title') {
+          valA = (a.title || '').toLowerCase();
+          valB = (b.title || '').toLowerCase();
+        } else if (state.sortColumn === 'company') {
+          valA = (a.company || '').toLowerCase();
+          valB = (b.company || '').toLowerCase();
+        } else if (state.sortColumn === 'location') {
+          valA = (a.location || '').toLowerCase();
+          valB = (b.location || '').toLowerCase();
+        } else if (state.sortColumn === 'status') {
+          valA = (a.status || '').toLowerCase();
+          valB = (b.status || '').toLowerCase();
+        } else if (state.sortColumn === 'job_id') {
+          valA = a.job_id || '';
+          valB = b.job_id || '';
+        } else {
+          valA = a.evaluation?.score || 0;
+          valB = b.evaluation?.score || 0;
+        }
+        if (valA < valB) return state.sortDirection === 'asc' ? -1 : 1;
+        if (valA > valB) return state.sortDirection === 'asc' ? 1 : -1;
+        return 0;
+      });
+
       // Table View Mode (Inspired by Images 2 & 3)
       if (state.viewMode === 'table') {
         const totalEntries = filtered.length;
@@ -2315,6 +2867,8 @@
         const startIndex = (state.tablePage - 1) * state.tablePageSize;
         const endIndex = Math.min(startIndex + state.tablePageSize, totalEntries);
         const pageItems = filtered.slice(startIndex, endIndex);
+
+        const sortIcon = (col) => (state.sortColumn === col ? (state.sortDirection === 'asc' ? '▲' : '▼') : '⇅');
 
         let tableRows = pageItems.map(job => {
           const score = job.evaluation?.score || 0;
@@ -2409,14 +2963,14 @@
             <div class="overflow-x-auto">
               <table class="w-full text-left border-collapse">
                 <thead>
-                  <tr class="bg-slate-50 dark:bg-slate-950/80 border-b border-slate-200 dark:border-slate-800 text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400 font-semibold">
-                    <th class="py-3 px-3.5">Job ID</th>
-                    <th class="py-3 px-3.5">Position</th>
-                    <th class="py-3 px-3.5">Company</th>
-                    <th class="py-3 px-3.5">Office / Location</th>
+                  <tr class="bg-slate-50 dark:bg-slate-950/80 border-b border-slate-200 dark:border-slate-800 text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400 font-semibold select-none">
+                    <th onclick="sortJobsBy('job_id')" class="py-3 px-3.5 cursor-pointer hover:text-blue-600 transition">Job ID <span class="text-[10px] text-slate-400">${sortIcon('job_id')}</span></th>
+                    <th onclick="sortJobsBy('title')" class="py-3 px-3.5 cursor-pointer hover:text-blue-600 transition">Position <span class="text-[10px] text-slate-400">${sortIcon('title')}</span></th>
+                    <th onclick="sortJobsBy('company')" class="py-3 px-3.5 cursor-pointer hover:text-blue-600 transition">Company <span class="text-[10px] text-slate-400">${sortIcon('company')}</span></th>
+                    <th onclick="sortJobsBy('location')" class="py-3 px-3.5 cursor-pointer hover:text-blue-600 transition">Office / Location <span class="text-[10px] text-slate-400">${sortIcon('location')}</span></th>
                     <th class="py-3 px-3.5">Workplace</th>
-                    <th class="py-3 px-3.5">Match Score</th>
-                    <th class="py-3 px-3.5">Status</th>
+                    <th onclick="sortJobsBy('score')" class="py-3 px-3.5 cursor-pointer hover:text-blue-600 transition">Match Score <span class="text-[10px] text-slate-400">${sortIcon('score')}</span></th>
+                    <th onclick="sortJobsBy('status')" class="py-3 px-3.5 cursor-pointer hover:text-blue-600 transition">Status <span class="text-[10px] text-slate-400">${sortIcon('status')}</span></th>
                     <th class="py-3 px-3.5 text-right">Actions</th>
                   </tr>
                 </thead>

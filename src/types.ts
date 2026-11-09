@@ -97,6 +97,9 @@ export interface TrackedJob {
   recruiter_connection_note?: string;
   recruiter_reply_received?: boolean;
   applied_at?: string;
+  application_stage?: "APPLIED" | "SCREENING" | "INTERVIEW" | "OFFER" | "REJECTED";
+  interview_date?: string;
+  recruiter_contact?: string;
   notes?: string;
 }
 
