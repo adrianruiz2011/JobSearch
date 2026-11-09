@@ -134,7 +134,17 @@ export class LinkedInMcpClient {
     });
   }
 
+  public abortPendingRequests(reason: string = "Sprint stopped by user"): void {
+    for (const [, req] of this.pendingRequests.entries()) {
+      try {
+        req.reject(new Error(reason));
+      } catch {}
+    }
+    this.pendingRequests.clear();
+  }
+
   public stop(): void {
+    this.abortPendingRequests("LinkedIn MCP client stopped");
     if (this.proc) {
       try {
         this.proc.kill("SIGTERM");
@@ -142,7 +152,6 @@ export class LinkedInMcpClient {
       this.proc = null;
     }
     this.initialized = false;
-    this.pendingRequests.clear();
   }
 
   private async sendRequest(method: string, params: Record<string, unknown>): Promise<any> {

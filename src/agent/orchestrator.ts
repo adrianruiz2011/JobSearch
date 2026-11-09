@@ -206,6 +206,11 @@ export class SprintOrchestrator {
         // ignore
       }
     }
+    try {
+      this.linkedin.abortPendingRequests("Sprint stopped by user");
+    } catch {
+      // ignore
+    }
     if (this.activeSprint) {
       this.activeSprint.status = "completed";
       this.activeSprint.completed_at = new Date().toISOString();

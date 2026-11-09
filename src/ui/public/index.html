@@ -149,7 +149,7 @@
   </header>
 
   <!-- Top Navigation Tabs (Exact match to Reference Images: Dashboard | Companies | Applications | Jobs | InMail | Login) -->
-  <div class="border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 sticky top-16 z-30 transition-colors duration-150">
+  <div class="border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 transition-colors duration-150">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center space-x-1 sm:space-x-1.5 overflow-x-auto scrollbar-none pt-2">
       <button onclick="switchMenuTab('dashboard')" id="nav-tab-dashboard" class="nav-menu-btn shrink-0 px-4 py-2.5 rounded-t-lg text-xs font-bold transition flex items-center space-x-1.5 bg-[#f4f6f9] dark:bg-slate-800 text-slate-900 dark:text-white border-t border-x border-slate-200 dark:border-slate-700 -mb-px shadow-sm">
         <span>📊</span>
@@ -295,76 +295,103 @@
           </div>
         </div>
 
-        <!-- 2. CURRENT PROGRESS (5 cols on lg) -->
+        <!-- 2. CURRENT PROGRESS (5 cols on lg) - Candidate Real-Time Search Metrics -->
         <div class="lg:col-span-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-4 shadow-sm flex flex-col justify-between space-y-4">
           <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2.5">
-            <h3 class="text-xs font-bold text-slate-800 dark:text-white uppercase tracking-wider">CURRENT PROGRESS</h3>
+            <div class="flex items-center space-x-2">
+              <h3 class="text-xs font-bold text-slate-800 dark:text-white uppercase tracking-wider">CURRENT PROGRESS</h3>
+              <span class="px-1.5 py-0.5 rounded text-[10px] font-bold bg-emerald-50 dark:bg-emerald-950/60 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-800 font-mono">Live</span>
+            </div>
             <div class="flex items-center space-x-2 text-slate-400 text-xs">
               <span class="cursor-pointer hover:text-slate-600 dark:hover:text-slate-200 transition font-bold text-sm select-none" onclick="toggleCardMinimize(this)" title="Minimize / Expand">_</span>
-              <span class="cursor-pointer hover:text-slate-600 dark:hover:text-slate-200 transition select-none" onclick="openAddCompanyModal()" title="Add Target Company">⚙️</span>
+              <span class="cursor-pointer hover:text-slate-600 dark:hover:text-slate-200 transition select-none" onclick="openSprintConfigModal()" title="Sprint Parameters">⚙️</span>
               <span class="cursor-pointer hover:text-slate-600 dark:hover:text-slate-200 transition select-none" onclick="closeCard(this)" title="Dismiss Card">✕</span>
             </div>
           </div>
 
-          <!-- 6 Progress Metrics matching Reference Image 2 -->
+          <!-- 6 Dynamic Progress Metrics matching Template -->
           <div class="space-y-3.5 text-xs flex-1">
+            <!-- 1. JOBS DISCOVERED -->
             <div>
               <div class="flex justify-between items-baseline mb-1">
-                <span class="font-bold text-slate-800 dark:text-white text-xs">2000 <span class="text-[10px] text-slate-400 font-normal uppercase">Applicants</span></span>
-                <span class="text-[10px] text-slate-400">50% Increase in 30 Days</span>
+                <span class="font-bold text-slate-800 dark:text-white text-xs">
+                  <span id="cp-jobs-val" class="text-sm font-extrabold text-blue-600 dark:text-sky-400">16</span>
+                  <span class="text-[10px] text-slate-500 dark:text-slate-400 font-semibold uppercase ml-1">Jobs Discovered</span>
+                </span>
+                <span class="text-[10px] text-slate-400" id="cp-jobs-sub">16 Evaluated in Window</span>
               </div>
               <div class="w-full bg-slate-100 dark:bg-slate-800 h-1.5 rounded-full overflow-hidden">
-                <div class="bg-blue-500 h-1.5 rounded-full" style="width: 50%"></div>
+                <div id="cp-jobs-bar" class="bg-blue-600 h-1.5 rounded-full transition-all duration-500" style="width: 25%"></div>
               </div>
             </div>
 
+            <!-- 2. TARGET COMPANIES -->
             <div>
               <div class="flex justify-between items-baseline mb-1">
-                <span class="font-bold text-slate-800 dark:text-white text-xs">760 <span class="text-[10px] text-slate-400 font-normal uppercase">Jobs</span></span>
-                <span class="text-[10px] text-slate-400">20% Increase in 30 Days</span>
+                <span class="font-bold text-slate-800 dark:text-white text-xs">
+                  <span id="cp-companies-val" class="text-sm font-extrabold text-slate-800 dark:text-white">11</span>
+                  <span class="text-[10px] text-slate-500 dark:text-slate-400 font-semibold uppercase ml-1">Target Companies</span>
+                </span>
+                <span class="text-[10px] text-slate-400" id="cp-companies-sub">OEMs &amp; Tier-1 Tier</span>
               </div>
               <div class="w-full bg-slate-100 dark:bg-slate-800 h-1.5 rounded-full overflow-hidden">
-                <div class="bg-blue-500 h-1.5 rounded-full" style="width: 20%"></div>
+                <div id="cp-companies-bar" class="bg-blue-600 h-1.5 rounded-full transition-all duration-500" style="width: 100%"></div>
               </div>
             </div>
 
+            <!-- 3. QUALIFIED MATCHES -->
             <div>
               <div class="flex justify-between items-baseline mb-1">
-                <span class="font-bold text-slate-800 dark:text-white text-xs">114 <span class="text-[10px] text-slate-400 font-normal uppercase">Users</span></span>
-                <span class="text-[10px] text-slate-400">70% Increase in 30 Days</span>
+                <span class="font-bold text-slate-800 dark:text-white text-xs">
+                  <span id="cp-suitable-val" class="text-sm font-extrabold text-emerald-600 dark:text-emerald-400">4</span>
+                  <span class="text-[10px] text-slate-500 dark:text-slate-400 font-semibold uppercase ml-1">Qualified Roles (&gt;7.0 Fit)</span>
+                </span>
+                <span class="text-[10px] text-slate-400" id="cp-suitable-sub">25% AI Gate Pass Rate</span>
               </div>
               <div class="w-full bg-slate-100 dark:bg-slate-800 h-1.5 rounded-full overflow-hidden">
-                <div class="bg-blue-500 h-1.5 rounded-full" style="width: 70%"></div>
+                <div id="cp-suitable-bar" class="bg-emerald-500 h-1.5 rounded-full transition-all duration-500" style="width: 25%"></div>
               </div>
             </div>
 
+            <!-- 4. APPLICATIONS SUBMITTED -->
             <div>
               <div class="flex justify-between items-baseline mb-1">
-                <span class="font-bold text-slate-800 dark:text-white text-xs">90 <span class="text-[10px] text-slate-400 font-normal uppercase">Companies</span></span>
-                <span class="text-[10px] text-slate-400">40% Increase in 30 Days</span>
+                <span class="font-bold text-slate-800 dark:text-white text-xs">
+                  <span id="cp-applied-val" class="text-sm font-extrabold text-indigo-600 dark:text-indigo-400">1</span>
+                  <span class="text-[10px] text-slate-500 dark:text-slate-400 font-semibold uppercase ml-1">Applications Submitted</span>
+                </span>
+                <span class="text-[10px] text-slate-400" id="cp-applied-sub">1 Submitted (25% conversion)</span>
               </div>
               <div class="w-full bg-slate-100 dark:bg-slate-800 h-1.5 rounded-full overflow-hidden">
-                <div class="bg-blue-500 h-1.5 rounded-full" style="width: 40%"></div>
+                <div id="cp-applied-bar" class="bg-indigo-600 h-1.5 rounded-full transition-all duration-500" style="width: 25%"></div>
               </div>
             </div>
 
+            <!-- 5. DAILY APPLICATION QUOTA -->
             <div>
               <div class="flex justify-between items-baseline mb-1">
-                <span class="font-bold text-slate-800 dark:text-white text-xs">1800 <span class="text-[10px] text-slate-400 font-normal uppercase">Interviews</span></span>
-                <span class="text-[10px] text-slate-400">90% Increase in 30 Days</span>
+                <span class="font-bold text-slate-800 dark:text-white text-xs">
+                  <span id="cp-quota-val" class="text-sm font-extrabold text-slate-800 dark:text-white">1 / 20</span>
+                  <span class="text-[10px] text-slate-500 dark:text-slate-400 font-semibold uppercase ml-1">Daily Cap Quota</span>
+                </span>
+                <span class="text-[10px] text-slate-400" id="cp-quota-sub">19 remaining today</span>
               </div>
               <div class="w-full bg-slate-100 dark:bg-slate-800 h-1.5 rounded-full overflow-hidden">
-                <div class="bg-blue-500 h-1.5 rounded-full" style="width: 90%"></div>
+                <div id="cp-quota-bar" class="bg-blue-600 h-1.5 rounded-full transition-all duration-500" style="width: 5%"></div>
               </div>
             </div>
 
+            <!-- 6. INTERVIEW PIPELINE -->
             <div>
               <div class="flex justify-between items-baseline mb-1">
-                <span class="font-bold text-slate-800 dark:text-white text-xs">750 <span class="text-[10px] text-slate-400 font-normal uppercase">Applications</span></span>
-                <span class="text-[10px] text-slate-400">80% Increase in 30 Days</span>
+                <span class="font-bold text-slate-800 dark:text-white text-xs">
+                  <span id="cp-interviews-val" class="text-sm font-extrabold text-cyan-600 dark:text-cyan-400">0</span>
+                  <span class="text-[10px] text-slate-500 dark:text-slate-400 font-semibold uppercase ml-1">Interviews &amp; Dialogues</span>
+                </span>
+                <span class="text-[10px] text-slate-400" id="cp-interviews-sub">Active Triage Pipeline</span>
               </div>
               <div class="w-full bg-slate-100 dark:bg-slate-800 h-1.5 rounded-full overflow-hidden">
-                <div class="bg-blue-500 h-1.5 rounded-full" style="width: 80%"></div>
+                <div id="cp-interviews-bar" class="bg-cyan-500 h-1.5 rounded-full transition-all duration-500" style="width: 10%"></div>
               </div>
             </div>
           </div>
@@ -728,65 +755,89 @@
             </div>
           </div>
 
-          <!-- 6 Progress Metrics matching Reference Image 4 -->
+          <!-- 6 Dynamic Progress Metrics matching Template -->
           <div class="space-y-4 text-xs flex-1">
+            <!-- 1. JOBS DISCOVERED -->
             <div>
               <div class="flex justify-between items-baseline mb-1">
-                <span class="font-bold text-slate-800 dark:text-white text-xs">2000 <span class="text-[10px] text-slate-400 font-normal uppercase">Applicants</span></span>
-                <span class="text-[10px] text-slate-400">50% Increase in 30 Days</span>
+                <span class="font-bold text-slate-800 dark:text-white text-xs">
+                  <span id="lp-jobs-val" class="text-sm font-extrabold text-blue-600 dark:text-sky-400">16</span>
+                  <span class="text-[10px] text-slate-500 dark:text-slate-400 font-semibold uppercase ml-1">Jobs Discovered</span>
+                </span>
+                <span class="text-[10px] text-slate-400" id="lp-jobs-sub">16 in pipeline</span>
               </div>
               <div class="w-full bg-slate-100 dark:bg-slate-800 h-1.5 rounded-full overflow-hidden">
-                <div class="bg-blue-500 h-1.5 rounded-full" style="width: 50%"></div>
+                <div id="lp-jobs-bar" class="bg-blue-600 h-1.5 rounded-full transition-all duration-500" style="width: 25%"></div>
               </div>
             </div>
 
+            <!-- 2. TARGET COMPANIES -->
             <div>
               <div class="flex justify-between items-baseline mb-1">
-                <span class="font-bold text-slate-800 dark:text-white text-xs">760 <span class="text-[10px] text-slate-400 font-normal uppercase">Jobs</span></span>
-                <span class="text-[10px] text-slate-400">20% Increase in 30 Days</span>
+                <span class="font-bold text-slate-800 dark:text-white text-xs">
+                  <span id="lp-companies-val" class="text-sm font-extrabold text-slate-800 dark:text-white">11</span>
+                  <span class="text-[10px] text-slate-500 dark:text-slate-400 font-semibold uppercase ml-1">Target Companies</span>
+                </span>
+                <span class="text-[10px] text-slate-400" id="lp-companies-sub">OEMs &amp; Leaders</span>
               </div>
               <div class="w-full bg-slate-100 dark:bg-slate-800 h-1.5 rounded-full overflow-hidden">
-                <div class="bg-blue-500 h-1.5 rounded-full" style="width: 20%"></div>
+                <div id="lp-companies-bar" class="bg-blue-600 h-1.5 rounded-full transition-all duration-500" style="width: 100%"></div>
               </div>
             </div>
 
+            <!-- 3. QUALIFIED MATCHES -->
             <div>
               <div class="flex justify-between items-baseline mb-1">
-                <span class="font-bold text-slate-800 dark:text-white text-xs">114 <span class="text-[10px] text-slate-400 font-normal uppercase">Users</span></span>
-                <span class="text-[10px] text-slate-400">70% Increase in 30 Days</span>
+                <span class="font-bold text-slate-800 dark:text-white text-xs">
+                  <span id="lp-suitable-val" class="text-sm font-extrabold text-emerald-600 dark:text-emerald-400">4</span>
+                  <span class="text-[10px] text-slate-500 dark:text-slate-400 font-semibold uppercase ml-1">Qualified Roles</span>
+                </span>
+                <span class="text-[10px] text-slate-400" id="lp-suitable-sub">25% Gate Pass Rate</span>
               </div>
               <div class="w-full bg-slate-100 dark:bg-slate-800 h-1.5 rounded-full overflow-hidden">
-                <div class="bg-blue-500 h-1.5 rounded-full" style="width: 70%"></div>
+                <div id="lp-suitable-bar" class="bg-emerald-500 h-1.5 rounded-full transition-all duration-500" style="width: 25%"></div>
               </div>
             </div>
 
+            <!-- 4. APPLICATIONS SUBMITTED -->
             <div>
               <div class="flex justify-between items-baseline mb-1">
-                <span class="font-bold text-slate-800 dark:text-white text-xs">90 <span class="text-[10px] text-slate-400 font-normal uppercase">Companies</span></span>
-                <span class="text-[10px] text-slate-400">40% Increase in 30 Days</span>
+                <span class="font-bold text-slate-800 dark:text-white text-xs">
+                  <span id="lp-applied-val" class="text-sm font-extrabold text-indigo-600 dark:text-indigo-400">1</span>
+                  <span class="text-[10px] text-slate-500 dark:text-slate-400 font-semibold uppercase ml-1">Applications</span>
+                </span>
+                <span class="text-[10px] text-slate-400" id="lp-applied-sub">1 Submitted</span>
               </div>
               <div class="w-full bg-slate-100 dark:bg-slate-800 h-1.5 rounded-full overflow-hidden">
-                <div class="bg-blue-500 h-1.5 rounded-full" style="width: 40%"></div>
+                <div id="lp-applied-bar" class="bg-indigo-600 h-1.5 rounded-full transition-all duration-500" style="width: 25%"></div>
               </div>
             </div>
 
+            <!-- 5. DAILY APPLICATION QUOTA -->
             <div>
               <div class="flex justify-between items-baseline mb-1">
-                <span class="font-bold text-slate-800 dark:text-white text-xs">1800 <span class="text-[10px] text-slate-400 font-normal uppercase">Interviews</span></span>
-                <span class="text-[10px] text-slate-400">90% Increase in 30 Days</span>
+                <span class="font-bold text-slate-800 dark:text-white text-xs">
+                  <span id="lp-quota-val" class="text-sm font-extrabold text-slate-800 dark:text-white">1 / 20</span>
+                  <span class="text-[10px] text-slate-500 dark:text-slate-400 font-semibold uppercase ml-1">Daily Cap Quota</span>
+                </span>
+                <span class="text-[10px] text-slate-400" id="lp-quota-sub">19 remaining today</span>
               </div>
               <div class="w-full bg-slate-100 dark:bg-slate-800 h-1.5 rounded-full overflow-hidden">
-                <div class="bg-blue-500 h-1.5 rounded-full" style="width: 90%"></div>
+                <div id="lp-quota-bar" class="bg-blue-600 h-1.5 rounded-full transition-all duration-500" style="width: 5%"></div>
               </div>
             </div>
 
+            <!-- 6. INTERVIEW PIPELINE -->
             <div>
               <div class="flex justify-between items-baseline mb-1">
-                <span class="font-bold text-slate-800 dark:text-white text-xs">750 <span class="text-[10px] text-slate-400 font-normal uppercase">Applications</span></span>
-                <span class="text-[10px] text-slate-400">80% Increase in 30 Days</span>
+                <span class="font-bold text-slate-800 dark:text-white text-xs">
+                  <span id="lp-interviews-val" class="text-sm font-extrabold text-cyan-600 dark:text-cyan-400">0</span>
+                  <span class="text-[10px] text-slate-500 dark:text-slate-400 font-semibold uppercase ml-1">Interviews &amp; Dialogues</span>
+                </span>
+                <span class="text-[10px] text-slate-400" id="lp-interviews-sub">Active Triage Pipeline</span>
               </div>
               <div class="w-full bg-slate-100 dark:bg-slate-800 h-1.5 rounded-full overflow-hidden">
-                <div class="bg-blue-500 h-1.5 rounded-full" style="width: 80%"></div>
+                <div id="lp-interviews-bar" class="bg-cyan-500 h-1.5 rounded-full transition-all duration-500" style="width: 10%"></div>
               </div>
             </div>
           </div>
@@ -2718,11 +2769,91 @@
         const pWinTxt = document.getElementById('progress-window-text');
         if (pWinTxt) pWinTxt.textContent = `${timeframeDays} Days`;
 
+        // Update real-time candidate metrics on both CURRENT PROGRESS cards
+        updateCurrentProgressUI(data);
+
         // Refresh Funnel conversion statistics
         fetchFunnelStats();
       } catch (err) {
         console.error('Error fetching status:', err);
       }
+    }
+
+    function updateCurrentProgressUI(data) {
+      if (!data) return;
+      const t = data.tracker || {};
+      const c = data.candidate || {};
+      const p = data.active_profile || {};
+      const jobs = state.jobs || [];
+
+      const discovered = t.total_discovered || jobs.length || 0;
+      const evaluated = t.evaluated || jobs.filter(j => j.evaluation !== undefined).length || 0;
+      const suitable = t.suitable || jobs.filter(j => j.status === 'SUITABLE' || (j.evaluation && j.evaluation.score > 7.0)).length || 0;
+      const applied = t.applied || jobs.filter(j => j.status === 'APPLIED').length || 0;
+      const todayCount = t.today_applied_count || 0;
+      const limit = c.daily_limit || 20;
+      const targetsList = (p.preferences && p.preferences.priority_targets) || [];
+      const targetsCount = targetsList.length || 11;
+      const interviews = jobs.filter(j => j.application_stage === 'Interview' || (j.notes && j.notes.toLowerCase().includes('interview'))).length;
+
+      const quotaPct = Math.min(100, Math.round((todayCount / limit) * 100));
+      const matchPct = evaluated > 0 ? Math.min(100, Math.round((suitable / evaluated) * 100)) : (suitable > 0 ? 100 : 0);
+      const applyPct = suitable > 0 ? Math.min(100, Math.round((applied / suitable) * 100)) : (applied > 0 ? 100 : 0);
+      const remainingToday = Math.max(0, limit - todayCount);
+
+      // Helper to safely set text and style width
+      const setVal = (id, text) => { const el = document.getElementById(id); if (el) el.textContent = text; };
+      const setWidth = (id, pct) => { const el = document.getElementById(id); if (el) el.style.width = typeof pct === 'number' ? `${pct}%` : pct; };
+
+      // Dashboard CURRENT PROGRESS (cp-*)
+      setVal('cp-jobs-val', discovered);
+      setVal('cp-jobs-sub', `${evaluated} Evaluated in Window`);
+      setWidth('cp-jobs-bar', Math.min(100, Math.max(15, discovered * 5)));
+
+      setVal('cp-companies-val', targetsCount);
+      setVal('cp-companies-sub', 'OEMs & Tier-1 Tier');
+      setWidth('cp-companies-bar', 100);
+
+      setVal('cp-suitable-val', suitable);
+      setVal('cp-suitable-sub', `${matchPct}% AI Gate Pass Rate`);
+      setWidth('cp-suitable-bar', Math.max(matchPct, suitable > 0 ? 20 : 0));
+
+      setVal('cp-applied-val', applied);
+      setVal('cp-applied-sub', `${applied} Submitted (${applyPct}% conversion)`);
+      setWidth('cp-applied-bar', Math.max(applyPct, applied > 0 ? 20 : 0));
+
+      setVal('cp-quota-val', `${todayCount} / ${limit}`);
+      setVal('cp-quota-sub', `${remainingToday} remaining today (${quotaPct}%)`);
+      setWidth('cp-quota-bar', quotaPct);
+
+      setVal('cp-interviews-val', interviews);
+      setVal('cp-interviews-sub', interviews > 0 ? `${interviews} Active Dialogues` : 'Active Triage Pipeline');
+      setWidth('cp-interviews-bar', interviews > 0 ? 50 : 10);
+
+      // Login CURRENT PROGRESS (lp-*)
+      setVal('lp-jobs-val', discovered);
+      setVal('lp-jobs-sub', `${discovered} in pipeline`);
+      setWidth('lp-jobs-bar', Math.min(100, Math.max(15, discovered * 5)));
+
+      setVal('lp-companies-val', targetsCount);
+      setVal('lp-companies-sub', 'OEMs & Leaders');
+      setWidth('lp-companies-bar', 100);
+
+      setVal('lp-suitable-val', suitable);
+      setVal('lp-suitable-sub', `${matchPct}% Gate Pass Rate`);
+      setWidth('lp-suitable-bar', Math.max(matchPct, suitable > 0 ? 20 : 0));
+
+      setVal('lp-applied-val', applied);
+      setVal('lp-applied-sub', `${applied} Submitted`);
+      setWidth('lp-applied-bar', Math.max(applyPct, applied > 0 ? 20 : 0));
+
+      setVal('lp-quota-val', `${todayCount} / ${limit}`);
+      setVal('lp-quota-sub', `${remainingToday} remaining today`);
+      setWidth('lp-quota-bar', quotaPct);
+
+      setVal('lp-interviews-val', interviews);
+      setVal('lp-interviews-sub', interviews > 0 ? `${interviews} Dialogues` : 'Active Triage Pipeline');
+      setWidth('lp-interviews-bar', interviews > 0 ? 50 : 10);
     }
 
     async function fetchFunnelStats() {
