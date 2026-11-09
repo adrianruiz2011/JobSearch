@@ -33,6 +33,30 @@ export class AIService {
     this.model = model;
   }
 
+  public setModel(newModel: string) {
+    this.model = newModel;
+    CONFIG.AI_MODEL = newModel;
+  }
+
+  public getModel(): string {
+    return this.model;
+  }
+
+  public async getAvailableModels(): Promise<Array<{ name: string; size: number; modified_at: string }>> {
+    try {
+      const res = await fetch(`${this.serverUrl}/api/tags`, { signal: AbortSignal.timeout(5000) });
+      if (!res.ok) return [{ name: this.model, size: 0, modified_at: "" }];
+      const data = (await res.json()) as any;
+      return (data.models || []).map((m: any) => ({
+        name: m.name,
+        size: m.size,
+        modified_at: m.modified_at,
+      }));
+    } catch {
+      return [{ name: this.model, size: 0, modified_at: "" }];
+    }
+  }
+
   async checkHealth(): Promise<{ status: "ok" | "unreachable"; model: string; responseTimeMs: number }> {
     const start = Date.now();
     try {

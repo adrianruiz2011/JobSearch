@@ -68,10 +68,15 @@
 
       <!-- Infrastructure Status Badges -->
       <div class="hidden md:flex items-center space-x-3 text-xs">
-        <div class="flex items-center space-x-2 px-3 py-1.5 rounded-lg bg-slate-800/80 border border-slate-700/60">
+        <div class="flex items-center space-x-2 px-3 py-1.5 rounded-lg bg-slate-800/80 border border-slate-700/60 hover:border-emerald-500/50 transition shadow-sm">
           <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
           <span class="text-slate-300">GPU AI:</span>
-          <span class="text-emerald-400 font-mono font-medium" id="ai-status">Qwen 3.5 9B (Vulkan)</span>
+          <select id="ai-model-selector" onchange="switchAiModel(this.value)" class="bg-transparent text-emerald-400 font-mono font-medium text-xs focus:outline-none cursor-pointer pr-1" title="Select active Ollama model on Fedora GPU server">
+            <option value="qwen3.5:9b" class="bg-slate-900 text-emerald-400">qwen3.5:9b (Recommended)</option>
+            <option value="mimo-v2.6:latest" class="bg-slate-900 text-emerald-400">mimo-v2.6:latest</option>
+            <option value="gemma4:e4b" class="bg-slate-900 text-emerald-400">gemma4:e4b</option>
+            <option value="qwen2.5-coder:7b-instruct" class="bg-slate-900 text-emerald-400">qwen2.5-coder:7b-instruct</option>
+          </select>
         </div>
         <div class="flex items-center space-x-2 px-3 py-1.5 rounded-lg bg-slate-800/80 border border-slate-700/60">
           <span class="w-2 h-2 rounded-full bg-blue-400" id="linkedin-dot"></span>
@@ -997,7 +1002,10 @@
         
         // Update header badges
         if (data.ai) {
-          document.getElementById('ai-status').textContent = `${data.ai.model} (${data.ai.status === 'ok' ? 'Ready' : 'Down'})`;
+          const selector = document.getElementById('ai-model-selector');
+          if (selector && selector.value !== data.ai.model && !selector.matches(':focus')) {
+            selector.value = data.ai.model;
+          }
         }
         if (data.linkedin) {
           const isReady = data.linkedin.setup === 'ready' || data.linkedin.cookies === true;
@@ -2350,7 +2358,45 @@
       }
     }
 
+    async function loadAiModels() {
+      try {
+        const res = await fetch('/api/ai/models');
+        const data = await res.json();
+        const selector = document.getElementById('ai-model-selector');
+        if (!selector || !data.models || !Array.isArray(data.models)) return;
+        selector.innerHTML = data.models.map(m => {
+          const isRec = m.name.includes('qwen3.5:9b') ? ' ⭐ Recommended' : '';
+          const sizeMb = m.size ? ` (${(m.size / 1e9).toFixed(1)} GB)` : '';
+          return `<option value="${m.name}" class="bg-slate-900 text-emerald-400 font-mono">${m.name}${sizeMb}${isRec}</option>`;
+        }).join('');
+        if (data.current) selector.value = data.current;
+      } catch (err) {
+        console.error('Failed to load AI models:', err);
+      }
+    }
+
+    async function switchAiModel(newModel) {
+      if (!newModel) return;
+      try {
+        const res = await fetch('/api/ai/model', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ model: newModel })
+        });
+        const data = await res.json();
+        if (data.success) {
+          console.log('[AI Model] Active model switched to:', data.model);
+          await fetchStatus();
+        } else {
+          alert('Failed to switch AI model: ' + (data.error || 'Unknown error'));
+        }
+      } catch (err) {
+        alert('Error connecting to AI service: ' + err.message);
+      }
+    }
+
     // Initial load and periodic polling
+    loadAiModels();
     fetchProfiles();
     fetchStatus();
     fetchJobs();

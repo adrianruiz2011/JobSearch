@@ -54,7 +54,7 @@ app.get("/api/status", async (req, res) => {
   res.json({
     ai: {
       url: CONFIG.AI_SERVER_URL,
-      model: CONFIG.AI_MODEL,
+      model: aiService.getModel(),
       status: aiHealth.status,
       responseTimeMs: aiHealth.responseTimeMs,
       hardware: "AMD BC-250 APU (Vulkan GPU 100%)",
@@ -149,6 +149,38 @@ app.post("/api/profiles/:key/tags/add", (req, res) => {
     });
   } catch (err: any) {
     res.status(400).json({ error: err.message });
+  }
+});
+
+// AI Models API - list available models on Ollama server
+app.get("/api/ai/models", async (req, res) => {
+  try {
+    const models = await aiService.getAvailableModels();
+    res.json({
+      current: aiService.getModel(),
+      models,
+    });
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// AI Model switch API - select active model
+app.post("/api/ai/model", (req, res) => {
+  try {
+    const { model } = req.body;
+    if (!model || typeof model !== "string") {
+      return res.status(400).json({ error: "Missing or invalid 'model' string in request body." });
+    }
+    aiService.setModel(model.trim());
+    console.log(`[AI Model Switch] Active model updated to: ${model.trim()}`);
+    res.json({
+      success: true,
+      model: aiService.getModel(),
+      message: `AI model successfully switched to ${aiService.getModel()}`,
+    });
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
   }
 });
 
