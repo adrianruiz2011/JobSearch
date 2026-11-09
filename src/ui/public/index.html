@@ -74,18 +74,7 @@
           </div>
         </div>
 
-        <!-- Quick Desktop Navigation Links (Inspired by Reference UI) -->
-        <nav class="hidden lg:flex items-center space-x-1 text-xs font-semibold text-slate-600 dark:text-slate-300">
-          <button onclick="window.scrollTo({top: 0, behavior: 'smooth'})" class="px-3 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white transition">
-            Dashboard
-          </button>
-          <button onclick="scrollToTargetCompanies()" class="px-3 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white transition">
-            Companies
-          </button>
-          <button onclick="scrollToJobs()" class="px-3 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white transition">
-            Latest Jobs
-          </button>
-        </nav>
+
       </div>
 
       <!-- Infrastructure Status Badges (Desktop) -->
@@ -156,329 +145,298 @@
   </header>
 
   <!-- Main Container -->
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 flex-1 w-full space-y-5 sm:space-y-6">
+  <!-- Dedicated Top Navigation Menu Bar (Inspired by Reference Image 1) -->
+  <div class="border-b border-slate-200 dark:border-slate-800 bg-slate-100/80 dark:bg-slate-900/90 backdrop-blur sticky top-16 z-30 transition-colors duration-150">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex items-center space-x-1.5 sm:space-x-2 overflow-x-auto scrollbar-none">
+      <button onclick="switchMenuTab('dashboard')" id="nav-tab-dashboard" class="nav-menu-btn shrink-0 px-3.5 sm:px-4 py-2 rounded-xl text-xs font-bold transition flex items-center space-x-1.5 bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm border border-slate-200 dark:border-slate-700">
+        <span>📊</span>
+        <span>Dashboard</span>
+      </button>
 
-    <!-- Top Metric KPI Overview Cards (Inspired by Reference Dashboards) -->
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-      <!-- Companies Card -->
-      <div class="bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 flex flex-col justify-between shadow-sm hover:shadow-md transition">
-        <div class="flex items-start justify-between">
-          <div>
-            <span class="text-xs uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400">Target Companies</span>
-            <div class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-1 mono" id="stat-kpi-companies">11</div>
-            <p class="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5">Priority Michigan &amp; Enterprise OEMs</p>
-          </div>
-          <div class="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 flex items-center justify-center text-lg border border-blue-200/50 dark:border-blue-500/20">
-            🏢
-          </div>
-        </div>
-        <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs">
-          <button onclick="scrollToTargetCompanies()" class="text-blue-600 dark:text-blue-400 font-semibold hover:underline flex items-center space-x-1">
-            <span>Explore Target List</span>
-            <span>→</span>
-          </button>
-          <span class="text-slate-400 text-[11px]">perfil.json</span>
-        </div>
-      </div>
+      <button onclick="switchMenuTab('jobs')" id="nav-tab-jobs" class="nav-menu-btn shrink-0 px-3.5 sm:px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white/60 dark:hover:bg-slate-800/60 transition flex items-center space-x-1.5">
+        <span>💼</span>
+        <span>Latest Jobs</span>
+        <span class="px-1.5 py-0.2 rounded-full bg-slate-200 dark:bg-slate-700 text-[10px] font-mono" id="nav-count-jobs">0</span>
+      </button>
 
-      <!-- Discovered Jobs Card -->
-      <div class="bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 flex flex-col justify-between shadow-sm hover:shadow-md transition">
-        <div class="flex items-start justify-between">
-          <div>
-            <span class="text-xs uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400">Discovered Roles</span>
-            <div class="text-2xl sm:text-3xl font-extrabold text-blue-600 dark:text-sky-400 mt-1 mono" id="stat-total">0</div>
-            <p class="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5">LinkedIn Scraping Window</p>
-          </div>
-          <div class="w-10 h-10 rounded-xl bg-sky-50 dark:bg-sky-950/40 text-sky-600 dark:text-sky-400 flex items-center justify-center text-lg border border-sky-200/50 dark:border-sky-500/20">
-            📋
-          </div>
-        </div>
-        <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs">
-          <button onclick="filterStatus('ALL')" class="text-sky-600 dark:text-sky-400 font-semibold hover:underline flex items-center space-x-1">
-            <span>View All Discovered</span>
-            <span>→</span>
-          </button>
-          <span class="text-slate-400 text-[11px]" id="stat-evaluated-sub"><span id="stat-evaluated">0</span> evaluated</span>
-        </div>
-      </div>
+      <button onclick="switchMenuTab('companies')" id="nav-tab-companies" class="nav-menu-btn shrink-0 px-3.5 sm:px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white/60 dark:hover:bg-slate-800/60 transition flex items-center space-x-1.5">
+        <span>🏢</span>
+        <span>Companies</span>
+        <span class="px-1.5 py-0.2 rounded-full bg-slate-200 dark:bg-slate-700 text-[10px] font-mono">11</span>
+      </button>
 
-      <!-- AI Qualified Matches Card -->
-      <div class="bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 flex flex-col justify-between shadow-sm hover:shadow-md transition">
-        <div class="flex items-start justify-between">
-          <div>
-            <span class="text-xs uppercase tracking-wider font-semibold text-emerald-600 dark:text-emerald-400">AI Qualified (&gt; 7.0)</span>
-            <div class="text-2xl sm:text-3xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1 mono" id="stat-suitable">0</div>
-            <p class="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5">High-Confidence Technical Fit</p>
-          </div>
-          <div class="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-lg border border-emerald-200/50 dark:border-emerald-500/20">
-            🎯
-          </div>
-        </div>
-        <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs">
-          <button onclick="filterStatus('SUITABLE')" class="text-emerald-600 dark:text-emerald-400 font-semibold hover:underline flex items-center space-x-1">
-            <span>View Qualified Matches</span>
-            <span>→</span>
-          </button>
-          <span class="text-emerald-600 dark:text-emerald-400 text-[11px] font-bold">Gate Passed</span>
-        </div>
-      </div>
+      <button onclick="switchMenuTab('applications')" id="nav-tab-applications" class="nav-menu-btn shrink-0 px-3.5 sm:px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white/60 dark:hover:bg-slate-800/60 transition flex items-center space-x-1.5">
+        <span>📝</span>
+        <span>Applications</span>
+        <span class="px-1.5 py-0.2 rounded-full bg-slate-200 dark:bg-slate-700 text-[10px] font-mono" id="nav-count-applied">0</span>
+      </button>
 
-      <!-- Applications & Quota Card -->
-      <div class="bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 flex flex-col justify-between shadow-sm hover:shadow-md transition">
-        <div class="flex items-start justify-between">
-          <div>
-            <span class="text-xs uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400">Applications Today</span>
-            <div class="text-2xl sm:text-3xl font-extrabold text-amber-500 dark:text-amber-400 mt-1 mono" id="stat-today">0</div>
-            <p class="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5">Daily Quota (<span id="stat-applied">0</span> total applied)</p>
-          </div>
-          <div class="w-10 h-10 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 flex items-center justify-center text-lg border border-amber-200/50 dark:border-amber-500/20">
-            📝
-          </div>
-        </div>
-        <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs">
-          <button onclick="filterStatus('APPLIED')" class="text-amber-600 dark:text-amber-400 font-semibold hover:underline flex items-center space-x-1">
-            <span>View Submissions</span>
-            <span>→</span>
-          </button>
-          <span class="text-slate-400 text-[11px]">/ 20 Max Cap</span>
-        </div>
-      </div>
+      <button onclick="switchMenuTab('inmail')" id="nav-tab-inmail" class="nav-menu-btn shrink-0 px-3.5 sm:px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white/60 dark:hover:bg-slate-800/60 transition flex items-center space-x-1.5">
+        <span>💬</span>
+        <span>InMail Triage</span>
+      </button>
+
+      <button onclick="switchMenuTab('login')" id="nav-tab-login" class="nav-menu-btn shrink-0 px-3.5 sm:px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white/60 dark:hover:bg-slate-800/60 transition flex items-center space-x-1.5">
+        <span>🔑</span>
+        <span>Login &amp; Profile</span>
+      </button>
     </div>
+  </div>
 
-    <!-- Middle Split Section: Latest Target Companies & Current Progress (Images 1 & 4 inspired) -->
-    <div id="target-companies-section" class="grid grid-cols-1 lg:grid-cols-3 gap-4">
-      <!-- Latest Target Companies (2 Cols on Desktop) -->
-      <div class="lg:col-span-2 bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm space-y-3.5">
-        <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
-          <div class="flex items-center space-x-2">
-            <span class="text-base">🏢</span>
+  <!-- Main Container -->
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-5 flex-1 w-full space-y-6">
+
+    <!-- ==================== PAGE 1: DASHBOARD ==================== -->
+    <div id="page-dashboard" class="space-y-6">
+      
+      <!-- Top Metric KPI Overview Cards (Reference Image 1 & 3) -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
+        <!-- Companies Card -->
+        <div class="bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 flex flex-col justify-between shadow-sm hover:shadow transition">
+          <div class="flex items-start justify-between">
             <div>
-              <h3 class="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wider">Latest Target Employers</h3>
-              <p class="text-[11px] text-slate-500 dark:text-slate-400">Curated automotive, industrial automation, and enterprise leaders</p>
+              <span class="text-xs uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400">Target Companies</span>
+              <div class="text-3xl font-extrabold text-slate-900 dark:text-white mt-1 mono" id="stat-kpi-companies">11</div>
+              <p class="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5">Priority Michigan &amp; Enterprise OEMs</p>
+            </div>
+            <div class="w-11 h-11 rounded-xl bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 flex items-center justify-center text-xl border border-blue-200/50 dark:border-blue-500/20 shadow-inner">
+              🏢
             </div>
           </div>
-          <button onclick="openProfileModal()" class="text-xs text-blue-600 dark:text-sky-400 hover:underline font-semibold flex items-center space-x-1">
-            <span>Manage Targets</span>
-            <span>⚙️</span>
-          </button>
+          <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs">
+            <button onclick="switchMenuTab('companies')" class="text-blue-600 dark:text-blue-400 font-semibold hover:underline flex items-center space-x-1">
+              <span>More info</span>
+              <span>→</span>
+            </button>
+            <span class="text-slate-400 text-[11px]">perfil.json</span>
+          </div>
         </div>
 
-        <div id="target-companies-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5">
-          <!-- Dynamically populated by renderTargetCompanies() -->
+        <!-- Discovered Jobs Card -->
+        <div class="bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 flex flex-col justify-between shadow-sm hover:shadow transition">
+          <div class="flex items-start justify-between">
+            <div>
+              <span class="text-xs uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400">Discovered Roles</span>
+              <div class="text-3xl font-extrabold text-blue-600 dark:text-sky-400 mt-1 mono" id="stat-total">0</div>
+              <p class="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5">LinkedIn Lookback Window</p>
+            </div>
+            <div class="w-11 h-11 rounded-xl bg-sky-50 dark:bg-sky-950/40 text-sky-600 dark:text-sky-400 flex items-center justify-center text-xl border border-sky-200/50 dark:border-sky-500/20 shadow-inner">
+              📋
+            </div>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs">
+            <button onclick="switchMenuTab('jobs'); filterStatus('ALL');" class="text-sky-600 dark:text-sky-400 font-semibold hover:underline flex items-center space-x-1">
+              <span>More info</span>
+              <span>→</span>
+            </button>
+            <span class="text-slate-400 text-[11px]" id="stat-evaluated-sub"><span id="stat-evaluated">0</span> evaluated</span>
+          </div>
+        </div>
+
+        <!-- AI Qualified Matches Card -->
+        <div class="bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 flex flex-col justify-between shadow-sm hover:shadow transition">
+          <div class="flex items-start justify-between">
+            <div>
+              <span class="text-xs uppercase tracking-wider font-semibold text-emerald-600 dark:text-emerald-400">AI Qualified (&gt; 7.0)</span>
+              <div class="text-3xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1 mono" id="stat-suitable">0</div>
+              <p class="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5">Technical &amp; Seniority Fit</p>
+            </div>
+            <div class="w-11 h-11 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-xl border border-emerald-200/50 dark:border-emerald-500/20 shadow-inner">
+              🎯
+            </div>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs">
+            <button onclick="switchMenuTab('jobs'); filterStatus('SUITABLE');" class="text-emerald-600 dark:text-emerald-400 font-semibold hover:underline flex items-center space-x-1">
+              <span>More info</span>
+              <span>→</span>
+            </button>
+            <span class="text-emerald-600 dark:text-emerald-400 text-[11px] font-bold">Gate Passed</span>
+          </div>
+        </div>
+
+        <!-- Applications & Quota Card -->
+        <div class="bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 flex flex-col justify-between shadow-sm hover:shadow transition">
+          <div class="flex items-start justify-between">
+            <div>
+              <span class="text-xs uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400">Applications Today</span>
+              <div class="text-3xl font-extrabold text-amber-500 dark:text-amber-400 mt-1 mono" id="stat-today">0</div>
+              <p class="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5">Daily Quota (<span id="stat-applied">0</span> total applied)</p>
+            </div>
+            <div class="w-11 h-11 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 flex items-center justify-center text-xl border border-amber-200/50 dark:border-amber-500/20 shadow-inner">
+              📝
+            </div>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs">
+            <button onclick="switchMenuTab('applications')" class="text-amber-600 dark:text-amber-400 font-semibold hover:underline flex items-center space-x-1">
+              <span>More info</span>
+              <span>→</span>
+            </button>
+            <span class="text-slate-400 text-[11px]">/ 20 Max Cap</span>
+          </div>
         </div>
       </div>
 
-      <!-- Current Progress & Funnel (1 Col on Desktop) -->
-      <div class="bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col justify-between space-y-4">
-        <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
-          <div class="flex items-center space-x-2">
-            <span class="text-base">📈</span>
-            <h3 class="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wider">Current Progress</h3>
-          </div>
-          <span class="text-[11px] font-mono text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-2 py-0.5 rounded-full border border-emerald-200 dark:border-emerald-500/20 font-bold">Live</span>
-        </div>
-
-        <!-- Progress Metrics Rows -->
-        <div class="space-y-3 text-xs flex-1">
-          <div>
-            <div class="flex justify-between items-center mb-1">
-              <span class="text-slate-600 dark:text-slate-400 font-medium">Daily Application Quota</span>
-              <span id="progress-quota-text" class="font-bold text-slate-900 dark:text-white font-mono">0 / 20</span>
+      <!-- Middle Split Section: Latest Target Companies & Current Progress (Reference Image 1) -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <!-- Latest Companies (2 Cols on Desktop) -->
+        <div class="lg:col-span-2 bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+            <div class="flex items-center space-x-2.5">
+              <span class="text-lg">🏢</span>
+              <div>
+                <h3 class="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wider">Latest Target Companies</h3>
+                <p class="text-[11px] text-slate-500 dark:text-slate-400">Curated automotive, industrial automation, and enterprise leaders</p>
+              </div>
             </div>
-            <div class="w-full bg-slate-100 dark:bg-slate-800 h-2 rounded-full overflow-hidden">
-              <div id="progress-quota-bar" class="bg-blue-600 h-2 rounded-full transition-all duration-500" style="width: 0%"></div>
-            </div>
+            <button onclick="switchMenuTab('companies')" class="text-xs text-blue-600 dark:text-sky-400 hover:underline font-semibold flex items-center space-x-1">
+              <span>View All Companies</span>
+              <span>→</span>
+            </button>
           </div>
 
-          <div>
-            <div class="flex justify-between items-center mb-1">
-              <span class="text-slate-600 dark:text-slate-400 font-medium">AI Match Rate (&gt; 7.0 Gate)</span>
-              <span id="progress-pass-text" class="font-bold text-emerald-600 dark:text-emerald-400 font-mono">100%</span>
-            </div>
-            <div class="w-full bg-slate-100 dark:bg-slate-800 h-2 rounded-full overflow-hidden">
-              <div id="progress-pass-bar" class="bg-emerald-500 h-2 rounded-full transition-all duration-500" style="width: 100%"></div>
-            </div>
-          </div>
-
-          <div>
-            <div class="flex justify-between items-center mb-1">
-              <span class="text-slate-600 dark:text-slate-400 font-medium">Location Compliance (MI / Remote)</span>
-              <span class="font-bold text-sky-600 dark:text-sky-400 font-mono">100% Strict</span>
-            </div>
-            <div class="w-full bg-slate-100 dark:bg-slate-800 h-2 rounded-full overflow-hidden">
-              <div class="bg-sky-500 h-2 rounded-full" style="width: 100%"></div>
-            </div>
-          </div>
-
-          <div>
-            <div class="flex justify-between items-center mb-1">
-              <span class="text-slate-600 dark:text-slate-400 font-medium">Recruiter Replies / Conversion</span>
-              <span id="progress-reply-text" class="font-bold text-amber-500 dark:text-amber-400 font-mono">0%</span>
-            </div>
-            <div class="w-full bg-slate-100 dark:bg-slate-800 h-2 rounded-full overflow-hidden">
-              <div id="progress-reply-bar" class="bg-amber-500 h-2 rounded-full transition-all duration-500" style="width: 0%"></div>
-            </div>
+          <div id="target-companies-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+            <!-- Dynamically populated by renderTargetCompanies() -->
           </div>
         </div>
 
-        <div class="pt-2 border-t border-slate-100 dark:border-slate-800 text-[11px] text-slate-500 dark:text-slate-400 flex items-center justify-between">
-          <span>Lookback: <strong class="text-slate-800 dark:text-white" id="progress-window-text">7 Days</strong></span>
-          <span class="text-emerald-600 dark:text-emerald-400 font-semibold">Qwen 3.5 Vulkan GPU</span>
-        </div>
-      </div>
-    </div>
-
-    <!-- Opportunity Sprint Toolbar & Collapsible Terminal -->
-    <div class="bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden transition-all duration-200">
-      <div class="p-3 sm:p-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
-        <div class="flex items-center space-x-2.5">
-          <span class="text-lg">⚡</span>
-          <div>
+        <!-- Current Progress (1 Col on Desktop) -->
+        <div class="bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm flex flex-col justify-between space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
             <div class="flex items-center space-x-2">
-              <span class="font-bold text-sm text-slate-900 dark:text-white">Opportunity Sprint</span>
-              <span id="sprint-status-badge" class="text-[11px] px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700">Idle</span>
+              <span class="text-base">📈</span>
+              <h3 class="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wider">Current Progress</h3>
             </div>
-            <p class="text-[11px] text-slate-500 dark:text-slate-400 hidden sm:block">Automated candidate matching &amp; pre-submission ATS resume tailoring</p>
-          </div>
-        </div>
-
-        <div class="flex items-center flex-wrap sm:flex-nowrap gap-2 self-end sm:self-auto w-full sm:w-auto">
-          <!-- Timeframe Selector Pill (7d default, 15d, 30d) -->
-          <div class="flex items-center space-x-1.5 bg-slate-50 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 py-1.5 shadow-inner">
-            <span class="text-slate-400 text-xs">📅</span>
-            <select id="sprint-timeframe-select" onchange="syncTimeframe(this.value)" class="bg-transparent text-slate-700 dark:text-slate-200 text-xs font-medium focus:outline-none cursor-pointer" title="Job Posting Timeframe Window">
-              <option value="7" selected class="bg-white dark:bg-slate-900 text-slate-900 dark:text-white">7 Days (Default)</option>
-              <option value="15" class="bg-white dark:bg-slate-900 text-slate-900 dark:text-white">15 Days</option>
-              <option value="30" class="bg-white dark:bg-slate-900 text-slate-900 dark:text-white">30 Days (Expanded)</option>
-            </select>
+            <span class="text-[11px] font-mono text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-2 py-0.5 rounded-full border border-emerald-200 dark:border-emerald-500/20 font-bold">Live Status</span>
           </div>
 
-          <button id="btn-start-sprint" onclick="triggerSprint()" class="flex-1 sm:flex-none px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white font-semibold text-xs tracking-wide shadow-md shadow-emerald-600/30 transition flex items-center justify-center space-x-1.5">
-            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-            <span>Run AI Sprint</span>
-          </button>
+          <!-- Progress Metrics Rows -->
+          <div class="space-y-3.5 text-xs flex-1">
+            <div>
+              <div class="flex justify-between items-center mb-1">
+                <span class="text-slate-600 dark:text-slate-400 font-medium">Daily Application Quota</span>
+                <span id="progress-quota-text" class="font-bold text-slate-900 dark:text-white font-mono">0 / 20</span>
+              </div>
+              <div class="w-full bg-slate-100 dark:bg-slate-800 h-2.5 rounded-full overflow-hidden">
+                <div id="progress-quota-bar" class="bg-blue-600 h-2.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+              </div>
+            </div>
 
-          <button id="btn-stop-sprint" onclick="stopSprint()" class="hidden flex-1 sm:flex-none px-3.5 py-2 rounded-xl bg-rose-50 dark:bg-red-600/20 hover:bg-rose-100 dark:hover:bg-red-600/30 text-rose-600 dark:text-red-400 border border-rose-200 dark:border-red-500/30 font-medium text-xs transition">
-            Stop
-          </button>
+            <div>
+              <div class="flex justify-between items-center mb-1">
+                <span class="text-slate-600 dark:text-slate-400 font-medium">AI Match Rate (&gt; 7.0 Gate)</span>
+                <span id="progress-pass-text" class="font-bold text-emerald-600 dark:text-emerald-400 font-mono">100%</span>
+              </div>
+              <div class="w-full bg-slate-100 dark:bg-slate-800 h-2.5 rounded-full overflow-hidden">
+                <div id="progress-pass-bar" class="bg-emerald-500 h-2.5 rounded-full transition-all duration-500" style="width: 100%"></div>
+              </div>
+            </div>
 
-          <button onclick="openSprintConfigModal()" class="px-2.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-medium text-xs border border-slate-200 dark:border-slate-700 transition" title="Sprint Parameters &amp; Timeframe Modal">
-            ⚙️
-          </button>
+            <div>
+              <div class="flex justify-between items-center mb-1">
+                <span class="text-slate-600 dark:text-slate-400 font-medium">Location Compliance (MI / Remote)</span>
+                <span class="font-bold text-sky-600 dark:text-sky-400 font-mono">100% Strict</span>
+              </div>
+              <div class="w-full bg-slate-100 dark:bg-slate-800 h-2.5 rounded-full overflow-hidden">
+                <div class="bg-sky-500 h-2.5 rounded-full" style="width: 100%"></div>
+              </div>
+            </div>
 
-          <button onclick="toggleSprintMenu()" id="btn-toggle-sprint-menu" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-medium text-xs border border-slate-200 dark:border-slate-700 transition flex items-center space-x-1.5" title="Expand sprint settings and live terminal logs">
-            <span>Terminal</span>
-            <span id="sprint-menu-chevron" class="text-[10px] transition-transform duration-200">▾</span>
-          </button>
+            <div>
+              <div class="flex justify-between items-center mb-1">
+                <span class="text-slate-600 dark:text-slate-400 font-medium">Recruiter Replies / Conversion</span>
+                <span id="progress-reply-text" class="font-bold text-amber-500 dark:text-amber-400 font-mono">0%</span>
+              </div>
+              <div class="w-full bg-slate-100 dark:bg-slate-800 h-2.5 rounded-full overflow-hidden">
+                <div id="progress-reply-bar" class="bg-amber-500 h-2.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="pt-3 border-t border-slate-100 dark:border-slate-800 text-[11px] text-slate-500 dark:text-slate-400 flex items-center justify-between">
+            <span>Lookback: <strong class="text-slate-800 dark:text-white" id="progress-window-text">7 Days</strong></span>
+            <span class="text-emerald-600 dark:text-emerald-400 font-semibold">Qwen 3.5 Vulkan GPU</span>
+          </div>
         </div>
       </div>
 
-      <!-- Collapsible Settings & Logs Drawer -->
-      <div id="sprint-expanded-menu" class="hidden border-t border-slate-200 dark:border-slate-800/80 bg-slate-50 dark:bg-slate-950/70 p-4 space-y-4">
-        <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs">
-          <div class="bg-white dark:bg-slate-900/60 p-3 rounded-xl border border-slate-200 dark:border-slate-800 space-y-1 shadow-sm">
-            <span class="text-slate-500 dark:text-slate-400 font-medium">Batch Limit:</span>
-            <div class="flex items-center space-x-2 pt-1">
-              <input type="number" id="sprint-max-jobs" value="15" min="1" max="50" class="w-20 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1 text-slate-800 dark:text-white font-mono text-xs focus:outline-none focus:border-emerald-500">
-              <span class="text-slate-500 text-[11px]">max roles</span>
+      <!-- Opportunity Sprint Execution Toolbar & Terminal -->
+      <div class="bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden transition-all duration-200">
+        <div class="p-3.5 sm:p-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+          <div class="flex items-center space-x-2.5">
+            <span class="text-xl">⚡</span>
+            <div>
+              <div class="flex items-center space-x-2">
+                <span class="font-bold text-sm text-slate-900 dark:text-white">Autonomous Opportunity Sprint</span>
+                <span id="sprint-status-badge" class="text-[11px] px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700">Idle</span>
+              </div>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400 hidden sm:block">Automated candidate matching &amp; pre-submission ATS resume tailoring</p>
             </div>
           </div>
-          <div class="bg-white dark:bg-slate-900/60 p-3 rounded-xl border border-slate-200 dark:border-slate-800 space-y-1 shadow-sm">
-            <span class="text-slate-500 dark:text-slate-400 font-medium">Timeframe Window:</span>
-            <div class="pt-1">
-              <select id="sprint-drawer-timeframe" onchange="syncTimeframe(this.value)" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-2 py-1 text-slate-800 dark:text-white text-xs focus:outline-none focus:border-emerald-500">
-                <option value="7" selected>Past 7 Days (Default)</option>
-                <option value="15">Past 15 Days</option>
-                <option value="30">Past 30 Days (Expanded)</option>
+
+          <div class="flex items-center flex-wrap sm:flex-nowrap gap-2 self-end sm:self-auto w-full sm:w-auto">
+            <!-- Timeframe Selector Pill -->
+            <div class="flex items-center space-x-1.5 bg-slate-50 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 py-1.5 shadow-inner">
+              <span class="text-slate-400 text-xs">📅</span>
+              <select id="sprint-timeframe-select" onchange="syncTimeframe(this.value)" class="bg-transparent text-slate-700 dark:text-slate-200 text-xs font-medium focus:outline-none cursor-pointer">
+                <option value="7" selected class="bg-white dark:bg-slate-900 text-slate-900 dark:text-white">7 Days (Default)</option>
+                <option value="15" class="bg-white dark:bg-slate-900 text-slate-900 dark:text-white">15 Days</option>
+                <option value="30" class="bg-white dark:bg-slate-900 text-slate-900 dark:text-white">30 Days (Expanded)</option>
               </select>
             </div>
-          </div>
-          <div class="bg-white dark:bg-slate-900/60 p-3 rounded-xl border border-slate-200 dark:border-slate-800 space-y-1 shadow-sm">
-            <span class="text-slate-500 dark:text-slate-400 font-medium">Execution Engine:</span>
-            <p class="text-slate-800 dark:text-slate-200 font-mono text-[11px] pt-1">Qwen 3.5 9B (Vulkan GPU)</p>
-            <p class="text-slate-500 text-[10px]">Gate: Score &gt; 7.0 for tailoring</p>
-          </div>
-          <div class="bg-white dark:bg-slate-900/60 p-3 rounded-xl border border-slate-200 dark:border-slate-800 space-y-1 shadow-sm">
-            <span class="text-slate-500 dark:text-slate-400 font-medium">Advanced Controls:</span>
-            <div class="pt-1 flex flex-col space-y-1">
-              <button onclick="openSprintConfigModal()" class="text-xs text-blue-600 dark:text-sky-400 hover:underline font-medium flex items-center space-x-1">
-                <span>⚙️</span>
-                <span>Sprint Config Modal</span>
-              </button>
-              <button onclick="openProfileModal()" class="text-xs text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-300 font-medium flex items-center space-x-1">
-                <span>👤</span>
-                <span>Profile &amp; Tags</span>
-              </button>
-            </div>
+
+            <button id="btn-start-sprint" onclick="triggerSprint()" class="flex-1 sm:flex-none px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white font-semibold text-xs tracking-wide shadow-md shadow-emerald-600/30 transition flex items-center justify-center space-x-1.5">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M14.752 11.168l-3.197-2.132A1 1 0 0010 9.87v4.263a1 1 0 001.555.832l3.197-2.132a1 1 0 000-1.664z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+              <span>Run AI Sprint</span>
+            </button>
+
+            <button id="btn-stop-sprint" onclick="stopSprint()" class="hidden flex-1 sm:flex-none px-3.5 py-2 rounded-xl bg-rose-50 dark:bg-red-600/20 hover:bg-rose-100 dark:hover:bg-red-600/30 text-rose-600 dark:text-red-400 border border-rose-200 dark:border-red-500/30 font-medium text-xs transition">
+              Stop
+            </button>
+
+            <button onclick="openSprintConfigModal()" class="px-2.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-medium text-xs border border-slate-200 dark:border-slate-700 transition" title="Sprint Parameters">
+              ⚙️
+            </button>
+
+            <button onclick="toggleSprintMenu()" id="btn-toggle-sprint-menu" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-medium text-xs border border-slate-200 dark:border-slate-700 transition flex items-center space-x-1.5" title="Expand live terminal logs">
+              <span>Terminal</span>
+              <span id="sprint-menu-chevron" class="text-[10px] transition-transform duration-200">▾</span>
+            </button>
           </div>
         </div>
 
-        <!-- Collapsible Live Terminal Logs -->
-        <div class="space-y-1.5 pt-1">
+        <!-- Collapsible Terminal Output -->
+        <div id="sprint-expanded-menu" class="hidden border-t border-slate-200 dark:border-slate-800/80 bg-slate-50 dark:bg-slate-950/70 p-4 space-y-3">
           <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
             <span class="mono text-[11px]">Sprint Terminal Output (Qwen 3.5 &amp; LinkedIn MCP)</span>
-            <div class="flex items-center space-x-2">
-              <span class="text-[10px] text-slate-400">Auto-clears on new run</span>
-              <button onclick="clearSprintLogs()" class="hover:text-slate-800 dark:hover:text-slate-200 text-[11px]">Clear Logs</button>
-            </div>
+            <button onclick="clearSprintLogs()" class="hover:text-slate-800 dark:hover:text-slate-200 text-[11px]">Clear Logs</button>
           </div>
-          <pre id="terminal-output" class="mono text-xs text-emerald-600 dark:text-emerald-400/90 h-44 overflow-y-auto space-y-1 select-text bg-slate-900 text-emerald-400 p-3 rounded-xl border border-slate-200 dark:border-slate-800"></pre>
+          <pre id="terminal-output" class="mono text-xs text-emerald-400 h-40 overflow-y-auto space-y-1 select-text bg-slate-900 p-3 rounded-xl border border-slate-800"></pre>
         </div>
       </div>
     </div>
 
-    <!-- Post-Sprint Missing Tag Analytics Card (FR-TH-03) -->
-    <div id="analytics-container" class="hidden bg-gradient-to-r from-amber-500/5 via-slate-50 to-slate-100 dark:from-slate-900 dark:via-slate-900/95 dark:to-slate-900 border border-amber-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm space-y-3">
-      <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 border-b border-slate-200 dark:border-slate-800/80 pb-3">
-        <div class="space-y-0.5">
-          <div class="flex items-center space-x-2">
-            <span class="text-base">📊</span>
-            <h3 class="text-sm font-bold text-slate-900 dark:text-white">Post-Sprint Missing Tag Analytics</h3>
-            <span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/20">Gate: Score &le; 7.0 Filtered</span>
-          </div>
-          <p class="text-xs text-slate-500 dark:text-slate-400" id="analytics-summary-text">
-            Identifies top missing keywords across filtered roles to boost future qualification scores.
-          </p>
-        </div>
-        <div class="flex items-center space-x-2">
-          <button id="btn-add-all-analytics-tags" onclick="addAllAnalyticsTags()" class="px-3 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-800 dark:text-amber-300 border border-amber-500/40 text-xs font-semibold transition flex items-center space-x-1.5 shadow-sm">
-            <span>➕</span>
-            <span id="btn-add-all-analytics-text">Add All Top Tags to Profile</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- Top Missing Tags Badges List -->
-      <div id="analytics-tags-badges" class="flex flex-wrap gap-2 pt-1">
-        <!-- Injected dynamically -->
-      </div>
-      <div id="analytics-feedback" class="text-xs text-emerald-600 dark:text-emerald-400 font-medium hidden"></div>
-    </div>
-
-    <!-- LATEST JOBS Section (Inspired by Images 2 & 3 Data Table & Cards) -->
-    <div id="jobs-section-anchor" class="space-y-4">
-      <!-- Section Header with View Mode Switcher -->
+    <!-- ==================== PAGE 2: LATEST JOBS (Reference Image 2 & 3) ==================== -->
+    <div id="page-jobs" class="hidden space-y-4">
       <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-3">
         <div class="flex items-center space-x-3">
           <div class="flex items-center space-x-2">
-            <span class="text-lg">💼</span>
-            <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white tracking-tight">LATEST JOBS</h2>
+            <span class="text-xl">💼</span>
+            <h2 class="text-lg font-bold text-slate-900 dark:text-white tracking-tight">LATEST JOBS</h2>
           </div>
 
-          <!-- View Mode Switcher Pills (Card View vs Table View) -->
+          <!-- View Mode Switcher Pills -->
           <div class="bg-slate-100 dark:bg-slate-900 p-1 rounded-xl border border-slate-200 dark:border-slate-800 flex items-center space-x-1 shadow-inner">
             <button onclick="switchViewMode('cards')" id="btn-view-cards" class="px-2.5 py-1 rounded-lg text-xs font-semibold transition flex items-center space-x-1.5 bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm">
               <span>📇</span>
-              <span class="hidden sm:inline">Cards</span>
+              <span>Cards</span>
             </button>
             <button onclick="switchViewMode('table')" id="btn-view-table" class="px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition flex items-center space-x-1.5">
               <span>📋</span>
-              <span class="hidden sm:inline">Table</span>
+              <span>Table</span>
             </button>
           </div>
         </div>
 
-        <!-- Controls: Entries Per Page, Search Box & Actions -->
         <div class="flex items-center flex-wrap sm:flex-nowrap gap-2">
           <!-- Entries selector for table mode -->
           <div id="table-entries-wrapper" class="hidden items-center space-x-1.5 text-xs text-slate-500 dark:text-slate-400">
@@ -491,23 +449,23 @@
             <span class="hidden sm:inline">entries</span>
           </div>
 
-          <div class="relative flex-1 sm:w-60">
+          <div class="relative flex-1 sm:w-64">
             <input type="text" id="filter-search" oninput="renderJobs()" placeholder="Search position or company..." class="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs rounded-xl pl-8 pr-3 py-2 text-slate-800 dark:text-slate-200 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-emerald-500 shadow-sm">
             <span class="absolute left-2.5 top-2.5 text-slate-400 text-xs">🔍</span>
           </div>
 
-          <button onclick="toggleExpandAllCards()" id="btn-toggle-expand-all" class="px-3 py-2 rounded-xl bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800 text-xs font-medium transition shrink-0 flex items-center space-x-1 shadow-sm" title="Expand or collapse all AI match evaluations">
+          <button onclick="toggleExpandAllCards()" id="btn-toggle-expand-all" class="px-3 py-2 rounded-xl bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800 text-xs font-medium transition shrink-0 flex items-center space-x-1 shadow-sm" title="Expand or collapse details">
             <span id="expand-all-icon">↕️</span>
-            <span class="hidden sm:inline" id="expand-all-text">Toggle Details</span>
+            <span class="hidden sm:inline" id="expand-all-text">Toggle</span>
           </button>
-          <button onclick="clearMatchedJobsUI()" class="px-3 py-2 rounded-xl bg-white dark:bg-slate-900 hover:bg-rose-50 dark:hover:bg-red-950/40 text-slate-600 dark:text-slate-400 hover:text-red-600 dark:hover:text-red-400 border border-slate-200 dark:border-slate-800 hover:border-red-300 dark:hover:border-red-500/30 text-xs font-medium transition whitespace-nowrap flex items-center space-x-1 shrink-0 shadow-sm" title="Clean all matched and filtered results (starred favorites are protected)">
+          <button onclick="clearMatchedJobsUI()" class="px-3 py-2 rounded-xl bg-white dark:bg-slate-900 hover:bg-rose-50 dark:hover:bg-red-950/40 text-slate-600 dark:text-slate-400 hover:text-red-600 dark:hover:text-red-400 border border-slate-200 dark:border-slate-800 hover:border-red-300 dark:hover:border-red-500/30 text-xs font-medium transition whitespace-nowrap flex items-center space-x-1 shrink-0 shadow-sm" title="Clean results">
             <span>🗑️</span>
             <span class="hidden sm:inline">Clean</span>
           </button>
         </div>
       </div>
 
-      <!-- Filter Tabs Row (Horizontally Scrollable) -->
+      <!-- Filter Tabs Row -->
       <div class="flex items-center space-x-2 overflow-x-auto pb-1 sm:pb-0 scrollbar-none -mx-4 px-4 sm:mx-0 sm:px-0">
         <button onclick="filterStatus('SUITABLE')" class="tab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-300 dark:border-emerald-500/30 transition shadow-sm" data-status="SUITABLE">
           Qualified (<span id="count-tab-suitable">0</span>)
@@ -527,16 +485,179 @@
         </button>
       </div>
 
-      <!-- Container: Renders either Card Grid or Table -->
-      <div id="jobs-container" class="space-y-4">
-        <!-- Injected by JavaScript -->
-      </div>
+      <!-- Container: Table or Cards -->
+      <div id="jobs-container" class="space-y-4"></div>
 
       <div id="no-jobs" class="hidden text-center py-16 border border-dashed border-slate-300 dark:border-slate-800 rounded-2xl bg-white dark:bg-slate-900/40">
         <p class="text-slate-500 dark:text-slate-400 text-sm">No jobs match the current filter.</p>
         <button onclick="triggerSprint()" class="mt-3 px-4 py-2 rounded-lg bg-emerald-600 text-white text-xs font-medium hover:bg-emerald-500 shadow-md">
           Run Sprint to Find Jobs
         </button>
+      </div>
+    </div>
+
+    <!-- ==================== PAGE 3: COMPANIES DIRECTORY ==================== -->
+    <div id="page-companies" class="hidden space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900 dark:text-white tracking-tight flex items-center space-x-2">
+            <span>🏢</span>
+            <span>TARGET COMPANIES DIRECTORY</span>
+          </h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Curated priority employers configured in <span class="font-mono text-emerald-600 dark:text-emerald-400">perfil.json</span></p>
+        </div>
+        <button onclick="openProfileModal()" class="px-3 py-1.5 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-medium border border-slate-200 dark:border-slate-700 transition flex items-center space-x-1.5">
+          <span>⚙️</span>
+          <span>Edit Target List</span>
+        </button>
+      </div>
+
+      <div id="page-companies-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <!-- Dynamically rendered by renderFullCompaniesPage() -->
+      </div>
+    </div>
+
+    <!-- ==================== PAGE 4: APPLICATIONS ==================== -->
+    <div id="page-applications" class="hidden space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900 dark:text-white tracking-tight flex items-center space-x-2">
+            <span>📝</span>
+            <span>APPLICATIONS &amp; SUBMISSIONS</span>
+          </h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Track applied opportunities and tailored pre-submission ATS resumes</p>
+        </div>
+      </div>
+
+      <div id="page-applications-container" class="space-y-4">
+        <!-- Dynamically rendered by renderApplicationsPage() -->
+      </div>
+    </div>
+
+    <!-- ==================== PAGE 5: INMAIL TRIAGE ==================== -->
+    <div id="page-inmail" class="hidden space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-3">
+        <div>
+          <h2 class="text-lg font-bold text-slate-900 dark:text-white tracking-tight flex items-center space-x-2">
+            <span>💬</span>
+            <span>RECRUITER INMAIL TRIAGE WORKBENCH</span>
+          </h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Evaluate recruiter outreach messages with Qwen 3.5 and generate guardrailed responses</p>
+        </div>
+      </div>
+
+      <div class="bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm space-y-4 max-w-3xl">
+        <div>
+          <label class="block text-slate-700 dark:text-slate-300 font-semibold text-xs mb-1.5">Paste Recruiter InMail / Message:</label>
+          <textarea id="page-inmail-input" rows="5" placeholder="Hi Jose Adrian, I came across your profile and have a Senior MES Integration role in Detroit..." class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl p-3.5 text-xs text-slate-800 dark:text-slate-200 focus:outline-none focus:border-sky-500 resize-none font-sans"></textarea>
+        </div>
+
+        <div class="flex justify-end">
+          <button onclick="runInMailTriageFromPage()" class="px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs shadow-md shadow-sky-600/30 transition flex items-center space-x-1.5">
+            <span>⚡ Analyze &amp; Draft Reply</span>
+          </button>
+        </div>
+
+        <div id="page-inmail-result" class="hidden space-y-3 pt-3 border-t border-slate-200 dark:border-slate-800">
+          <!-- Injected dynamically -->
+        </div>
+      </div>
+    </div>
+
+    <!-- ==================== PAGE 6: LOGIN & PROFILE (Reference Image 4) ==================== -->
+    <div id="page-login" class="hidden space-y-6">
+      <div class="border-b border-slate-200 dark:border-slate-800 pb-3">
+        <h2 class="text-lg font-bold text-slate-900 dark:text-white tracking-tight flex items-center space-x-2">
+          <span>🔑</span>
+          <span>ACCOUNT CREDENTIALS &amp; PROFILE SETTINGS</span>
+        </h2>
+        <p class="text-xs text-slate-500 dark:text-slate-400">Manage LinkedIn authentication, candidate details, and search constraints</p>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 max-w-5xl">
+        <!-- Card 1: PLEASE LOGIN TO APP (Reference Image 4) -->
+        <div class="bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm flex flex-col justify-between space-y-5">
+          <div class="space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+              <h3 class="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wider">Please Login to App</h3>
+              <span id="login-session-status-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-300 dark:border-emerald-500/30">Active</span>
+            </div>
+
+            <div class="space-y-3 text-xs">
+              <div>
+                <label class="block text-slate-600 dark:text-slate-400 font-medium mb-1">LinkedIn Username / Email:</label>
+                <input type="text" id="login-input-username" value="adrian_ruiz@hotmail.com" placeholder="example@gmail.com" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3.5 py-2 text-slate-800 dark:text-slate-200 text-xs focus:outline-none focus:border-blue-500">
+              </div>
+
+              <div>
+                <label class="block text-slate-600 dark:text-slate-400 font-medium mb-1">LinkedIn Password:</label>
+                <input type="password" id="login-input-password" value="••••••••••••" placeholder="Password" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3.5 py-2 text-slate-800 dark:text-slate-200 text-xs focus:outline-none focus:border-blue-500">
+              </div>
+
+              <div class="flex items-center justify-between pt-1">
+                <label class="flex items-center space-x-2 cursor-pointer">
+                  <input type="checkbox" checked class="rounded border-slate-300 dark:border-slate-700 text-blue-600 focus:ring-0">
+                  <span class="text-slate-600 dark:text-slate-400">Remember session cookies</span>
+                </label>
+                <span class="text-blue-600 dark:text-sky-400 hover:underline cursor-pointer">MCP Direct Session</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
+            <span id="login-save-status" class="text-xs text-emerald-600 dark:text-emerald-400 font-medium"></span>
+            <button onclick="saveLoginCredentials()" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 active:bg-blue-700 text-white font-bold text-xs shadow-md shadow-blue-600/30 transition">
+              Save &amp; Connect Account
+            </button>
+          </div>
+        </div>
+
+        <!-- Card 2: CANDIDATE PROFILE PREFERENCES (Reference Image 4) -->
+        <div class="bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm flex flex-col justify-between space-y-5">
+          <div class="space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+              <h3 class="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wider">Candidate Profile &amp; Rules</h3>
+              <button onclick="openProfileModal()" class="text-xs text-blue-600 dark:text-sky-400 hover:underline font-semibold">
+                Advanced Modal ⚙️
+              </button>
+            </div>
+
+            <div class="space-y-3 text-xs">
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-slate-600 dark:text-slate-400 font-medium mb-1">Target Metro:</label>
+                  <input type="text" id="page-pref-city" value="Detroit, MI" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3.5 py-2 text-slate-800 dark:text-slate-200 text-xs focus:outline-none focus:border-blue-500">
+                </div>
+                <div>
+                  <label class="block text-slate-600 dark:text-slate-400 font-medium mb-1">Target ZIP Code:</label>
+                  <input type="text" id="page-pref-zip" value="48307" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3.5 py-2 text-slate-800 dark:text-slate-200 text-xs focus:outline-none focus:border-blue-500">
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-slate-600 dark:text-slate-400 font-medium mb-1">Allowed Work Models:</label>
+                <div class="flex items-center space-x-2">
+                  <span class="px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-300 dark:border-emerald-500/30 font-semibold">Remote</span>
+                  <span class="px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-300 dark:border-emerald-500/30 font-semibold">Hybrid (Detroit 30mi)</span>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-slate-600 dark:text-slate-400 font-medium mb-1">Attached Resume:</label>
+                <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+                  <span class="font-mono text-slate-700 dark:text-slate-300 text-[11px] truncate">adrian_ruiz_senior_mes_resume.pdf</span>
+                  <span class="text-emerald-600 dark:text-emerald-400 font-bold text-[11px]">[Verified]</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="pt-4 border-t border-slate-100 dark:border-slate-800 flex justify-end">
+            <button onclick="openProfileModal()" class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs transition">
+              Open Full Profile Editor
+            </button>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -1169,6 +1290,262 @@
   </div>
 
   <script>
+    // Menu Tab Switching & Page Router
+    function switchMenuTab(tabId) {
+      state.currentMenuTab = tabId;
+      try {
+        history.replaceState(null, null, '#' + tabId);
+      } catch {}
+      const tabs = ['dashboard', 'jobs', 'companies', 'applications', 'inmail', 'login'];
+      tabs.forEach(t => {
+        const pageEl = document.getElementById(`page-${t}`);
+        const btnEl = document.getElementById(`nav-tab-${t}`);
+        if (pageEl) {
+          if (t === tabId) {
+            pageEl.classList.remove('hidden');
+          } else {
+            pageEl.classList.add('hidden');
+          }
+        }
+        if (btnEl) {
+          if (t === tabId) {
+            btnEl.className = 'nav-menu-btn shrink-0 px-3.5 sm:px-4 py-2 rounded-xl text-xs font-bold transition flex items-center space-x-1.5 bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm border border-slate-200 dark:border-slate-700';
+          } else {
+            btnEl.className = 'nav-menu-btn shrink-0 px-3.5 sm:px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white/60 dark:hover:bg-slate-800/60 transition flex items-center space-x-1.5';
+          }
+        }
+      });
+
+      if (tabId === 'jobs') {
+        renderJobs();
+      } else if (tabId === 'companies') {
+        renderFullCompaniesPage();
+      } else if (tabId === 'applications') {
+        renderApplicationsPage();
+      }
+    }
+
+    function renderFullCompaniesPage() {
+      const container = document.getElementById('page-companies-grid');
+      if (!container) return;
+      const targets = state.status?.active_profile?.preferences?.priority_targets || [
+        "Deloitte", "Capgemini", "Accenture", "EY", "Rockwell Automation",
+        "Siemens", "General Motors", "Ford", "Stellantis", "Panasonic Energy", "North Point Technology"
+      ];
+
+      const companyMeta = {
+        "Rockwell Automation": { industry: "Industrial Automation & MES", hq: "Milwaukee, WI / Detroit MI", focus: "FactoryTalk ProductionCentre, Kepware, Logix" },
+        "Siemens": { industry: "Opcenter / SIMATIC IT", hq: "Troy, MI / Global", focus: "Opcenter Execution, SIMATIC IT, SCADA" },
+        "General Motors": { industry: "Automotive OEM Assembly", hq: "Detroit / Warren, MI", focus: "Vehicle Systems, Assembly MES, SCADA Integration" },
+        "Ford": { industry: "Automotive & Electric Vehicles", hq: "Dearborn, MI", focus: "Digital Factory, BlueOval Battery Plants, Kepware" },
+        "Stellantis": { industry: "Automotive Manufacturing", hq: "Auburn Hills, MI", focus: "Assembly Operations, Plant Applications, OPC UA" },
+        "Panasonic Energy": { industry: "EV Battery & Clean Tech", hq: "USA Operations", focus: "Gigafactory Automation, High-Volume Cell Assembly" },
+        "Deloitte": { industry: "Smart Manufacturing Advisory", hq: "Detroit / Chicago", focus: "Smart Factory Institute, MES Enterprise Architecture" },
+        "Capgemini": { industry: "Digital Engineering & MES", hq: "Detroit, MI", focus: "Shopfloor-to-Cloud, SAP ERP PP/MM integration" },
+        "Accenture": { industry: "Industry X & Smart Automation", hq: "Detroit / Metro", focus: "Digital Manufacturing, ISA-95 Architecture" },
+        "EY": { industry: "Manufacturing Operations", hq: "Detroit, MI", focus: "Supply Chain & Shopfloor OT/IT convergence" },
+        "North Point Technology": { industry: "MES & SCADA Integrator", hq: "Michigan", focus: "Rockwell & Wonderware Certified Solution Partner" }
+      };
+
+      const gradients = [
+        'from-blue-600 to-indigo-600',
+        'from-emerald-600 to-teal-600',
+        'from-amber-600 to-orange-600',
+        'from-purple-600 to-indigo-600',
+        'from-rose-600 to-pink-600',
+        'from-cyan-600 to-blue-600'
+      ];
+
+      container.innerHTML = targets.map((company, idx) => {
+        const matchingJobs = (state.jobs || []).filter(j => 
+          (j.company || '').toLowerCase().includes(company.toLowerCase())
+        );
+        const meta = companyMeta[company] || { industry: "Enterprise Manufacturing", hq: "Michigan / USA", focus: "MES & Automation" };
+        const initials = company.split(' ').map(w => w[0]).join('').slice(0, 3).toUpperCase();
+        const grad = gradients[idx % gradients.length];
+
+        return `
+          <div class="bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm hover:shadow-md transition flex flex-col justify-between space-y-4 group">
+            <div class="space-y-3">
+              <div class="flex items-start space-x-3">
+                <div class="w-12 h-12 rounded-xl bg-gradient-to-tr ${grad} text-white font-bold flex items-center justify-center text-sm shrink-0 shadow-md">
+                  ${initials}
+                </div>
+                <div class="min-w-0 flex-1">
+                  <div class="flex items-center space-x-1.5">
+                    <h3 class="font-bold text-sm text-slate-900 dark:text-white truncate group-hover:text-emerald-500 transition">${company}</h3>
+                    <span class="text-amber-400 text-xs">⭐</span>
+                  </div>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">${meta.industry}</p>
+                  <p class="text-[11px] text-slate-400 dark:text-slate-500 truncate">📍 ${meta.hq}</p>
+                </div>
+              </div>
+
+              <div class="bg-slate-50 dark:bg-slate-950 p-3 rounded-xl border border-slate-100 dark:border-slate-800 text-[11px] text-slate-600 dark:text-slate-400">
+                <strong class="text-slate-800 dark:text-slate-200 block mb-0.5">Core Focus:</strong>
+                <span>${meta.focus}</span>
+              </div>
+            </div>
+
+            <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs">
+              <span class="text-slate-600 dark:text-slate-400 font-medium">
+                <strong class="text-slate-900 dark:text-white font-mono font-bold">${matchingJobs.length}</strong> matching roles
+              </span>
+              <button onclick="filterByCompany('${company}'); switchMenuTab('jobs');" class="px-3 py-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-600/20 hover:bg-emerald-100 dark:hover:bg-emerald-600/30 text-emerald-700 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-500/30 font-semibold transition flex items-center space-x-1">
+                <span>View Roles</span>
+                <span>→</span>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderApplicationsPage() {
+      const container = document.getElementById('page-applications-container');
+      if (!container) return;
+      const appliedJobs = (state.jobs || []).filter(j => j.status === 'APPLIED');
+      const appliedCountEl = document.getElementById('nav-count-applied');
+      if (appliedCountEl) appliedCountEl.textContent = appliedJobs.length;
+
+      if (appliedJobs.length === 0) {
+        container.innerHTML = `
+          <div class="bg-white dark:bg-slate-900/60 border border-dashed border-slate-300 dark:border-slate-800 rounded-2xl p-12 text-center space-y-3">
+            <span class="text-3xl block">📝</span>
+            <h3 class="font-bold text-sm text-slate-800 dark:text-white">No Submitted Applications Yet</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto">
+              As you mark jobs as applied or submit pre-tailored application packages, they will be archived and tracked here with their tailored ATS resumes.
+            </p>
+            <button onclick="switchMenuTab('jobs')" class="mt-2 px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-md transition">
+              Explore Qualified Jobs
+            </button>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = appliedJobs.map(job => {
+        const hasTailored = Boolean(job.tailored?.tailored_resume_filename || job.tailored_resume_path);
+        const score = job.evaluation?.score || 0;
+
+        return `
+          <div class="bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm space-y-3">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
+              <div>
+                <div class="flex items-center space-x-2">
+                  <h3 class="font-bold text-base text-slate-900 dark:text-white">${job.title}</h3>
+                  <span class="px-2 py-0.5 rounded-full text-xs font-semibold bg-sky-50 dark:bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-300 dark:border-sky-500/30">Applied ✓</span>
+                </div>
+                <div class="flex items-center space-x-2 text-xs text-slate-500 dark:text-slate-400 mt-0.5">
+                  <span class="font-semibold text-slate-800 dark:text-slate-200">${job.company}</span>
+                  <span>•</span>
+                  <span>📍 ${job.location || 'Remote'}</span>
+                  <span>•</span>
+                  <span>Match Score: <strong class="text-emerald-600 dark:text-emerald-400 font-mono">${score.toFixed(1)}/10</strong></span>
+                </div>
+              </div>
+              <div class="flex items-center space-x-2">
+                <button onclick="openPitchModal('${job.job_id}')" class="px-3 py-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-600/20 text-emerald-700 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-500/30 text-xs font-semibold">
+                  View Package
+                </button>
+                <a href="${job.apply_url || 'https://www.linkedin.com/jobs/view/' + job.job_id}" target="_blank" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-200 text-xs font-medium border border-slate-200 dark:border-slate-700">
+                  LinkedIn ↗
+                </a>
+              </div>
+            </div>
+            ${hasTailored ? `
+              <div class="text-xs text-slate-600 dark:text-slate-400 flex items-center space-x-2">
+                <span class="text-emerald-600 dark:text-emerald-400 font-bold">📄 ATS Tailored Resume:</span>
+                <span class="font-mono text-[11px] text-slate-800 dark:text-slate-200">${job.tailored?.tailored_resume_filename || 'Compiled PDF'}</span>
+              </div>
+            ` : ''}
+          </div>
+        `;
+      }).join('');
+    }
+
+    async function saveLoginCredentials() {
+      const usernameInput = document.getElementById('login-input-username');
+      const passwordInput = document.getElementById('login-input-password');
+      const statusEl = document.getElementById('login-save-status');
+
+      if (!usernameInput || !passwordInput) return;
+      try {
+        if (statusEl) {
+          statusEl.textContent = 'Saving...';
+          statusEl.className = 'text-xs text-blue-600 dark:text-sky-400 font-medium';
+        }
+        const res = await fetch('/api/profile', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            linkedin_auth: {
+              username: usernameInput.value.trim(),
+              password: passwordInput.value.trim()
+            }
+          })
+        });
+        const data = await res.json();
+        if (data.success) {
+          if (statusEl) {
+            statusEl.textContent = '✓ LinkedIn Credentials Saved';
+            statusEl.className = 'text-xs text-emerald-600 dark:text-emerald-400 font-medium';
+          }
+          showToast('✓ Credentials saved and synced with perfil.json', 'success', 2500);
+          await fetchStatus();
+        } else {
+          throw new Error(data.error || 'Failed to save');
+        }
+      } catch (err) {
+        if (statusEl) {
+          statusEl.textContent = 'Error: ' + err.message;
+          statusEl.className = 'text-xs text-rose-600 font-medium';
+        }
+        showToast('Error saving credentials: ' + err.message, 'error');
+      }
+    }
+
+    async function runInMailTriageFromPage() {
+      const input = document.getElementById('page-inmail-input');
+      const resContainer = document.getElementById('page-inmail-result');
+      if (!input || !input.value.trim()) {
+        showToast('Please paste a recruiter message to evaluate', 'error');
+        return;
+      }
+      try {
+        if (resContainer) {
+          resContainer.classList.remove('hidden');
+          resContainer.innerHTML = '<p class="text-xs text-slate-500 animate-pulse">Evaluating message with Qwen 3.5 AI...</p>';
+        }
+        const res = await fetch('/api/recruiter/triage', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ inmail_text: input.value.trim() })
+        });
+        const data = await res.json();
+        if (data.success && data.triage) {
+          const t = data.triage;
+          resContainer.innerHTML = `
+            <div class="bg-slate-50 dark:bg-slate-950 p-4 rounded-xl border border-slate-200 dark:border-slate-800 space-y-2.5 text-xs">
+              <div class="flex items-center justify-between">
+                <span class="font-bold text-slate-800 dark:text-white">Analysis: ${t.action}</span>
+                <span class="font-mono text-emerald-600 dark:text-emerald-400 font-bold">Fit: ${t.fit_score}/10</span>
+              </div>
+              <p class="text-slate-600 dark:text-slate-300">${t.analysis}</p>
+              <div class="pt-2 border-t border-slate-200 dark:border-slate-800 space-y-1.5">
+                <div class="flex justify-between items-center">
+                  <span class="font-bold text-emerald-700 dark:text-emerald-400">Drafted Reply:</span>
+                  <button onclick="navigator.clipboard.writeText(document.getElementById('page-reply-text').innerText); showToast('Copied reply!', 'success');" class="text-[11px] px-2 py-0.5 rounded bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-300">Copy</button>
+                </div>
+                <div id="page-reply-text" class="p-3 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 whitespace-pre-wrap">${t.draft_reply}</div>
+              </div>
+            </div>
+          `;
+        }
+      } catch (err) {
+        if (resContainer) resContainer.innerHTML = `<p class="text-xs text-rose-500">Error: ${err.message}</p>`;
+      }
+    }
     let state = {
       jobs: [],
       currentFilter: 'SUITABLE',
@@ -1524,6 +1901,10 @@
         state.jobs = data.jobs || [];
         const favEl = document.getElementById('count-tab-favorites');
         if (favEl) favEl.textContent = state.jobs.filter(j => Boolean(j.is_favorite)).length;
+        const navJobsCount = document.getElementById('nav-count-jobs');
+        if (navJobsCount) navJobsCount.textContent = state.jobs.length;
+        const navAppCount = document.getElementById('nav-count-applied');
+        if (navAppCount) navAppCount.textContent = state.jobs.filter(j => j.status === 'APPLIED').length;
         renderTargetCompanies();
         renderJobs();
       } catch (err) {
@@ -3124,6 +3505,8 @@
     // Initial load and periodic polling
     initTheme();
     updateViewModeButtons();
+    const initialHash = window.location.hash.replace('#', '') || 'dashboard';
+    switchMenuTab(initialHash);
     loadAiModels();
     fetchProfiles();
     fetchStatus();
