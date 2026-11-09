@@ -1,5 +1,7 @@
 import test from "node:test";
 import assert from "node:assert";
+import fs from "node:fs";
+import path from "node:path";
 import { SprintOrchestrator, isLocationCompliant } from "../src/agent/orchestrator.js";
 import { AIService } from "../src/services/ai.js";
 import { TrackerService } from "../src/services/tracker.js";
@@ -100,89 +102,94 @@ test("Geographic Filter: Strictly enforces 100% Remote or Michigan locations", (
 });
 
 test("Favorites & Clear Results: Starred jobs are protected from deletion; unstarred matches and filtered jobs are cleared", () => {
-  const tracker = new TrackerService();
+  const testTrackerPath = path.resolve("./jobs/test_temp_tracker.json");
+  if (fs.existsSync(testTrackerPath)) {
+    fs.unlinkSync(testTrackerPath);
+  }
+  const tracker = new TrackerService(testTrackerPath);
 
-  // Seed sample jobs
-  const jobFavSuitable: TrackedJob = {
-    job_id: "test-fav-1",
-    title: "MES Lead (Favorited Suitable)",
-    company: "Test Co",
-    location: "Detroit, MI",
-    workplace_type: "Hybrid",
-    easy_apply: true,
-    discovered_at: new Date().toISOString(),
-    status: "SUITABLE",
-    is_favorite: true,
-  };
+  try {
+    // Seed sample jobs
+    const jobFavSuitable: TrackedJob = {
+      job_id: "test-fav-1",
+      title: "MES Lead (Favorited Suitable)",
+      company: "Test Co",
+      location: "Detroit, MI",
+      workplace_type: "Hybrid",
+      easy_apply: true,
+      discovered_at: new Date().toISOString(),
+      status: "SUITABLE",
+      is_favorite: true,
+    };
 
-  const jobFavFiltered: TrackedJob = {
-    job_id: "test-fav-2",
-    title: "Automation Specialist (Favorited Filtered)",
-    company: "Test Co",
-    location: "Troy, MI",
-    workplace_type: "On-site",
-    easy_apply: false,
-    discovered_at: new Date().toISOString(),
-    status: "FILTERED_OUT",
-    is_favorite: true,
-  };
+    const jobFavFiltered: TrackedJob = {
+      job_id: "test-fav-2",
+      title: "Automation Specialist (Favorited Filtered)",
+      company: "Test Co",
+      location: "Troy, MI",
+      workplace_type: "On-site",
+      easy_apply: false,
+      discovered_at: new Date().toISOString(),
+      status: "FILTERED_OUT",
+      is_favorite: true,
+    };
 
-  const jobUnstarredSuitable: TrackedJob = {
-    job_id: "test-del-1",
-    title: "MES Consultant (Unstarred Suitable)",
-    company: "Test Co",
-    location: "Detroit, MI",
-    workplace_type: "Hybrid",
-    easy_apply: true,
-    discovered_at: new Date().toISOString(),
-    status: "SUITABLE",
-    is_favorite: false,
-  };
+    const jobUnstarredSuitable: TrackedJob = {
+      job_id: "test-del-1",
+      title: "MES Consultant (Unstarred Suitable)",
+      company: "Test Co",
+      location: "Detroit, MI",
+      workplace_type: "Hybrid",
+      easy_apply: true,
+      discovered_at: new Date().toISOString(),
+      status: "SUITABLE",
+      is_favorite: false,
+    };
 
-  const jobUnstarredFiltered: TrackedJob = {
-    job_id: "test-del-2",
-    title: "Junior MES (Unstarred Filtered)",
-    company: "Test Co",
-    location: "Auburn Hills, MI",
-    workplace_type: "On-site",
-    easy_apply: false,
-    discovered_at: new Date().toISOString(),
-    status: "FILTERED_OUT",
-    is_favorite: false,
-  };
+    const jobUnstarredFiltered: TrackedJob = {
+      job_id: "test-del-2",
+      title: "Junior MES (Unstarred Filtered)",
+      company: "Test Co",
+      location: "Auburn Hills, MI",
+      workplace_type: "On-site",
+      easy_apply: false,
+      discovered_at: new Date().toISOString(),
+      status: "FILTERED_OUT",
+      is_favorite: false,
+    };
 
-  tracker.upsertJob(jobFavSuitable);
-  tracker.upsertJob(jobFavFiltered);
-  tracker.upsertJob(jobUnstarredSuitable);
-  tracker.upsertJob(jobUnstarredFiltered);
+    tracker.upsertJob(jobFavSuitable);
+    tracker.upsertJob(jobFavFiltered);
+    tracker.upsertJob(jobUnstarredSuitable);
+    tracker.upsertJob(jobUnstarredFiltered);
 
-  // Verify favorite toggle API functionality
-  const toggleResult = tracker.toggleFavorite("test-unstarred-toggle" as any);
-  assert.strictEqual(toggleResult.success, false, "Toggling non-existent job returns false");
+    // Verify favorite toggle API functionality
+    const toggleResult = tracker.toggleFavorite("test-unstarred-toggle" as any);
+    assert.strictEqual(toggleResult.success, false, "Toggling non-existent job returns false");
 
-  const toggleFav2 = tracker.toggleFavorite("test-fav-2");
-  assert.strictEqual(toggleFav2.success, true);
-  assert.strictEqual(toggleFav2.is_favorite, false, "Should toggle from true to false");
+    const toggleFav2 = tracker.toggleFavorite("test-fav-2");
+    assert.strictEqual(toggleFav2.success, true);
+    assert.strictEqual(toggleFav2.is_favorite, false, "Should toggle from true to false");
 
-  // Toggle back to true
-  tracker.toggleFavorite("test-fav-2");
-  assert.strictEqual(tracker.getJob("test-fav-2")?.is_favorite, true);
+    // Toggle back to true
+    tracker.toggleFavorite("test-fav-2");
+    assert.strictEqual(tracker.getJob("test-fav-2")?.is_favorite, true);
 
-  // Execute clear
-  const clearResult = tracker.clearMatchedJobs(true);
-  assert.ok(clearResult.removed_count >= 2, "Must remove unstarred suitable and unstarred filtered jobs");
+    // Execute clear
+    const clearResult = tracker.clearMatchedJobs(true);
+    assert.strictEqual(clearResult.removed_count, 2, "Must remove exactly the 2 unstarred jobs");
 
-  // Verify starred jobs survived
-  assert.ok(tracker.getJob("test-fav-1") !== undefined, "Starred suitable job must NOT be deleted");
-  assert.ok(tracker.getJob("test-fav-2") !== undefined, "Starred filtered job must NOT be deleted");
+    // Verify starred jobs survived
+    assert.ok(tracker.getJob("test-fav-1") !== undefined, "Starred suitable job must NOT be deleted");
+    assert.ok(tracker.getJob("test-fav-2") !== undefined, "Starred filtered job must NOT be deleted");
 
-  // Verify unstarred jobs were cleared
-  assert.strictEqual(tracker.getJob("test-del-1"), undefined, "Unstarred suitable job must be deleted");
-  assert.strictEqual(tracker.getJob("test-del-2"), undefined, "Unstarred filtered job must be deleted");
-
-  // Clean up test jobs
-  const cleanData = (tracker as any).getData();
-  cleanData.jobs = cleanData.jobs.filter((j: TrackedJob) => !j.job_id.startsWith("test-"));
-  (tracker as any).saveData(cleanData);
+    // Verify unstarred jobs were cleared
+    assert.strictEqual(tracker.getJob("test-del-1"), undefined, "Unstarred suitable job must be deleted");
+    assert.strictEqual(tracker.getJob("test-del-2"), undefined, "Unstarred filtered job must be deleted");
+  } finally {
+    if (fs.existsSync(testTrackerPath)) {
+      fs.unlinkSync(testTrackerPath);
+    }
+  }
 });
 
