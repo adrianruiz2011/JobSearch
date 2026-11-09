@@ -148,7 +148,7 @@
     </div>
   </header>
 
-  <!-- Top Navigation Tabs (Exact match to Reference Image 2: Dashboard | Companies | Applicants | Applications | Jobs | InMail | Login) -->
+  <!-- Top Navigation Tabs (Exact match to Reference Images: Dashboard | Companies | Applications | Jobs | InMail | Login) -->
   <div class="border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 sticky top-16 z-30 transition-colors duration-150">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center space-x-1 sm:space-x-1.5 overflow-x-auto scrollbar-none pt-2">
       <button onclick="switchMenuTab('dashboard')" id="nav-tab-dashboard" class="nav-menu-btn shrink-0 px-4 py-2.5 rounded-t-lg text-xs font-bold transition flex items-center space-x-1.5 bg-[#f4f6f9] dark:bg-slate-800 text-slate-900 dark:text-white border-t border-x border-slate-200 dark:border-slate-700 -mb-px shadow-sm">
@@ -160,11 +160,6 @@
         <span>🏢</span>
         <span>Companies</span>
         <span class="px-1.5 py-0.2 rounded-full bg-slate-100 dark:bg-slate-700 text-[10px] font-mono border border-slate-200 dark:border-slate-600">11</span>
-      </button>
-
-      <button onclick="switchMenuTab('applicants')" id="nav-tab-applicants" class="nav-menu-btn shrink-0 px-4 py-2.5 rounded-t-lg text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-800/60 transition flex items-center space-x-1.5">
-        <span>👥</span>
-        <span>Applicants</span>
       </button>
 
       <button onclick="switchMenuTab('applications')" id="nav-tab-applications" class="nav-menu-btn shrink-0 px-4 py-2.5 rounded-t-lg text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-800/60 transition flex items-center space-x-1.5">
@@ -256,15 +251,15 @@
           </div>
         </div>
 
-        <!-- APPLICANTS / QUALIFIED Card -->
+        <!-- QUALIFIED MATCHES Card -->
         <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-5 flex flex-col justify-between shadow-sm">
           <div class="flex items-start justify-between">
             <div>
-              <span class="text-xs uppercase tracking-wider font-bold text-slate-500 dark:text-slate-400">APPLICANTS</span>
+              <span class="text-xs uppercase tracking-wider font-bold text-slate-500 dark:text-slate-400">QUALIFIED MATCHES</span>
               <div class="text-3xl font-bold text-slate-800 dark:text-white mt-1 mono" id="stat-suitable">0</div>
             </div>
             <div class="text-slate-300 dark:text-slate-600 text-2xl">
-              👥
+              🎯
             </div>
           </div>
           <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs">
@@ -276,12 +271,12 @@
         </div>
       </div>
 
-      <!-- 3-Column Split Section: LATEST COMPANIES | LATEST APPLICANTS | CURRENT PROGRESS (Reference Image 2) -->
+      <!-- 2-Column Split Section: LATEST COMPANIES (7 cols) | CURRENT PROGRESS (5 cols) (Candidate Optimized) -->
       <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <!-- 1. LATEST COMPANIES (5 cols on lg) -->
-        <div class="lg:col-span-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-4 shadow-sm flex flex-col justify-between space-y-4">
+        <!-- 1. LATEST COMPANIES (7 cols on lg) -->
+        <div class="lg:col-span-7 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-4 shadow-sm flex flex-col justify-between space-y-4">
           <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2.5">
-            <h3 class="text-xs font-bold text-slate-800 dark:text-white uppercase tracking-wider">LATEST COMPANIES</h3>
+            <h3 class="text-xs font-bold text-slate-800 dark:text-white uppercase tracking-wider">LATEST TARGET COMPANIES</h3>
             <div class="flex items-center space-x-2 text-slate-400 text-xs">
               <span class="cursor-pointer hover:text-slate-600 dark:hover:text-slate-200">_</span>
               <span class="cursor-pointer hover:text-slate-600 dark:hover:text-slate-200">⚙️</span>
@@ -300,95 +295,8 @@
           </div>
         </div>
 
-        <!-- 2. LATEST APPLICANTS (4 cols on lg) -->
-        <div class="lg:col-span-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-4 shadow-sm flex flex-col justify-between space-y-4">
-          <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2.5">
-            <h3 class="text-xs font-bold text-slate-800 dark:text-white uppercase tracking-wider">LATEST APPLICANTS</h3>
-            <div class="flex items-center space-x-2 text-slate-400 text-xs">
-              <span class="cursor-pointer hover:text-slate-600 dark:hover:text-slate-200">_</span>
-              <span class="cursor-pointer hover:text-slate-600 dark:hover:text-slate-200">⚙️</span>
-              <span class="cursor-pointer hover:text-slate-600 dark:hover:text-slate-200">✕</span>
-            </div>
-          </div>
-
-          <!-- 3x3 Circular Profile Photo Grid matching Image 2 -->
-          <div class="grid grid-cols-3 gap-3 text-center py-1">
-            <div class="flex flex-col items-center">
-              <div class="w-12 h-12 rounded-full overflow-hidden bg-slate-100 border-2 border-blue-500 shadow-sm flex items-center justify-center font-bold text-xs text-blue-700">
-                AP
-              </div>
-              <span class="text-xs font-bold text-blue-600 dark:text-sky-400 mt-1.5 truncate max-w-[85px]">Alexander P.</span>
-              <span class="text-[10px] text-slate-400 truncate max-w-[85px]">PHP Developer</span>
-            </div>
-            <div class="flex flex-col items-center">
-              <div class="w-12 h-12 rounded-full overflow-hidden bg-amber-50 border border-slate-200 flex items-center justify-center font-bold text-xs text-amber-700">
-                JR
-              </div>
-              <span class="text-xs font-semibold text-slate-700 dark:text-slate-200 mt-1.5 truncate max-w-[85px]">Janie Roe</span>
-              <span class="text-[10px] text-slate-400 truncate max-w-[85px]">Wordpress Dev</span>
-            </div>
-            <div class="flex flex-col items-center">
-              <div class="w-12 h-12 rounded-full overflow-hidden bg-indigo-50 border border-slate-200 flex items-center justify-center font-bold text-xs text-indigo-700">
-                JS
-              </div>
-              <span class="text-xs font-semibold text-slate-700 dark:text-slate-200 mt-1.5 truncate max-w-[85px]">Adrian Ruiz</span>
-              <span class="text-[10px] text-slate-400 truncate max-w-[85px]">Senior MES Lead</span>
-            </div>
-
-            <div class="flex flex-col items-center">
-              <div class="w-12 h-12 rounded-full overflow-hidden bg-emerald-50 border border-slate-200 flex items-center justify-center font-bold text-xs text-emerald-700">
-                MD
-              </div>
-              <span class="text-xs font-semibold text-slate-700 dark:text-slate-200 mt-1.5 truncate max-w-[85px]">Michael D.</span>
-              <span class="text-[10px] text-slate-400 truncate max-w-[85px]">SCADA Lead</span>
-            </div>
-            <div class="flex flex-col items-center">
-              <div class="w-12 h-12 rounded-full overflow-hidden bg-purple-50 border border-slate-200 flex items-center justify-center font-bold text-xs text-purple-700">
-                SK
-              </div>
-              <span class="text-xs font-semibold text-slate-700 dark:text-slate-200 mt-1.5 truncate max-w-[85px]">Sarah K.</span>
-              <span class="text-[10px] text-slate-400 truncate max-w-[85px]">PLC Specialist</span>
-            </div>
-            <div class="flex flex-col items-center">
-              <div class="w-12 h-12 rounded-full overflow-hidden bg-sky-50 border border-slate-200 flex items-center justify-center font-bold text-xs text-sky-700">
-                DT
-              </div>
-              <span class="text-xs font-semibold text-slate-700 dark:text-slate-200 mt-1.5 truncate max-w-[85px]">David T.</span>
-              <span class="text-[10px] text-slate-400 truncate max-w-[85px]">Integration Eng</span>
-            </div>
-
-            <div class="flex flex-col items-center">
-              <div class="w-12 h-12 rounded-full overflow-hidden bg-rose-50 border border-slate-200 flex items-center justify-center font-bold text-xs text-rose-700">
-                EL
-              </div>
-              <span class="text-xs font-semibold text-slate-700 dark:text-slate-200 mt-1.5 truncate max-w-[85px]">Elena L.</span>
-              <span class="text-[10px] text-slate-400 truncate max-w-[85px]">Automation Arch</span>
-            </div>
-            <div class="flex flex-col items-center">
-              <div class="w-12 h-12 rounded-full overflow-hidden bg-teal-50 border border-slate-200 flex items-center justify-center font-bold text-xs text-teal-700">
-                RB
-              </div>
-              <span class="text-xs font-semibold text-slate-700 dark:text-slate-200 mt-1.5 truncate max-w-[85px]">Robert B.</span>
-              <span class="text-[10px] text-slate-400 truncate max-w-[85px]">MES Consultant</span>
-            </div>
-            <div class="flex flex-col items-center">
-              <div class="w-12 h-12 rounded-full overflow-hidden bg-orange-50 border border-slate-200 flex items-center justify-center font-bold text-xs text-orange-700">
-                CL
-              </div>
-              <span class="text-xs font-semibold text-slate-700 dark:text-slate-200 mt-1.5 truncate max-w-[85px]">Carlos L.</span>
-              <span class="text-[10px] text-slate-400 truncate max-w-[85px]">OT Systems Eng</span>
-            </div>
-          </div>
-
-          <div class="pt-2.5 border-t border-slate-100 dark:border-slate-800 text-center">
-            <button onclick="switchMenuTab('inmail')" class="text-xs text-blue-600 dark:text-sky-400 hover:underline font-semibold">
-              View All Users →
-            </button>
-          </div>
-        </div>
-
-        <!-- 3. CURRENT PROGRESS (3 cols on lg) -->
-        <div class="lg:col-span-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-4 shadow-sm flex flex-col justify-between space-y-4">
+        <!-- 2. CURRENT PROGRESS (5 cols on lg) -->
+        <div class="lg:col-span-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-4 shadow-sm flex flex-col justify-between space-y-4">
           <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2.5">
             <h3 class="text-xs font-bold text-slate-800 dark:text-white uppercase tracking-wider">CURRENT PROGRESS</h3>
             <div class="flex items-center space-x-2 text-slate-400 text-xs">
@@ -659,239 +567,6 @@
 
       <div id="page-companies-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
         <!-- Dynamically rendered by renderFullCompaniesPage() -->
-      </div>
-    </div>
-
-    <!-- ==================== PAGE: APPLICANTS & BENCHMARKS (Reference Images 2 & 3) ==================== -->
-    <div id="page-applicants" class="hidden space-y-4">
-      <!-- 4 KPI Overview Cards matching Reference Image 2 -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-5 flex flex-col justify-between shadow-sm">
-          <div class="flex items-start justify-between">
-            <div>
-              <span class="text-xs uppercase tracking-wider font-bold text-slate-500 dark:text-slate-400">TOTAL APPLICANTS</span>
-              <div class="text-3xl font-bold text-slate-800 dark:text-white mt-1 mono">2,000</div>
-            </div>
-            <div class="text-slate-300 dark:text-slate-600 text-2xl">👥</div>
-          </div>
-          <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 text-[11px] text-slate-400">
-            50% Increase in 30 Days
-          </div>
-        </div>
-
-        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-5 flex flex-col justify-between shadow-sm">
-          <div class="flex items-start justify-between">
-            <div>
-              <span class="text-xs uppercase tracking-wider font-bold text-slate-500 dark:text-slate-400">QUALIFIED CANDIDATES</span>
-              <div class="text-3xl font-bold text-blue-600 dark:text-sky-400 mt-1 mono">162</div>
-            </div>
-            <div class="text-slate-300 dark:text-slate-600 text-2xl">🎯</div>
-          </div>
-          <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 text-[11px] text-slate-400">
-            Match Score &gt; 7.0 Gate Passed
-          </div>
-        </div>
-
-        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-5 flex flex-col justify-between shadow-sm">
-          <div class="flex items-start justify-between">
-            <div>
-              <span class="text-xs uppercase tracking-wider font-bold text-slate-500 dark:text-slate-400">INTERVIEW STAGE</span>
-              <div class="text-3xl font-bold text-slate-800 dark:text-white mt-1 mono">18</div>
-            </div>
-            <div class="text-slate-300 dark:text-slate-600 text-2xl">📅</div>
-          </div>
-          <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 text-[11px] text-slate-400">
-            90% Increase in 30 Days
-          </div>
-        </div>
-
-        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-5 flex flex-col justify-between shadow-sm">
-          <div class="flex items-start justify-between">
-            <div>
-              <span class="text-xs uppercase tracking-wider font-bold text-slate-500 dark:text-slate-400">CONVERSION RATE</span>
-              <div class="text-3xl font-bold text-emerald-600 dark:text-emerald-400 mt-1 mono">80%</div>
-            </div>
-            <div class="text-slate-300 dark:text-slate-600 text-2xl">📈</div>
-          </div>
-          <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 text-[11px] text-slate-400">
-            ATS Pre-Tailoring Optimization
-          </div>
-        </div>
-      </div>
-
-      <!-- Main Split: Applicants Gallery & Pipeline Table -->
-      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
-        <!-- Left: 3x3 Circular Profile Photo Gallery (5 cols) -->
-        <div class="lg:col-span-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-4 shadow-sm flex flex-col justify-between space-y-4">
-          <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2.5">
-            <h3 class="text-xs font-bold text-slate-800 dark:text-white uppercase tracking-wider">LATEST APPLICANTS</h3>
-            <div class="flex items-center space-x-2 text-slate-400 text-xs">
-              <span class="cursor-pointer hover:text-slate-600 dark:hover:text-slate-200">_</span>
-              <span class="cursor-pointer hover:text-slate-600 dark:hover:text-slate-200">⚙️</span>
-              <span class="cursor-pointer hover:text-slate-600 dark:hover:text-slate-200">✕</span>
-            </div>
-          </div>
-
-          <div class="grid grid-cols-3 gap-3 text-center py-1">
-            <div class="flex flex-col items-center">
-              <div class="w-12 h-12 rounded-full overflow-hidden bg-slate-100 border-2 border-blue-500 shadow-sm flex items-center justify-center font-bold text-xs text-blue-700">AP</div>
-              <span class="text-xs font-bold text-blue-600 dark:text-sky-400 mt-1.5 truncate max-w-[85px]">Alexander P.</span>
-              <span class="text-[10px] text-slate-400 truncate max-w-[85px]">PHP Developer</span>
-            </div>
-            <div class="flex flex-col items-center">
-              <div class="w-12 h-12 rounded-full overflow-hidden bg-amber-50 border border-slate-200 flex items-center justify-center font-bold text-xs text-amber-700">JR</div>
-              <span class="text-xs font-semibold text-slate-700 dark:text-slate-200 mt-1.5 truncate max-w-[85px]">Janie Roe</span>
-              <span class="text-[10px] text-slate-400 truncate max-w-[85px]">Wordpress Dev</span>
-            </div>
-            <div class="flex flex-col items-center">
-              <div class="w-12 h-12 rounded-full overflow-hidden bg-indigo-50 border border-slate-200 flex items-center justify-center font-bold text-xs text-indigo-700">JS</div>
-              <span class="text-xs font-semibold text-slate-700 dark:text-slate-200 mt-1.5 truncate max-w-[85px]">Adrian Ruiz</span>
-              <span class="text-[10px] text-slate-400 truncate max-w-[85px]">Senior MES Lead</span>
-            </div>
-
-            <div class="flex flex-col items-center">
-              <div class="w-12 h-12 rounded-full overflow-hidden bg-emerald-50 border border-slate-200 flex items-center justify-center font-bold text-xs text-emerald-700">MD</div>
-              <span class="text-xs font-semibold text-slate-700 dark:text-slate-200 mt-1.5 truncate max-w-[85px]">Michael D.</span>
-              <span class="text-[10px] text-slate-400 truncate max-w-[85px]">SCADA Lead</span>
-            </div>
-            <div class="flex flex-col items-center">
-              <div class="w-12 h-12 rounded-full overflow-hidden bg-purple-50 border border-slate-200 flex items-center justify-center font-bold text-xs text-purple-700">SK</div>
-              <span class="text-xs font-semibold text-slate-700 dark:text-slate-200 mt-1.5 truncate max-w-[85px]">Sarah K.</span>
-              <span class="text-[10px] text-slate-400 truncate max-w-[85px]">PLC Specialist</span>
-            </div>
-            <div class="flex flex-col items-center">
-              <div class="w-12 h-12 rounded-full overflow-hidden bg-sky-50 border border-slate-200 flex items-center justify-center font-bold text-xs text-sky-700">DT</div>
-              <span class="text-xs font-semibold text-slate-700 dark:text-slate-200 mt-1.5 truncate max-w-[85px]">David T.</span>
-              <span class="text-[10px] text-slate-400 truncate max-w-[85px]">Integration Eng</span>
-            </div>
-
-            <div class="flex flex-col items-center">
-              <div class="w-12 h-12 rounded-full overflow-hidden bg-rose-50 border border-slate-200 flex items-center justify-center font-bold text-xs text-rose-700">EL</div>
-              <span class="text-xs font-semibold text-slate-700 dark:text-slate-200 mt-1.5 truncate max-w-[85px]">Elena L.</span>
-              <span class="text-[10px] text-slate-400 truncate max-w-[85px]">Automation Arch</span>
-            </div>
-            <div class="flex flex-col items-center">
-              <div class="w-12 h-12 rounded-full overflow-hidden bg-teal-50 border border-slate-200 flex items-center justify-center font-bold text-xs text-teal-700">RB</div>
-              <span class="text-xs font-semibold text-slate-700 dark:text-slate-200 mt-1.5 truncate max-w-[85px]">Robert B.</span>
-              <span class="text-[10px] text-slate-400 truncate max-w-[85px]">MES Consultant</span>
-            </div>
-            <div class="flex flex-col items-center">
-              <div class="w-12 h-12 rounded-full overflow-hidden bg-orange-50 border border-slate-200 flex items-center justify-center font-bold text-xs text-orange-700">CL</div>
-              <span class="text-xs font-semibold text-slate-700 dark:text-slate-200 mt-1.5 truncate max-w-[85px]">Carlos L.</span>
-              <span class="text-[10px] text-slate-400 truncate max-w-[85px]">OT Systems Eng</span>
-            </div>
-          </div>
-
-          <div class="pt-2.5 border-t border-slate-100 dark:border-slate-800 text-center">
-            <button onclick="switchMenuTab('inmail')" class="text-xs text-blue-600 dark:text-sky-400 hover:underline font-semibold">
-              Recruiter InMail Triage →
-            </button>
-          </div>
-        </div>
-
-        <!-- Right: Candidates Pipeline Data Table matching Reference Image 3 (8 cols) -->
-        <div class="lg:col-span-8 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-5 shadow-sm space-y-4">
-          <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2.5">
-            <h3 class="text-xs font-bold text-slate-800 dark:text-white uppercase tracking-wider">APPLICANT BENCHMARKS &amp; RECRUITER CONTACTS</h3>
-            <div class="flex items-center space-x-2 text-slate-400 text-xs">
-              <span class="cursor-pointer hover:text-slate-600 dark:hover:text-slate-200">_</span>
-              <span class="cursor-pointer hover:text-slate-600 dark:hover:text-slate-200">⚙️</span>
-              <span class="cursor-pointer hover:text-slate-600 dark:hover:text-slate-200">✕</span>
-            </div>
-          </div>
-
-          <!-- Controls row -->
-          <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 text-xs">
-            <div class="flex items-center space-x-1.5 text-slate-500">
-              <span>Show</span>
-              <select class="bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded px-2 py-1 text-xs text-slate-800 dark:text-slate-200 focus:outline-none">
-                <option value="10" selected>10</option>
-                <option value="25">25</option>
-              </select>
-              <span>entries</span>
-            </div>
-            <div class="flex items-center space-x-2">
-              <span class="text-slate-500">Search:</span>
-              <input type="text" placeholder="Search applicant or role..." class="bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded px-2.5 py-1 text-xs focus:outline-none focus:border-blue-500">
-            </div>
-          </div>
-
-          <!-- Clean striped table matching Image 3 -->
-          <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse text-xs">
-              <thead>
-                <tr class="bg-slate-50 dark:bg-slate-950/80 border-b border-slate-200 dark:border-slate-800 text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400 font-semibold">
-                  <th class="py-2.5 px-3">Applicant ID</th>
-                  <th class="py-2.5 px-3">Candidate / Role</th>
-                  <th class="py-2.5 px-3">Primary Tech</th>
-                  <th class="py-2.5 px-3">Location</th>
-                  <th class="py-2.5 px-3">Fit Score</th>
-                  <th class="py-2.5 px-3">Stage</th>
-                  <th class="py-2.5 px-3 text-right">Action</th>
-                </tr>
-              </thead>
-              <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
-                <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
-                  <td class="py-2.5 px-3 font-mono text-slate-500">OR9842</td>
-                  <td class="py-2.5 px-3 font-bold text-blue-600 dark:text-sky-400">Alexander Pierce • PHP / MES</td>
-                  <td class="py-2.5 px-3 text-slate-600 dark:text-slate-400">Siemens Opcenter, Kepware</td>
-                  <td class="py-2.5 px-3 text-slate-500">Detroit, MI</td>
-                  <td class="py-2.5 px-3 font-mono font-bold text-emerald-600">9.2 / 10</td>
-                  <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200">Offer Stage</span></td>
-                  <td class="py-2.5 px-3 text-right"><button onclick="switchMenuTab('inmail')" class="text-blue-600 hover:underline font-semibold">Contact →</button></td>
-                </tr>
-                <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 bg-slate-50/50 dark:bg-slate-900/50">
-                  <td class="py-2.5 px-3 font-mono text-slate-500">OR9843</td>
-                  <td class="py-2.5 px-3 font-bold text-slate-800 dark:text-white">Janie Roe • Wordpress / SCADA</td>
-                  <td class="py-2.5 px-3 text-slate-600 dark:text-slate-400">FactoryTalk, OPC UA</td>
-                  <td class="py-2.5 px-3 text-slate-500">Detroit, MI</td>
-                  <td class="py-2.5 px-3 font-mono font-bold text-emerald-600">8.5 / 10</td>
-                  <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-blue-50 text-blue-700 border border-blue-200">Interviewing</span></td>
-                  <td class="py-2.5 px-3 text-right"><button onclick="switchMenuTab('inmail')" class="text-blue-600 hover:underline font-semibold">Contact →</button></td>
-                </tr>
-                <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
-                  <td class="py-2.5 px-3 font-mono text-slate-500">OR9844</td>
-                  <td class="py-2.5 px-3 font-bold text-slate-800 dark:text-white">Jose Adrian Ruiz • Senior MES Lead</td>
-                  <td class="py-2.5 px-3 text-slate-600 dark:text-slate-400">GE Proficy, SAP ERP, Kepware</td>
-                  <td class="py-2.5 px-3 text-slate-500">Rochester Hills, MI</td>
-                  <td class="py-2.5 px-3 font-mono font-bold text-emerald-600">9.8 / 10</td>
-                  <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-purple-50 text-purple-700 border border-purple-200">Active Profile</span></td>
-                  <td class="py-2.5 px-3 text-right"><button onclick="openProfileModal()" class="text-blue-600 hover:underline font-semibold">Edit ⚙️</button></td>
-                </tr>
-                <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 bg-slate-50/50 dark:bg-slate-900/50">
-                  <td class="py-2.5 px-3 font-mono text-slate-500">5R9842</td>
-                  <td class="py-2.5 px-3 font-bold text-slate-800 dark:text-white">Michael Davis • SCADA Automation</td>
-                  <td class="py-2.5 px-3 text-slate-600 dark:text-slate-400">Rockwell Automation, Logix</td>
-                  <td class="py-2.5 px-3 text-slate-500">Troy, MI</td>
-                  <td class="py-2.5 px-3 font-mono font-bold text-emerald-600">8.8 / 10</td>
-                  <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-amber-50 text-amber-700 border border-amber-200">Technical Review</span></td>
-                  <td class="py-2.5 px-3 text-right"><button onclick="switchMenuTab('inmail')" class="text-blue-600 hover:underline font-semibold">Contact →</button></td>
-                </tr>
-                <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40">
-                  <td class="py-2.5 px-3 font-mono text-slate-500">7R9842</td>
-                  <td class="py-2.5 px-3 font-bold text-slate-800 dark:text-white">Sarah Miller • OPC-UA / Kepware</td>
-                  <td class="py-2.5 px-3 text-slate-600 dark:text-slate-400">MQTT, Node-RED, SQL</td>
-                  <td class="py-2.5 px-3 text-slate-500">Remote</td>
-                  <td class="py-2.5 px-3 font-mono font-bold text-emerald-600">8.0 / 10</td>
-                  <td class="py-2.5 px-3"><span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-sky-50 text-sky-700 border border-sky-200">Recruiter Screen</span></td>
-                  <td class="py-2.5 px-3 text-right"><button onclick="switchMenuTab('inmail')" class="text-blue-600 hover:underline font-semibold">Contact →</button></td>
-                </tr>
-              </tbody>
-            </table>
-          </div>
-
-          <!-- Pagination footer matching Image 3 -->
-          <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs">
-            <span class="text-slate-400">Showing 1 to 5 of 162 entries</span>
-            <div class="flex items-center space-x-1">
-              <button class="px-2.5 py-1 rounded border border-slate-200 dark:border-slate-700 text-slate-500 text-xs">Previous</button>
-              <button class="px-2.5 py-1 rounded bg-blue-600 text-white font-bold text-xs">1</button>
-              <button class="px-2.5 py-1 rounded border border-slate-200 dark:border-slate-700 text-slate-700 text-xs">2</button>
-              <button class="px-2.5 py-1 rounded border border-slate-200 dark:border-slate-700 text-slate-700 text-xs">3</button>
-              <button class="px-2.5 py-1 rounded border border-slate-200 dark:border-slate-700 text-slate-500 text-xs">Next</button>
-            </div>
-          </div>
-        </div>
       </div>
     </div>
 
@@ -1902,7 +1577,7 @@
       try {
         history.replaceState(null, null, '#' + tabId);
       } catch {}
-      const tabs = ['dashboard', 'jobs', 'companies', 'applicants', 'applications', 'inmail', 'login'];
+      const tabs = ['dashboard', 'jobs', 'companies', 'applications', 'inmail', 'login'];
       tabs.forEach(t => {
         const pageEl = document.getElementById(`page-${t}`);
         const btnEl = document.getElementById(`nav-tab-${t}`);
@@ -1928,14 +1603,7 @@
         renderFullCompaniesPage();
       } else if (tabId === 'applications') {
         renderApplicationsPage();
-      } else if (tabId === 'applicants') {
-        renderApplicantsPage();
       }
-    }
-
-    function renderApplicantsPage() {
-      // Updates counters if needed
-      const favCount = (state.jobs || []).filter(j => j.is_favorite).length;
     }
 
     function filterCompaniesSearch(query) {
