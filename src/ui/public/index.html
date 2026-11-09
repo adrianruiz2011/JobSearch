@@ -47,23 +47,45 @@
       border-radius: 3px;
     }
   </style>
+  <script>
+    if (localStorage.getItem('jobsearch_theme') === 'light') {
+      document.documentElement.classList.remove('dark');
+    } else {
+      document.documentElement.classList.add('dark');
+    }
+  </script>
 </head>
-<body class="bg-slate-950 text-slate-100 min-h-screen antialiased flex flex-col selection:bg-emerald-500 selection:text-white">
+<body class="bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-screen antialiased flex flex-col selection:bg-emerald-500 selection:text-white transition-colors duration-150">
 
-  <!-- Top System Header -->
-  <header class="border-b border-slate-800/80 bg-slate-900/60 backdrop-blur sticky top-0 z-40">
+  <!-- Top System Header (Inspired by Enterprise Admin Dashboards) -->
+  <header class="border-b border-slate-200 dark:border-slate-800/80 bg-white/90 dark:bg-slate-900/70 backdrop-blur sticky top-0 z-40 transition-colors duration-150">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
-      <div class="flex items-center space-x-3 sm:space-x-4 min-w-0">
-        <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-tr from-emerald-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-emerald-500/20 font-bold text-base sm:text-lg text-white shrink-0">
-          JS
-        </div>
-        <div class="min-w-0">
-          <div class="flex items-center space-x-1.5 sm:space-x-2">
-            <span class="font-bold text-base sm:text-lg tracking-tight text-white truncate">JobSearch AI</span>
-            <span class="hidden sm:inline-block text-[10px] sm:text-xs px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 font-medium whitespace-nowrap">Autonomous Ecosystem</span>
+      <div class="flex items-center space-x-3 sm:space-x-6 min-w-0">
+        <div class="flex items-center space-x-3 cursor-pointer shrink-0" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">
+          <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-tr from-emerald-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-emerald-500/20 font-bold text-base sm:text-lg text-white shrink-0">
+            JS
           </div>
-          <p class="text-[11px] sm:text-xs text-slate-400 truncate">Jose Adrian Ruiz Diaz • Senior MES & Integration Lead</p>
+          <div class="min-w-0">
+            <div class="flex items-center space-x-1.5 sm:space-x-2">
+              <span class="font-bold text-base sm:text-lg tracking-tight text-slate-900 dark:text-white truncate">JobSearch AI</span>
+              <span class="hidden sm:inline-block text-[10px] sm:text-xs px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/30 font-medium whitespace-nowrap">Autonomous Ecosystem</span>
+            </div>
+            <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 truncate">Jose Adrian Ruiz Diaz • Senior MES & Integration Lead</p>
+          </div>
         </div>
+
+        <!-- Quick Desktop Navigation Links (Inspired by Reference UI) -->
+        <nav class="hidden lg:flex items-center space-x-1 text-xs font-semibold text-slate-600 dark:text-slate-300">
+          <button onclick="window.scrollTo({top: 0, behavior: 'smooth'})" class="px-3 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white transition">
+            Dashboard
+          </button>
+          <button onclick="scrollToTargetCompanies()" class="px-3 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white transition">
+            Companies
+          </button>
+          <button onclick="scrollToJobs()" class="px-3 py-1.5 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 hover:text-slate-900 dark:hover:text-white transition">
+            Latest Jobs
+          </button>
+        </nav>
       </div>
 
       <!-- Infrastructure Status Badges (Desktop) -->
@@ -89,14 +111,19 @@
         </div>
       </div>
 
-      <div class="flex items-center space-x-2 sm:space-x-3 shrink-0">
-        <button onclick="openRecruiterTriageModal()" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold text-sky-300 hover:text-white bg-sky-950/40 hover:bg-sky-900/60 border border-sky-500/30 transition flex items-center space-x-1 sm:space-x-1.5 shadow-sm" title="Analyze recruiter InMail and draft guardrailed reply">
-          <span>💬</span>
-          <span class="hidden sm:inline">InMail Assistant</span>
+      <div class="flex items-center space-x-1.5 sm:space-x-2.5 shrink-0">
+        <!-- Theme Mode Toggle (☀️ Light / 🌙 Dark) -->
+        <button id="btn-theme-toggle" onclick="toggleTheme()" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition flex items-center space-x-1 shadow-sm" title="Toggle Light / Dark Admin Dashboard Mode">
+          <span>☀️ Light</span>
         </button>
-        <button onclick="openProfileModal()" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-200 hover:text-white bg-slate-800 hover:bg-slate-700 border border-slate-700 transition flex items-center space-x-1 sm:space-x-1.5 shadow-sm">
-          <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
-          <span id="header-active-profile-name" class="max-w-[70px] sm:max-w-[120px] truncate">primary_user</span>
+
+        <button onclick="openRecruiterTriageModal()" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold text-sky-700 dark:text-sky-300 hover:text-sky-900 dark:hover:text-white bg-sky-50 dark:bg-sky-950/40 hover:bg-sky-100 dark:hover:bg-sky-900/60 border border-sky-200 dark:border-sky-500/30 transition flex items-center space-x-1 sm:space-x-1.5 shadow-sm" title="Analyze recruiter InMail and draft guardrailed reply">
+          <span>💬</span>
+          <span class="hidden sm:inline">InMail</span>
+        </button>
+        <button onclick="openProfileModal()" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition flex items-center space-x-1 sm:space-x-1.5 shadow-sm">
+          <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+          <span id="header-active-profile-name" class="max-w-[70px] sm:max-w-[110px] truncate">primary_user</span>
           <span class="text-slate-400 text-[11px]">⚙️</span>
         </button>
       </div>
@@ -129,117 +156,200 @@
   </header>
 
   <!-- Main Container -->
-  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 flex-1 w-full space-y-4 sm:space-y-6">
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 sm:py-6 flex-1 w-full space-y-5 sm:space-y-6">
 
-    <!-- Hero / Metrics Dashboard (Responsive 2/3/5 Grid) -->
-    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-4">
-      <div class="bg-slate-900/60 border border-slate-800/80 rounded-xl p-3 sm:p-4 flex flex-col justify-between shadow-sm">
-        <span class="text-xs text-slate-400 font-medium">Total Discovered</span>
-        <div class="flex items-baseline space-x-1.5 sm:space-x-2 mt-1 sm:mt-2">
-          <span class="text-xl sm:text-2xl font-bold text-white mono" id="stat-total">0</span>
-          <span class="text-[11px] sm:text-xs text-slate-500">jobs</span>
+    <!-- Top Metric KPI Overview Cards (Inspired by Reference Dashboards) -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+      <!-- Companies Card -->
+      <div class="bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 flex flex-col justify-between shadow-sm hover:shadow-md transition">
+        <div class="flex items-start justify-between">
+          <div>
+            <span class="text-xs uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400">Target Companies</span>
+            <div class="text-2xl sm:text-3xl font-extrabold text-slate-900 dark:text-white mt-1 mono" id="stat-kpi-companies">11</div>
+            <p class="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5">Priority Michigan &amp; Enterprise OEMs</p>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 flex items-center justify-center text-lg border border-blue-200/50 dark:border-blue-500/20">
+            🏢
+          </div>
+        </div>
+        <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs">
+          <button onclick="scrollToTargetCompanies()" class="text-blue-600 dark:text-blue-400 font-semibold hover:underline flex items-center space-x-1">
+            <span>Explore Target List</span>
+            <span>→</span>
+          </button>
+          <span class="text-slate-400 text-[11px]">perfil.json</span>
         </div>
       </div>
-      <div class="bg-slate-900/60 border border-slate-800/80 rounded-xl p-3 sm:p-4 flex flex-col justify-between shadow-sm">
-        <span class="text-xs text-slate-400 font-medium">AI Evaluated</span>
-        <div class="flex items-baseline space-x-1.5 sm:space-x-2 mt-1 sm:mt-2">
-          <span class="text-xl sm:text-2xl font-bold text-violet-400 mono" id="stat-evaluated">0</span>
-          <span class="text-[11px] sm:text-xs text-slate-500">processed</span>
+
+      <!-- Discovered Jobs Card -->
+      <div class="bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 flex flex-col justify-between shadow-sm hover:shadow-md transition">
+        <div class="flex items-start justify-between">
+          <div>
+            <span class="text-xs uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400">Discovered Roles</span>
+            <div class="text-2xl sm:text-3xl font-extrabold text-blue-600 dark:text-sky-400 mt-1 mono" id="stat-total">0</div>
+            <p class="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5">LinkedIn Scraping Window</p>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-sky-50 dark:bg-sky-950/40 text-sky-600 dark:text-sky-400 flex items-center justify-center text-lg border border-sky-200/50 dark:border-sky-500/20">
+            📋
+          </div>
+        </div>
+        <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs">
+          <button onclick="filterStatus('ALL')" class="text-sky-600 dark:text-sky-400 font-semibold hover:underline flex items-center space-x-1">
+            <span>View All Discovered</span>
+            <span>→</span>
+          </button>
+          <span class="text-slate-400 text-[11px]" id="stat-evaluated-sub"><span id="stat-evaluated">0</span> evaluated</span>
         </div>
       </div>
-      <div class="bg-slate-900/60 border border-emerald-500/20 bg-emerald-950/10 rounded-xl p-3 sm:p-4 flex flex-col justify-between shadow-sm">
-        <span class="text-xs text-emerald-400 font-medium">Matches (> 7.0)</span>
-        <div class="flex items-baseline space-x-1.5 sm:space-x-2 mt-1 sm:mt-2">
-          <span class="text-xl sm:text-2xl font-bold text-emerald-400 mono" id="stat-suitable">0</span>
-          <span class="text-[11px] sm:text-xs text-emerald-500/80">qualified</span>
+
+      <!-- AI Qualified Matches Card -->
+      <div class="bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 flex flex-col justify-between shadow-sm hover:shadow-md transition">
+        <div class="flex items-start justify-between">
+          <div>
+            <span class="text-xs uppercase tracking-wider font-semibold text-emerald-600 dark:text-emerald-400">AI Qualified (&gt; 7.0)</span>
+            <div class="text-2xl sm:text-3xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1 mono" id="stat-suitable">0</div>
+            <p class="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5">High-Confidence Technical Fit</p>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-lg border border-emerald-200/50 dark:border-emerald-500/20">
+            🎯
+          </div>
+        </div>
+        <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs">
+          <button onclick="filterStatus('SUITABLE')" class="text-emerald-600 dark:text-emerald-400 font-semibold hover:underline flex items-center space-x-1">
+            <span>View Qualified Matches</span>
+            <span>→</span>
+          </button>
+          <span class="text-emerald-600 dark:text-emerald-400 text-[11px] font-bold">Gate Passed</span>
         </div>
       </div>
-      <div class="bg-slate-900/60 border border-slate-800/80 rounded-xl p-3 sm:p-4 flex flex-col justify-between shadow-sm">
-        <span class="text-xs text-slate-400 font-medium">Applied</span>
-        <div class="flex items-baseline space-x-1.5 sm:space-x-2 mt-1 sm:mt-2">
-          <span class="text-xl sm:text-2xl font-bold text-sky-400 mono" id="stat-applied">0</span>
-          <span class="text-[11px] sm:text-xs text-slate-500">submitted</span>
+
+      <!-- Applications & Quota Card -->
+      <div class="bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 flex flex-col justify-between shadow-sm hover:shadow-md transition">
+        <div class="flex items-start justify-between">
+          <div>
+            <span class="text-xs uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400">Applications Today</span>
+            <div class="text-2xl sm:text-3xl font-extrabold text-amber-500 dark:text-amber-400 mt-1 mono" id="stat-today">0</div>
+            <p class="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5">Daily Quota (<span id="stat-applied">0</span> total applied)</p>
+          </div>
+          <div class="w-10 h-10 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 flex items-center justify-center text-lg border border-amber-200/50 dark:border-amber-500/20">
+            📝
+          </div>
         </div>
-      </div>
-      <div class="bg-slate-900/60 border border-slate-800/80 rounded-xl p-3 sm:p-4 flex flex-col justify-between col-span-2 sm:col-span-1 shadow-sm">
-        <span class="text-xs text-slate-400 font-medium">Daily Limit Today</span>
-        <div class="flex items-baseline space-x-1.5 sm:space-x-2 mt-1 sm:mt-2">
-          <span class="text-xl sm:text-2xl font-bold text-amber-400 mono" id="stat-today">0</span>
-          <span class="text-[11px] sm:text-xs text-slate-500">/ 20 cap</span>
+        <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs">
+          <button onclick="filterStatus('APPLIED')" class="text-amber-600 dark:text-amber-400 font-semibold hover:underline flex items-center space-x-1">
+            <span>View Submissions</span>
+            <span>→</span>
+          </button>
+          <span class="text-slate-400 text-[11px]">/ 20 Max Cap</span>
         </div>
       </div>
     </div>
 
-    <!-- Pipeline Conversion Funnel Widget (30-Day Target Conversion Tracker) -->
-    <div class="bg-slate-900/60 border border-slate-800/80 rounded-2xl p-3.5 sm:p-4 shadow-sm space-y-2.5">
-      <div class="flex items-center justify-between flex-wrap gap-2">
-        <div class="flex items-center space-x-2">
-          <span class="text-sm">🎯</span>
-          <span class="text-xs font-bold text-white uppercase tracking-wider">Candidate Pipeline Conversion Funnel (30-Day Sprint Target)</span>
+    <!-- Middle Split Section: Latest Target Companies & Current Progress (Images 1 & 4 inspired) -->
+    <div id="target-companies-section" class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+      <!-- Latest Target Companies (2 Cols on Desktop) -->
+      <div class="lg:col-span-2 bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm space-y-3.5">
+        <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+          <div class="flex items-center space-x-2">
+            <span class="text-base">🏢</span>
+            <div>
+              <h3 class="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wider">Latest Target Employers</h3>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">Curated automotive, industrial automation, and enterprise leaders</p>
+            </div>
+          </div>
+          <button onclick="openProfileModal()" class="text-xs text-blue-600 dark:text-sky-400 hover:underline font-semibold flex items-center space-x-1">
+            <span>Manage Targets</span>
+            <span>⚙️</span>
+          </button>
         </div>
-        <div class="flex items-center space-x-3 text-[11px] text-slate-400">
-          <span>AI Gate Pass: <strong id="funnel-pass-rate" class="text-emerald-400 font-mono">0%</strong></span>
-          <span class="text-slate-600">•</span>
-          <span>Application: <strong id="funnel-apply-rate" class="text-sky-400 font-mono">0%</strong></span>
-          <span class="text-slate-600">•</span>
-          <span>Recruiter Reply: <strong id="funnel-reply-rate" class="text-amber-400 font-mono">0%</strong></span>
+
+        <div id="target-companies-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-2.5">
+          <!-- Dynamically populated by renderTargetCompanies() -->
         </div>
       </div>
 
-      <!-- Funnel Bar Progression -->
-      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
-        <div class="bg-slate-950/70 p-2.5 rounded-xl border border-slate-800 flex items-center justify-between">
-          <div>
-            <span class="text-[11px] text-slate-400 block">1. Discovered</span>
-            <span id="funnel-discovered" class="text-base font-bold text-white font-mono">0</span>
+      <!-- Current Progress & Funnel (1 Col on Desktop) -->
+      <div class="bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 rounded-2xl p-4 sm:p-5 shadow-sm flex flex-col justify-between space-y-4">
+        <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+          <div class="flex items-center space-x-2">
+            <span class="text-base">📈</span>
+            <h3 class="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wider">Current Progress</h3>
           </div>
-          <span class="text-slate-500 text-[11px] font-semibold">100%</span>
+          <span class="text-[11px] font-mono text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-2 py-0.5 rounded-full border border-emerald-200 dark:border-emerald-500/20 font-bold">Live</span>
         </div>
-        <div class="bg-slate-950/70 p-2.5 rounded-xl border border-emerald-500/20 flex items-center justify-between">
+
+        <!-- Progress Metrics Rows -->
+        <div class="space-y-3 text-xs flex-1">
           <div>
-            <span class="text-[11px] text-emerald-400 block">2. Qualified (> 7.0)</span>
-            <span id="funnel-suitable" class="text-base font-bold text-emerald-400 font-mono">0</span>
+            <div class="flex justify-between items-center mb-1">
+              <span class="text-slate-600 dark:text-slate-400 font-medium">Daily Application Quota</span>
+              <span id="progress-quota-text" class="font-bold text-slate-900 dark:text-white font-mono">0 / 20</span>
+            </div>
+            <div class="w-full bg-slate-100 dark:bg-slate-800 h-2 rounded-full overflow-hidden">
+              <div id="progress-quota-bar" class="bg-blue-600 h-2 rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
           </div>
-          <span id="funnel-pass-badge" class="text-emerald-400 text-[11px] font-semibold font-mono">0%</span>
+
+          <div>
+            <div class="flex justify-between items-center mb-1">
+              <span class="text-slate-600 dark:text-slate-400 font-medium">AI Match Rate (&gt; 7.0 Gate)</span>
+              <span id="progress-pass-text" class="font-bold text-emerald-600 dark:text-emerald-400 font-mono">100%</span>
+            </div>
+            <div class="w-full bg-slate-100 dark:bg-slate-800 h-2 rounded-full overflow-hidden">
+              <div id="progress-pass-bar" class="bg-emerald-500 h-2 rounded-full transition-all duration-500" style="width: 100%"></div>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex justify-between items-center mb-1">
+              <span class="text-slate-600 dark:text-slate-400 font-medium">Location Compliance (MI / Remote)</span>
+              <span class="font-bold text-sky-600 dark:text-sky-400 font-mono">100% Strict</span>
+            </div>
+            <div class="w-full bg-slate-100 dark:bg-slate-800 h-2 rounded-full overflow-hidden">
+              <div class="bg-sky-500 h-2 rounded-full" style="width: 100%"></div>
+            </div>
+          </div>
+
+          <div>
+            <div class="flex justify-between items-center mb-1">
+              <span class="text-slate-600 dark:text-slate-400 font-medium">Recruiter Replies / Conversion</span>
+              <span id="progress-reply-text" class="font-bold text-amber-500 dark:text-amber-400 font-mono">0%</span>
+            </div>
+            <div class="w-full bg-slate-100 dark:bg-slate-800 h-2 rounded-full overflow-hidden">
+              <div id="progress-reply-bar" class="bg-amber-500 h-2 rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+          </div>
         </div>
-        <div class="bg-slate-950/70 p-2.5 rounded-xl border border-sky-500/20 flex items-center justify-between">
-          <div>
-            <span class="text-[11px] text-sky-400 block">3. Applied</span>
-            <span id="funnel-applied" class="text-base font-bold text-sky-400 font-mono">0</span>
-          </div>
-          <span id="funnel-apply-badge" class="text-sky-400 text-[11px] font-semibold font-mono">0%</span>
-        </div>
-        <div class="bg-slate-950/70 p-2.5 rounded-xl border border-amber-500/20 flex items-center justify-between">
-          <div>
-            <span class="text-[11px] text-amber-400 block">4. Recruiter Replies</span>
-            <span id="funnel-replies" class="text-base font-bold text-amber-400 font-mono">0</span>
-          </div>
-          <span id="funnel-reply-badge" class="text-amber-400 text-[11px] font-semibold font-mono">0%</span>
+
+        <div class="pt-2 border-t border-slate-100 dark:border-slate-800 text-[11px] text-slate-500 dark:text-slate-400 flex items-center justify-between">
+          <span>Lookback: <strong class="text-slate-800 dark:text-white" id="progress-window-text">7 Days</strong></span>
+          <span class="text-emerald-600 dark:text-emerald-400 font-semibold">Qwen 3.5 Vulkan GPU</span>
         </div>
       </div>
     </div>
-    <div class="bg-slate-900/80 border border-slate-800 rounded-2xl shadow-lg overflow-hidden transition-all duration-200">
-      <!-- Main Toolbar Row (Slim & Compact) -->
+
+    <!-- Opportunity Sprint Toolbar & Collapsible Terminal -->
+    <div class="bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden transition-all duration-200">
       <div class="p-3 sm:p-4 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
         <div class="flex items-center space-x-2.5">
           <span class="text-lg">⚡</span>
           <div>
             <div class="flex items-center space-x-2">
-              <span class="font-bold text-sm text-white">Opportunity Sprint</span>
-              <span id="sprint-status-badge" class="text-[11px] px-2.5 py-0.5 rounded-full bg-slate-800 text-slate-400 border border-slate-700">Idle</span>
+              <span class="font-bold text-sm text-slate-900 dark:text-white">Opportunity Sprint</span>
+              <span id="sprint-status-badge" class="text-[11px] px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700">Idle</span>
             </div>
-            <p class="text-[11px] text-slate-400 hidden sm:block">Automated candidate matching &amp; pre-submission ATS resume tailoring</p>
+            <p class="text-[11px] text-slate-500 dark:text-slate-400 hidden sm:block">Automated candidate matching &amp; pre-submission ATS resume tailoring</p>
           </div>
         </div>
 
         <div class="flex items-center flex-wrap sm:flex-nowrap gap-2 self-end sm:self-auto w-full sm:w-auto">
           <!-- Timeframe Selector Pill (7d default, 15d, 30d) -->
-          <div class="flex items-center space-x-1.5 bg-slate-800/90 border border-slate-700 rounded-xl px-2.5 py-1.5 shadow-inner">
+          <div class="flex items-center space-x-1.5 bg-slate-50 dark:bg-slate-800/90 border border-slate-200 dark:border-slate-700 rounded-xl px-2.5 py-1.5 shadow-inner">
             <span class="text-slate-400 text-xs">📅</span>
-            <select id="sprint-timeframe-select" onchange="syncTimeframe(this.value)" class="bg-transparent text-slate-200 text-xs font-medium focus:outline-none cursor-pointer" title="Job Posting Timeframe Window">
-              <option value="7" selected class="bg-slate-900 text-white">7 Days (Default)</option>
-              <option value="15" class="bg-slate-900 text-white">15 Days</option>
-              <option value="30" class="bg-slate-900 text-white">30 Days (New Users)</option>
+            <select id="sprint-timeframe-select" onchange="syncTimeframe(this.value)" class="bg-transparent text-slate-700 dark:text-slate-200 text-xs font-medium focus:outline-none cursor-pointer" title="Job Posting Timeframe Window">
+              <option value="7" selected class="bg-white dark:bg-slate-900 text-slate-900 dark:text-white">7 Days (Default)</option>
+              <option value="15" class="bg-white dark:bg-slate-900 text-slate-900 dark:text-white">15 Days</option>
+              <option value="30" class="bg-white dark:bg-slate-900 text-slate-900 dark:text-white">30 Days (Expanded)</option>
             </select>
           </div>
 
@@ -248,15 +358,15 @@
             <span>Run AI Sprint</span>
           </button>
 
-          <button id="btn-stop-sprint" onclick="stopSprint()" class="hidden flex-1 sm:flex-none px-3.5 py-2 rounded-xl bg-red-600/20 hover:bg-red-600/30 text-red-400 border border-red-500/30 font-medium text-xs transition">
+          <button id="btn-stop-sprint" onclick="stopSprint()" class="hidden flex-1 sm:flex-none px-3.5 py-2 rounded-xl bg-rose-50 dark:bg-red-600/20 hover:bg-rose-100 dark:hover:bg-red-600/30 text-rose-600 dark:text-red-400 border border-rose-200 dark:border-red-500/30 font-medium text-xs transition">
             Stop
           </button>
 
-          <button onclick="openSprintConfigModal()" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-medium text-xs border border-slate-700 transition" title="Sprint Parameters &amp; Timeframe Modal">
+          <button onclick="openSprintConfigModal()" class="px-2.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-medium text-xs border border-slate-200 dark:border-slate-700 transition" title="Sprint Parameters &amp; Timeframe Modal">
             ⚙️
           </button>
 
-          <button onclick="toggleSprintMenu()" id="btn-toggle-sprint-menu" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-medium text-xs border border-slate-700 transition flex items-center space-x-1.5" title="Expand sprint settings and live terminal logs">
+          <button onclick="toggleSprintMenu()" id="btn-toggle-sprint-menu" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-medium text-xs border border-slate-200 dark:border-slate-700 transition flex items-center space-x-1.5" title="Expand sprint settings and live terminal logs">
             <span>Terminal</span>
             <span id="sprint-menu-chevron" class="text-[10px] transition-transform duration-200">▾</span>
           </button>
@@ -264,38 +374,38 @@
       </div>
 
       <!-- Collapsible Settings & Logs Drawer -->
-      <div id="sprint-expanded-menu" class="hidden border-t border-slate-800/80 bg-slate-950/70 p-4 space-y-4">
+      <div id="sprint-expanded-menu" class="hidden border-t border-slate-200 dark:border-slate-800/80 bg-slate-50 dark:bg-slate-950/70 p-4 space-y-4">
         <div class="grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs">
-          <div class="bg-slate-900/60 p-3 rounded-xl border border-slate-800 space-y-1">
-            <span class="text-slate-400 font-medium">Batch Limit:</span>
+          <div class="bg-white dark:bg-slate-900/60 p-3 rounded-xl border border-slate-200 dark:border-slate-800 space-y-1 shadow-sm">
+            <span class="text-slate-500 dark:text-slate-400 font-medium">Batch Limit:</span>
             <div class="flex items-center space-x-2 pt-1">
-              <input type="number" id="sprint-max-jobs" value="15" min="1" max="50" class="w-20 bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1 text-white font-mono text-xs focus:outline-none focus:border-emerald-500">
+              <input type="number" id="sprint-max-jobs" value="15" min="1" max="50" class="w-20 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-2.5 py-1 text-slate-800 dark:text-white font-mono text-xs focus:outline-none focus:border-emerald-500">
               <span class="text-slate-500 text-[11px]">max roles</span>
             </div>
           </div>
-          <div class="bg-slate-900/60 p-3 rounded-xl border border-slate-800 space-y-1">
-            <span class="text-slate-400 font-medium">Timeframe Window:</span>
+          <div class="bg-white dark:bg-slate-900/60 p-3 rounded-xl border border-slate-200 dark:border-slate-800 space-y-1 shadow-sm">
+            <span class="text-slate-500 dark:text-slate-400 font-medium">Timeframe Window:</span>
             <div class="pt-1">
-              <select id="sprint-drawer-timeframe" onchange="syncTimeframe(this.value)" class="w-full bg-slate-800 border border-slate-700 rounded-lg px-2 py-1 text-white text-xs focus:outline-none focus:border-emerald-500">
+              <select id="sprint-drawer-timeframe" onchange="syncTimeframe(this.value)" class="w-full bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-lg px-2 py-1 text-slate-800 dark:text-white text-xs focus:outline-none focus:border-emerald-500">
                 <option value="7" selected>Past 7 Days (Default)</option>
                 <option value="15">Past 15 Days</option>
                 <option value="30">Past 30 Days (Expanded)</option>
               </select>
             </div>
           </div>
-          <div class="bg-slate-900/60 p-3 rounded-xl border border-slate-800 space-y-1">
-            <span class="text-slate-400 font-medium">Execution Engine:</span>
-            <p class="text-slate-200 font-mono text-[11px] pt-1">Qwen 3.5 9B (Vulkan GPU)</p>
+          <div class="bg-white dark:bg-slate-900/60 p-3 rounded-xl border border-slate-200 dark:border-slate-800 space-y-1 shadow-sm">
+            <span class="text-slate-500 dark:text-slate-400 font-medium">Execution Engine:</span>
+            <p class="text-slate-800 dark:text-slate-200 font-mono text-[11px] pt-1">Qwen 3.5 9B (Vulkan GPU)</p>
             <p class="text-slate-500 text-[10px]">Gate: Score &gt; 7.0 for tailoring</p>
           </div>
-          <div class="bg-slate-900/60 p-3 rounded-xl border border-slate-800 space-y-1">
-            <span class="text-slate-400 font-medium">Advanced Controls:</span>
+          <div class="bg-white dark:bg-slate-900/60 p-3 rounded-xl border border-slate-200 dark:border-slate-800 space-y-1 shadow-sm">
+            <span class="text-slate-500 dark:text-slate-400 font-medium">Advanced Controls:</span>
             <div class="pt-1 flex flex-col space-y-1">
-              <button onclick="openSprintConfigModal()" class="text-xs text-sky-400 hover:text-sky-300 font-medium flex items-center space-x-1">
+              <button onclick="openSprintConfigModal()" class="text-xs text-blue-600 dark:text-sky-400 hover:underline font-medium flex items-center space-x-1">
                 <span>⚙️</span>
                 <span>Sprint Config Modal</span>
               </button>
-              <button onclick="openProfileModal()" class="text-xs text-slate-400 hover:text-slate-300 font-medium flex items-center space-x-1">
+              <button onclick="openProfileModal()" class="text-xs text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-300 font-medium flex items-center space-x-1">
                 <span>👤</span>
                 <span>Profile &amp; Tags</span>
               </button>
@@ -305,33 +415,33 @@
 
         <!-- Collapsible Live Terminal Logs -->
         <div class="space-y-1.5 pt-1">
-          <div class="flex items-center justify-between text-xs text-slate-400">
+          <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
             <span class="mono text-[11px]">Sprint Terminal Output (Qwen 3.5 &amp; LinkedIn MCP)</span>
             <div class="flex items-center space-x-2">
-              <span class="text-[10px] text-slate-500">Auto-clears on new run</span>
-              <button onclick="clearSprintLogs()" class="hover:text-slate-200 text-[11px]">Clear Logs</button>
+              <span class="text-[10px] text-slate-400">Auto-clears on new run</span>
+              <button onclick="clearSprintLogs()" class="hover:text-slate-800 dark:hover:text-slate-200 text-[11px]">Clear Logs</button>
             </div>
           </div>
-          <pre id="terminal-output" class="mono text-xs text-emerald-400/90 h-44 overflow-y-auto space-y-1 select-text bg-slate-950 p-3 rounded-xl border border-slate-800"></pre>
+          <pre id="terminal-output" class="mono text-xs text-emerald-600 dark:text-emerald-400/90 h-44 overflow-y-auto space-y-1 select-text bg-slate-900 text-emerald-400 p-3 rounded-xl border border-slate-200 dark:border-slate-800"></pre>
         </div>
       </div>
     </div>
 
     <!-- Post-Sprint Missing Tag Analytics Card (FR-TH-03) -->
-    <div id="analytics-container" class="hidden bg-gradient-to-r from-slate-900 via-slate-900/95 to-slate-900 border border-slate-800 rounded-2xl p-5 shadow-xl space-y-3">
-      <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 border-b border-slate-800/80 pb-3">
+    <div id="analytics-container" class="hidden bg-gradient-to-r from-amber-500/5 via-slate-50 to-slate-100 dark:from-slate-900 dark:via-slate-900/95 dark:to-slate-900 border border-amber-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm space-y-3">
+      <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 border-b border-slate-200 dark:border-slate-800/80 pb-3">
         <div class="space-y-0.5">
           <div class="flex items-center space-x-2">
             <span class="text-base">📊</span>
-            <h3 class="text-sm font-bold text-white">Post-Sprint Missing Tag Analytics</h3>
-            <span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-amber-500/10 text-amber-300 border border-amber-500/20">Gate: Score &le; 7.0 Filtered</span>
+            <h3 class="text-sm font-bold text-slate-900 dark:text-white">Post-Sprint Missing Tag Analytics</h3>
+            <span class="px-2 py-0.5 rounded text-[10px] font-semibold bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-500/20">Gate: Score &le; 7.0 Filtered</span>
           </div>
-          <p class="text-xs text-slate-400" id="analytics-summary-text">
+          <p class="text-xs text-slate-500 dark:text-slate-400" id="analytics-summary-text">
             Identifies top missing keywords across filtered roles to boost future qualification scores.
           </p>
         </div>
         <div class="flex items-center space-x-2">
-          <button id="btn-add-all-analytics-tags" onclick="addAllAnalyticsTags()" class="px-3 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 text-xs font-semibold transition flex items-center space-x-1.5 shadow-sm">
+          <button id="btn-add-all-analytics-tags" onclick="addAllAnalyticsTags()" class="px-3 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-800 dark:text-amber-300 border border-amber-500/40 text-xs font-semibold transition flex items-center space-x-1.5 shadow-sm">
             <span>➕</span>
             <span id="btn-add-all-analytics-text">Add All Top Tags to Profile</span>
           </button>
@@ -342,63 +452,101 @@
       <div id="analytics-tags-badges" class="flex flex-wrap gap-2 pt-1">
         <!-- Injected dynamically -->
       </div>
-      <div id="analytics-feedback" class="text-xs text-emerald-400 font-medium hidden"></div>
+      <div id="analytics-feedback" class="text-xs text-emerald-600 dark:text-emerald-400 font-medium hidden"></div>
     </div>
 
-    <!-- Filter & Search Tabs -->
-    <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-2">
-      <!-- Horizontally Scrollable Filter Tabs -->
+    <!-- LATEST JOBS Section (Inspired by Images 2 & 3 Data Table & Cards) -->
+    <div id="jobs-section-anchor" class="space-y-4">
+      <!-- Section Header with View Mode Switcher -->
+      <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 border-b border-slate-200 dark:border-slate-800 pb-3">
+        <div class="flex items-center space-x-3">
+          <div class="flex items-center space-x-2">
+            <span class="text-lg">💼</span>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900 dark:text-white tracking-tight">LATEST JOBS</h2>
+          </div>
+
+          <!-- View Mode Switcher Pills (Card View vs Table View) -->
+          <div class="bg-slate-100 dark:bg-slate-900 p-1 rounded-xl border border-slate-200 dark:border-slate-800 flex items-center space-x-1 shadow-inner">
+            <button onclick="switchViewMode('cards')" id="btn-view-cards" class="px-2.5 py-1 rounded-lg text-xs font-semibold transition flex items-center space-x-1.5 bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm">
+              <span>📇</span>
+              <span class="hidden sm:inline">Cards</span>
+            </button>
+            <button onclick="switchViewMode('table')" id="btn-view-table" class="px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition flex items-center space-x-1.5">
+              <span>📋</span>
+              <span class="hidden sm:inline">Table</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Controls: Entries Per Page, Search Box & Actions -->
+        <div class="flex items-center flex-wrap sm:flex-nowrap gap-2">
+          <!-- Entries selector for table mode -->
+          <div id="table-entries-wrapper" class="hidden items-center space-x-1.5 text-xs text-slate-500 dark:text-slate-400">
+            <span>Show</span>
+            <select id="table-page-size-select" onchange="changeTablePageSize(this.value)" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg px-2 py-1.5 text-xs text-slate-800 dark:text-slate-200 focus:outline-none cursor-pointer">
+              <option value="10" selected>10</option>
+              <option value="25">25</option>
+              <option value="50">50</option>
+            </select>
+            <span class="hidden sm:inline">entries</span>
+          </div>
+
+          <div class="relative flex-1 sm:w-60">
+            <input type="text" id="filter-search" oninput="renderJobs()" placeholder="Search position or company..." class="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs rounded-xl pl-8 pr-3 py-2 text-slate-800 dark:text-slate-200 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-emerald-500 shadow-sm">
+            <span class="absolute left-2.5 top-2.5 text-slate-400 text-xs">🔍</span>
+          </div>
+
+          <button onclick="toggleExpandAllCards()" id="btn-toggle-expand-all" class="px-3 py-2 rounded-xl bg-white dark:bg-slate-900 hover:bg-slate-50 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-800 text-xs font-medium transition shrink-0 flex items-center space-x-1 shadow-sm" title="Expand or collapse all AI match evaluations">
+            <span id="expand-all-icon">↕️</span>
+            <span class="hidden sm:inline" id="expand-all-text">Toggle Details</span>
+          </button>
+          <button onclick="clearMatchedJobsUI()" class="px-3 py-2 rounded-xl bg-white dark:bg-slate-900 hover:bg-rose-50 dark:hover:bg-red-950/40 text-slate-600 dark:text-slate-400 hover:text-red-600 dark:hover:text-red-400 border border-slate-200 dark:border-slate-800 hover:border-red-300 dark:hover:border-red-500/30 text-xs font-medium transition whitespace-nowrap flex items-center space-x-1 shrink-0 shadow-sm" title="Clean all matched and filtered results (starred favorites are protected)">
+            <span>🗑️</span>
+            <span class="hidden sm:inline">Clean</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Filter Tabs Row (Horizontally Scrollable) -->
       <div class="flex items-center space-x-2 overflow-x-auto pb-1 sm:pb-0 scrollbar-none -mx-4 px-4 sm:mx-0 sm:px-0">
-        <button onclick="filterStatus('SUITABLE')" class="tab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 transition shadow-sm" data-status="SUITABLE">
-          Suitable (<span id="count-tab-suitable">0</span>)
+        <button onclick="filterStatus('SUITABLE')" class="tab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-300 dark:border-emerald-500/30 transition shadow-sm" data-status="SUITABLE">
+          Qualified (<span id="count-tab-suitable">0</span>)
         </button>
-        <button onclick="filterStatus('FAVORITES')" class="tab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-white bg-slate-900 border border-slate-800 transition flex items-center space-x-1" data-status="FAVORITES">
+        <button onclick="filterStatus('FAVORITES')" class="tab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 transition flex items-center space-x-1 shadow-sm" data-status="FAVORITES">
           <span>⭐ Favorites</span>
           <span>(<span id="count-tab-favorites">0</span>)</span>
         </button>
-        <button onclick="filterStatus('ALL')" class="tab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-white bg-slate-900 border border-slate-800 transition" data-status="ALL">
+        <button onclick="filterStatus('ALL')" class="tab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 transition shadow-sm" data-status="ALL">
           All (<span id="count-tab-all">0</span>)
         </button>
-        <button onclick="filterStatus('APPLIED')" class="tab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-white bg-slate-900 border border-slate-800 transition" data-status="APPLIED">
+        <button onclick="filterStatus('APPLIED')" class="tab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 transition shadow-sm" data-status="APPLIED">
           Applied (<span id="count-tab-applied">0</span>)
         </button>
-        <button onclick="filterStatus('REJECTED')" class="tab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-400 hover:text-white bg-slate-900 border border-slate-800 transition" data-status="REJECTED">
+        <button onclick="filterStatus('REJECTED')" class="tab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 transition shadow-sm" data-status="REJECTED">
           Filtered (<span id="count-tab-rejected">0</span>)
         </button>
       </div>
 
-      <div class="flex items-center space-x-2 w-full sm:w-auto">
-        <input type="text" id="filter-search" oninput="renderJobs()" placeholder="Search title or company..." class="flex-1 sm:w-60 bg-slate-900 border border-slate-800 text-xs rounded-xl px-3 py-2 text-slate-200 placeholder-slate-500 focus:outline-none focus:border-emerald-500">
-        <button onclick="toggleExpandAllCards()" id="btn-toggle-expand-all" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-800 text-xs font-medium transition shrink-0 flex items-center space-x-1" title="Expand or collapse all AI match evaluations">
-          <span id="expand-all-icon">↕️</span>
-          <span class="hidden sm:inline" id="expand-all-text">Toggle Details</span>
-        </button>
-        <button onclick="clearMatchedJobsUI()" class="px-3 py-2 rounded-xl bg-slate-900 hover:bg-red-950/40 text-slate-400 hover:text-red-400 border border-slate-800 hover:border-red-500/30 text-xs font-medium transition whitespace-nowrap flex items-center space-x-1 shrink-0" title="Clean all matched and filtered results (starred favorites are protected)">
-          <span>🗑️</span>
-          <span class="hidden sm:inline">Clean Results</span>
+      <!-- Container: Renders either Card Grid or Table -->
+      <div id="jobs-container" class="space-y-4">
+        <!-- Injected by JavaScript -->
+      </div>
+
+      <div id="no-jobs" class="hidden text-center py-16 border border-dashed border-slate-300 dark:border-slate-800 rounded-2xl bg-white dark:bg-slate-900/40">
+        <p class="text-slate-500 dark:text-slate-400 text-sm">No jobs match the current filter.</p>
+        <button onclick="triggerSprint()" class="mt-3 px-4 py-2 rounded-lg bg-emerald-600 text-white text-xs font-medium hover:bg-emerald-500 shadow-md">
+          Run Sprint to Find Jobs
         </button>
       </div>
-    </div>
-
-    <!-- Jobs Cards / List -->
-    <div id="jobs-container" class="grid grid-cols-1 gap-4">
-      <!-- Injected by JavaScript -->
-    </div>
-
-    <div id="no-jobs" class="hidden text-center py-16 border border-dashed border-slate-800 rounded-2xl">
-      <p class="text-slate-400 text-sm">No jobs match the current filter.</p>
-      <button onclick="triggerSprint()" class="mt-3 px-4 py-2 rounded-lg bg-emerald-600 text-white text-xs font-medium hover:bg-emerald-500">
-        Run Sprint to Find Jobs
-      </button>
     </div>
 
   </main>
 
   <!-- Sprint Configuration & Parameters Modal -->
-  <div id="sprint-config-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 sm:p-4">
-    <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
+  <div id="sprint-config-modal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
       <!-- Modal Header -->
-      <div class="p-4 sm:p-5 border-b border-slate-800 flex items-center justify-between bg-slate-900/90 shrink-0">
+      <div class="p-4 sm:p-5 border-b border-slate-800 flex items-center justify-between bg-white dark:bg-slate-900/90 border-b border-slate-200 dark:border-slate-800 shrink-0">
         <div class="flex items-center space-x-3">
           <div class="w-9 h-9 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400 font-bold shrink-0">
             ⚡
@@ -416,7 +564,7 @@
       <!-- Modal Body -->
       <div class="p-4 sm:p-6 overflow-y-auto space-y-4 text-xs flex-1">
         <!-- Timeframe Selector Options -->
-        <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-2.5">
+        <div class="bg-slate-50 dark:bg-slate-950 p-4 rounded-xl border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 space-y-2.5">
           <label class="font-bold text-white flex items-center space-x-1.5">
             <span>📅</span>
             <span>Posting Publication Timeframe (Lookback Window)</span>
@@ -441,7 +589,7 @@
         </div>
 
         <!-- Batch Limit -->
-        <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 flex items-center justify-between">
+        <div class="bg-slate-50 dark:bg-slate-950 p-4 rounded-xl border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 flex items-center justify-between">
           <div>
             <span class="font-bold text-white">Batch Evaluation Limit</span>
             <p class="text-slate-400 text-[11px]">Maximum jobs to discover and evaluate in this sprint</p>
@@ -453,7 +601,7 @@
         </div>
 
         <!-- Log Clearing Behavior Notice -->
-        <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800/80 flex items-start space-x-2.5 text-slate-400">
+        <div class="bg-slate-50 dark:bg-slate-950 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200/80 flex items-start space-x-2.5 text-slate-400">
           <span class="text-base text-sky-400">🧹</span>
           <div class="text-[11px] leading-relaxed">
             <span class="text-slate-200 font-medium">Automatic Log Reset:</span>
@@ -463,7 +611,7 @@
       </div>
 
       <!-- Modal Footer -->
-      <div class="p-3.5 sm:p-4 bg-slate-950 border-t border-slate-800 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 shrink-0">
+      <div class="p-3.5 sm:p-4 bg-slate-50 dark:bg-slate-950 border-t border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 shrink-0">
         <button onclick="clearSprintLogs()" class="text-xs text-slate-400 hover:text-slate-200 transition py-1 text-center sm:text-left">
           🧹 Clear Logs Now
         </button>
@@ -480,8 +628,8 @@
   </div>
 
   <!-- Pitch / Cover Letter Modal -->
-  <div id="pitch-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
-    <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-3xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+  <div id="pitch-modal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-3xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
       <div class="p-5 border-b border-slate-800 flex items-center justify-between">
         <div>
           <h3 class="text-base font-bold text-white" id="modal-title">Tailored Application Package</h3>
@@ -493,7 +641,7 @@
       </div>
       <div class="p-6 overflow-y-auto space-y-6 flex-1 text-xs">
         <!-- FR-TH-02: Pre-Submission Tailored Resume Section -->
-        <div id="modal-tailored-resume-section" class="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-2 hidden">
+        <div id="modal-tailored-resume-section" class="bg-slate-50 dark:bg-slate-950 p-4 rounded-xl border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 space-y-2 hidden">
           <div class="flex items-center justify-between flex-wrap gap-2">
             <div>
               <span class="font-bold text-amber-400 uppercase tracking-wider block flex items-center space-x-1.5">
@@ -518,7 +666,7 @@
             <span class="font-bold text-emerald-400 uppercase tracking-wider">Tailored Cover Letter</span>
             <button onclick="copyToClipboard('modal-cover-letter')" class="text-xs text-slate-400 hover:text-white bg-slate-800 px-2.5 py-1 rounded border border-slate-700">Copy</button>
           </div>
-          <div id="modal-cover-letter" class="bg-slate-950 p-4 rounded-xl border border-slate-800 whitespace-pre-wrap leading-relaxed text-slate-300 select-text"></div>
+          <div id="modal-cover-letter" class="bg-slate-50 dark:bg-slate-950 p-4 rounded-xl border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 whitespace-pre-wrap leading-relaxed text-slate-300 select-text"></div>
         </div>
 
         <div>
@@ -526,7 +674,7 @@
             <span class="font-bold text-sky-400 uppercase tracking-wider">LinkedIn Recruiter Direct Message</span>
             <button onclick="copyToClipboard('modal-recruiter-msg')" class="text-xs text-slate-400 hover:text-white bg-slate-800 px-2.5 py-1 rounded border border-slate-700">Copy</button>
           </div>
-          <div id="modal-recruiter-msg" class="bg-slate-950 p-4 rounded-xl border border-slate-800 whitespace-pre-wrap leading-relaxed text-slate-300 select-text"></div>
+          <div id="modal-recruiter-msg" class="bg-slate-50 dark:bg-slate-950 p-4 rounded-xl border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 whitespace-pre-wrap leading-relaxed text-slate-300 select-text"></div>
         </div>
 
         <div>
@@ -540,7 +688,7 @@
               <button onclick="copyToClipboard('modal-conn-note')" class="text-xs text-slate-400 hover:text-white bg-slate-800 px-2.5 py-1 rounded border border-slate-700">Copy</button>
             </div>
           </div>
-          <div id="modal-conn-note" class="bg-slate-950 p-3.5 rounded-xl border border-slate-800 leading-relaxed text-slate-300 select-text font-mono text-[11px]"></div>
+          <div id="modal-conn-note" class="bg-slate-50 dark:bg-slate-950 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 leading-relaxed text-slate-300 select-text font-mono text-[11px]"></div>
         </div>
 
         <div>
@@ -548,7 +696,7 @@
           <ul id="modal-selling-points" class="list-disc list-inside space-y-1 text-slate-300"></ul>
         </div>
       </div>
-      <div class="p-3.5 sm:p-4 bg-slate-950 border-t border-slate-800 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 shrink-0">
+      <div class="p-3.5 sm:p-4 bg-slate-50 dark:bg-slate-950 border-t border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 shrink-0">
         <button id="modal-mark-replied" onclick="recordActiveJobReply()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/30 font-medium text-xs transition flex items-center justify-center space-x-1.5">
           <span>💬</span>
           <span>Mark Recruiter Replied</span>
@@ -604,21 +752,21 @@
         <!-- Triage Results Output Container -->
         <div id="triage-results-box" class="hidden space-y-3 pt-2 border-t border-slate-800">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800 space-y-1">
+            <div class="bg-slate-50 dark:bg-slate-950 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 space-y-1">
               <span class="text-slate-400 text-[11px] font-medium uppercase tracking-wider">Intent Evaluation</span>
               <div class="flex items-center space-x-2 pt-0.5">
                 <span id="triage-intent-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/10 text-emerald-300 border border-emerald-500/30">High-Intent Screening Call</span>
                 <span id="triage-intent-score" class="text-slate-400 font-mono text-xs">9 / 10</span>
               </div>
             </div>
-            <div class="bg-slate-950 p-3.5 rounded-xl border border-slate-800 space-y-1">
+            <div class="bg-slate-50 dark:bg-slate-950 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 space-y-1">
               <span class="text-slate-400 text-[11px] font-medium uppercase tracking-wider">Candidate Constraints Check</span>
               <div id="triage-compliance-status" class="pt-0.5 flex flex-wrap gap-1"></div>
             </div>
           </div>
 
           <!-- Drafted Guardrailed Response -->
-          <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-2">
+          <div class="bg-slate-50 dark:bg-slate-950 p-4 rounded-xl border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 space-y-2">
             <div class="flex items-center justify-between">
               <span class="font-bold text-sky-400 uppercase tracking-wider flex items-center space-x-1">
                 <span>✍️</span>
@@ -632,7 +780,7 @@
       </div>
 
       <!-- Modal Footer -->
-      <div class="p-4 bg-slate-950 border-t border-slate-800 flex justify-end">
+      <div class="p-4 bg-slate-50 dark:bg-slate-950 border-t border-slate-200 dark:border-slate-800 flex justify-end">
         <button onclick="closeRecruiterTriageModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium border border-slate-700 transition">
           Close
         </button>
@@ -677,7 +825,7 @@
       <div class="p-6 overflow-y-auto space-y-5 flex-1 text-xs">
         
         <!-- Section 1: Work Preferences & Search Location Targeting -->
-        <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-4">
+        <div class="bg-slate-50 dark:bg-slate-950 p-4 rounded-xl border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 space-y-4">
           <div class="flex items-center justify-between border-b border-slate-800/80 pb-2">
             <h4 class="font-bold text-sm text-emerald-400 flex items-center space-x-2">
               <span>📍</span>
@@ -741,7 +889,7 @@
         </div>
 
         <!-- Section 2: Job Search Tags Engine -->
-        <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-3">
+        <div class="bg-slate-50 dark:bg-slate-950 p-4 rounded-xl border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 space-y-3">
           <div class="flex items-center justify-between border-b border-slate-800/80 pb-2">
             <h4 class="font-bold text-sm text-sky-400 flex items-center space-x-2">
               <span>🏷️</span>
@@ -763,7 +911,7 @@
         </div>
 
         <!-- Section 3: Candidate Metadata & Resume Attachment -->
-        <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-3">
+        <div class="bg-slate-50 dark:bg-slate-950 p-4 rounded-xl border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 space-y-3">
           <div class="flex items-center justify-between border-b border-slate-800/80 pb-2">
             <h4 class="font-bold text-sm text-violet-400 flex items-center space-x-2">
               <span>📄</span>
@@ -887,7 +1035,7 @@
       </div>
 
       <!-- Modal Footer -->
-      <div class="p-3.5 sm:p-4 bg-slate-950 border-t border-slate-800 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 shrink-0">
+      <div class="p-3.5 sm:p-4 bg-slate-50 dark:bg-slate-950 border-t border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 shrink-0">
         <span id="save-status-msg" class="text-xs text-emerald-400 font-medium text-center sm:text-left"></span>
         <div class="flex items-center space-x-2.5">
           <button onclick="closeProfileModal()" class="flex-1 sm:flex-none px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium border border-slate-700 transition">
@@ -903,8 +1051,8 @@
   </div>
 
   <!-- AI Resume Audit & Report Modal -->
-  <div id="resume-report-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
-    <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-3xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
+  <div id="resume-report-modal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-3xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
       <!-- Modal Header -->
       <div class="p-5 border-b border-slate-800 flex items-center justify-between bg-slate-900/90">
         <div class="flex items-center space-x-3">
@@ -925,11 +1073,11 @@
       <div class="p-6 overflow-y-auto space-y-5 flex-1 text-xs">
         <!-- Score Card -->
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 flex flex-col items-center justify-center text-center">
+          <div class="bg-slate-50 dark:bg-slate-950 p-4 rounded-xl border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 flex flex-col items-center justify-center text-center">
             <span class="text-slate-400 text-xs">ATS Compatibility Score</span>
             <span id="report-ats-score" class="text-3xl font-extrabold text-emerald-400 font-mono mt-1">92 / 100</span>
           </div>
-          <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 flex flex-col justify-center sm:col-span-2 space-y-1">
+          <div class="bg-slate-50 dark:bg-slate-950 p-4 rounded-xl border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 flex flex-col justify-center sm:col-span-2 space-y-1">
             <span class="text-slate-400 text-xs font-semibold uppercase tracking-wider">Executive Assessment</span>
             <p id="report-exec-summary" class="text-slate-200 text-xs leading-relaxed"></p>
           </div>
@@ -960,14 +1108,14 @@
 
         <!-- Keywords Matrix -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-2">
+          <div class="bg-slate-50 dark:bg-slate-950 p-4 rounded-xl border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 space-y-2">
             <span class="font-bold text-emerald-400 text-xs flex items-center space-x-1">
               <span>✅</span>
               <span>Matched Active Search Tags</span>
             </span>
             <div id="report-matched-tags" class="flex flex-wrap gap-1.5 pt-1"></div>
           </div>
-          <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-2">
+          <div class="bg-slate-50 dark:bg-slate-950 p-4 rounded-xl border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 space-y-2">
             <div class="flex items-center justify-between flex-wrap gap-2">
               <span class="font-bold text-amber-400 text-xs flex items-center space-x-1">
                 <span>⚠️</span>
@@ -984,7 +1132,7 @@
         </div>
 
         <!-- Formatting & Flaws -->
-        <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-2">
+        <div class="bg-slate-50 dark:bg-slate-950 p-4 rounded-xl border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 space-y-2">
           <span class="font-bold text-slate-300 text-xs flex items-center space-x-1">
             <span>🔍</span>
             <span>Formatting & Structure Findings</span>
@@ -993,7 +1141,7 @@
         </div>
 
         <!-- Recommendations Table / Cards -->
-        <div class="bg-slate-950 p-4 rounded-xl border border-slate-800 space-y-3">
+        <div class="bg-slate-50 dark:bg-slate-950 p-4 rounded-xl border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 space-y-3">
           <span class="font-bold text-sky-400 text-xs flex items-center space-x-1">
             <span>💡</span>
             <span>Actionable Section Recommendations</span>
@@ -1007,12 +1155,12 @@
             <span class="text-slate-400 font-semibold text-xs">Full Markdown Audit Log</span>
             <button onclick="copyToClipboard('report-markdown-raw')" class="text-xs text-slate-400 hover:text-white bg-slate-800 px-2.5 py-1 rounded border border-slate-700">Copy Markdown</button>
           </div>
-          <pre id="report-markdown-raw" class="bg-slate-950 p-4 rounded-xl border border-slate-800 text-slate-300 font-mono text-[11px] max-h-48 overflow-y-auto whitespace-pre-wrap select-text"></pre>
+          <pre id="report-markdown-raw" class="bg-slate-50 dark:bg-slate-950 p-4 rounded-xl border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 text-slate-300 font-mono text-[11px] max-h-48 overflow-y-auto whitespace-pre-wrap select-text"></pre>
         </div>
       </div>
 
       <!-- Modal Footer -->
-      <div class="p-4 bg-slate-950 border-t border-slate-800 flex justify-end space-x-3">
+      <div class="p-4 bg-slate-50 dark:bg-slate-950 border-t border-slate-200 dark:border-slate-800 flex justify-end space-x-3">
         <button onclick="closeResumeReportModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium border border-slate-700 transition">
           Close Report
         </button>
@@ -1027,8 +1175,168 @@
       status: {},
       isTerminalOpen: false,
       expandedCards: new Set(),
-      expandAllCards: false
+      expandAllCards: false,
+      viewMode: localStorage.getItem('jobsearch_view_mode') || 'cards',
+      tablePage: 1,
+      tablePageSize: 10
     };
+
+    // Theme Switcher (Light / Dark Admin Mode)
+    function initTheme() {
+      const savedTheme = localStorage.getItem('jobsearch_theme');
+      if (savedTheme === 'light') {
+        document.documentElement.classList.remove('dark');
+      } else {
+        document.documentElement.classList.add('dark');
+      }
+      updateThemeButton();
+    }
+
+    function toggleTheme() {
+      const isDark = document.documentElement.classList.toggle('dark');
+      localStorage.setItem('jobsearch_theme', isDark ? 'dark' : 'light');
+      updateThemeButton();
+    }
+
+    function updateThemeButton() {
+      const isDark = document.documentElement.classList.contains('dark');
+      const btn = document.getElementById('btn-theme-toggle');
+      if (btn) {
+        btn.innerHTML = isDark ? '<span>☀️ Light</span>' : '<span>🌙 Dark</span>';
+      }
+    }
+
+    // View Mode Switcher (Cards vs Table)
+    function switchViewMode(mode) {
+      state.viewMode = mode;
+      state.tablePage = 1;
+      localStorage.setItem('jobsearch_view_mode', mode);
+      updateViewModeButtons();
+      renderJobs();
+    }
+
+    function updateViewModeButtons() {
+      const btnCards = document.getElementById('btn-view-cards');
+      const btnTable = document.getElementById('btn-view-table');
+      const entriesWrap = document.getElementById('table-entries-wrapper');
+      if (!btnCards || !btnTable) return;
+      if (state.viewMode === 'table') {
+        btnTable.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold transition flex items-center space-x-1.5 bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm';
+        btnCards.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition flex items-center space-x-1.5';
+        if (entriesWrap) {
+          entriesWrap.classList.remove('hidden');
+          entriesWrap.classList.add('flex');
+        }
+      } else {
+        btnCards.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold transition flex items-center space-x-1.5 bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm';
+        btnTable.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white transition flex items-center space-x-1.5';
+        if (entriesWrap) {
+          entriesWrap.classList.add('hidden');
+          entriesWrap.classList.remove('flex');
+        }
+      }
+    }
+
+    function changeTablePage(page) {
+      state.tablePage = page;
+      renderJobs();
+    }
+
+    function changeTablePageSize(size) {
+      state.tablePageSize = parseInt(size, 10) || 10;
+      state.tablePage = 1;
+      renderJobs();
+    }
+
+    // Target Companies & Navigation Helpers
+    function scrollToTargetCompanies() {
+      const el = document.getElementById('target-companies-section');
+      if (el) el.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function scrollToJobs() {
+      const el = document.getElementById('jobs-section-anchor');
+      if (el) el.scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function filterByCompany(company) {
+      const input = document.getElementById('filter-search');
+      if (input) {
+        input.value = company;
+        filterStatus('ALL');
+        scrollToJobs();
+      }
+    }
+
+    function renderTargetCompanies() {
+      const container = document.getElementById('target-companies-grid');
+      if (!container) return;
+      const targets = state.status?.active_profile?.preferences?.priority_targets || [
+        "Deloitte", "Capgemini", "Accenture", "EY", "Rockwell Automation",
+        "Siemens", "General Motors", "Ford", "Stellantis", "Panasonic Energy", "North Point Technology"
+      ];
+
+      const kpiComp = document.getElementById('stat-kpi-companies');
+      if (kpiComp) kpiComp.textContent = targets.length;
+
+      const companyIndustries = {
+        "Rockwell Automation": "Industrial Automation & MES",
+        "Siemens": "Opcenter / SIMATIC IT Manufacturing",
+        "General Motors": "Automotive OEM & Manufacturing",
+        "Ford": "Electric Vehicles & Digital Factory",
+        "Stellantis": "Automotive Assembly & Automation",
+        "Panasonic Energy": "EV Battery & Clean Energy Tech",
+        "Deloitte": "Enterprise Digital Transformation",
+        "Capgemini": "Manufacturing Systems Integration",
+        "Accenture": "Industry X & Smart Manufacturing",
+        "EY": "Operations & Digital Advisory",
+        "North Point Technology": "MES & SCADA Integration Specialist"
+      };
+
+      const gradients = [
+        'from-blue-600 to-indigo-600',
+        'from-emerald-600 to-teal-600',
+        'from-amber-600 to-orange-600',
+        'from-purple-600 to-indigo-600',
+        'from-rose-600 to-pink-600',
+        'from-cyan-600 to-blue-600'
+      ];
+
+      container.innerHTML = targets.map((company, idx) => {
+        const matchingJobs = (state.jobs || []).filter(j => 
+          (j.company || '').toLowerCase().includes(company.toLowerCase())
+        );
+        const initials = company.split(' ').map(w => w[0]).join('').slice(0, 3).toUpperCase();
+        const grad = gradients[idx % gradients.length];
+        const industry = companyIndustries[company] || 'Enterprise Technology';
+
+        return `
+          <div class="bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 rounded-xl p-3 sm:p-3.5 hover:border-slate-300 dark:hover:border-slate-700 transition flex flex-col justify-between shadow-sm group">
+            <div class="flex items-start space-x-2.5">
+              <div class="w-9 h-9 rounded-lg bg-gradient-to-tr ${grad} text-white font-bold flex items-center justify-center text-xs shrink-0 shadow-sm">
+                ${initials}
+              </div>
+              <div class="min-w-0 flex-1">
+                <div class="flex items-center space-x-1">
+                  <h4 class="font-bold text-xs text-slate-800 dark:text-white truncate group-hover:text-emerald-500 transition">${company}</h4>
+                  <span class="text-amber-400 text-[10px] shrink-0">⭐</span>
+                </div>
+                <p class="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">${industry}</p>
+              </div>
+            </div>
+            <div class="flex items-center justify-between mt-2.5 pt-2 border-t border-slate-100 dark:border-slate-800 text-[11px]">
+              <span class="text-slate-500 dark:text-slate-400">
+                <strong class="text-slate-800 dark:text-white font-mono font-bold">${matchingJobs.length}</strong> roles
+              </span>
+              <button onclick="filterByCompany('${company}')" class="text-emerald-600 dark:text-emerald-400 font-semibold hover:underline flex items-center space-x-0.5">
+                <span>Filter</span>
+                <span>→</span>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
 
     async function fetchStatus() {
       try {
@@ -1142,6 +1450,21 @@
           }
         }
 
+        // Update Target Companies & Progress bars
+        renderTargetCompanies();
+
+        const todayApplied = data.tracker?.today_applied_count || 0;
+        const dailyLimit = data.candidate?.daily_limit || 20;
+        const quotaPct = Math.min(100, Math.round((todayApplied / dailyLimit) * 100));
+        const pQuotaBar = document.getElementById('progress-quota-bar');
+        if (pQuotaBar) pQuotaBar.style.width = `${quotaPct}%`;
+        const pQuotaTxt = document.getElementById('progress-quota-text');
+        if (pQuotaTxt) pQuotaTxt.textContent = `${todayApplied} / ${dailyLimit}`;
+
+        const timeframeDays = data.sprint?.timeframe_days || (document.getElementById('sprint-timeframe-select')?.value) || 7;
+        const pWinTxt = document.getElementById('progress-window-text');
+        if (pWinTxt) pWinTxt.textContent = `${timeframeDays} Days`;
+
         // Refresh Funnel conversion statistics
         fetchFunnelStats();
       } catch (err) {
@@ -1177,6 +1500,17 @@
           if (aBadge) aBadge.textContent = `${f.apply_rate_pct}%`;
           const rBadge = document.getElementById('funnel-reply-badge');
           if (rBadge) rBadge.textContent = `${f.reply_rate_pct}%`;
+
+          // Sync with Current Progress Widget (Images 1 & 4)
+          const passBar = document.getElementById('progress-pass-bar');
+          if (passBar) passBar.style.width = `${f.pass_rate_pct}%`;
+          const passTxt = document.getElementById('progress-pass-text');
+          if (passTxt) passTxt.textContent = `${f.pass_rate_pct}%`;
+
+          const replyBar = document.getElementById('progress-reply-bar');
+          if (replyBar) replyBar.style.width = `${f.reply_rate_pct}%`;
+          const replyTxt = document.getElementById('progress-reply-text');
+          if (replyTxt) replyTxt.textContent = `${f.reply_rate_pct}%`;
         }
       } catch (err) {
         console.warn('Funnel fetch warning:', err);
@@ -1190,6 +1524,7 @@
         state.jobs = data.jobs || [];
         const favEl = document.getElementById('count-tab-favorites');
         if (favEl) favEl.textContent = state.jobs.filter(j => Boolean(j.is_favorite)).length;
+        renderTargetCompanies();
         renderJobs();
       } catch (err) {
         console.error('Error fetching jobs:', err);
@@ -1198,11 +1533,12 @@
 
     function filterStatus(status) {
       state.currentFilter = status;
+      state.tablePage = 1;
       document.querySelectorAll('.tab-btn').forEach(btn => {
         if (btn.getAttribute('data-status') === status) {
-          btn.className = 'tab-btn px-4 py-2 rounded-lg text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 transition';
+          btn.className = 'tab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-300 dark:border-emerald-500/30 transition shadow-sm';
         } else {
-          btn.className = 'tab-btn px-4 py-2 rounded-lg text-xs font-semibold text-slate-400 hover:text-white bg-slate-900 border border-slate-800 transition';
+          btn.className = 'tab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 transition shadow-sm';
         }
       });
       renderJobs();
@@ -1211,7 +1547,7 @@
     function renderJobs() {
       const container = document.getElementById('jobs-container');
       const noJobs = document.getElementById('no-jobs');
-      const query = document.getElementById('filter-search').value.toLowerCase();
+      const query = (document.getElementById('filter-search')?.value || '').toLowerCase().trim();
 
       let filtered = state.jobs.filter(j => {
         if (state.currentFilter === 'SUITABLE') {
@@ -1226,7 +1562,8 @@
         if (query) {
           const matchTitle = (j.title || '').toLowerCase().includes(query);
           const matchCompany = (j.company || '').toLowerCase().includes(query);
-          return matchTitle || matchCompany;
+          const matchLoc = (j.location || '').toLowerCase().includes(query);
+          return matchTitle || matchCompany || matchLoc;
         }
         return true;
       });
@@ -1238,19 +1575,158 @@
       }
       noJobs.classList.add('hidden');
 
+      // Table View Mode (Inspired by Images 2 & 3)
+      if (state.viewMode === 'table') {
+        const totalEntries = filtered.length;
+        const totalPages = Math.ceil(totalEntries / state.tablePageSize) || 1;
+        if (state.tablePage > totalPages) state.tablePage = totalPages;
+        const startIndex = (state.tablePage - 1) * state.tablePageSize;
+        const endIndex = Math.min(startIndex + state.tablePageSize, totalEntries);
+        const pageItems = filtered.slice(startIndex, endIndex);
+
+        let tableRows = pageItems.map(job => {
+          const score = job.evaluation?.score || 0;
+          let scoreBadge = '';
+          if (job.status === 'SUITABLE' || score > 7.0) {
+            scoreBadge = `<span class="px-2 py-0.5 rounded-full text-xs font-mono font-bold bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-300 dark:border-emerald-500/30">${score.toFixed(1)}/10</span>`;
+          } else if (job.status === 'FILTERED_OUT' || (score <= 7.0 && score > 0)) {
+            scoreBadge = `<span class="px-2 py-0.5 rounded-full text-xs font-mono font-bold bg-amber-50 dark:bg-amber-500/10 text-amber-600 dark:text-amber-400 border border-amber-300 dark:border-amber-500/30">${score.toFixed(1)}/10</span>`;
+          } else {
+            scoreBadge = `<span class="px-2 py-0.5 rounded-full text-xs font-mono font-bold bg-rose-50 dark:bg-rose-500/10 text-rose-600 dark:text-rose-400 border border-rose-300 dark:border-rose-500/30">${score.toFixed(1)}/10</span>`;
+          }
+
+          let statusBadge = '';
+          if (job.status === 'APPLIED') {
+            statusBadge = `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-sky-50 dark:bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-300 dark:border-sky-500/30">Applied ✓</span>`;
+          } else if (job.status === 'SUITABLE') {
+            statusBadge = `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-300 dark:border-emerald-500/30">Qualified</span>`;
+          } else {
+            statusBadge = `<span class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700">Filtered</span>`;
+          }
+
+          const hasTailored = Boolean(job.tailored?.tailored_resume_filename || job.tailored_resume_path);
+          const shortId = job.job_id.length > 12 ? job.job_id.slice(-8) : job.job_id;
+
+          return `
+            <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition border-b border-slate-100 dark:border-slate-800 text-xs">
+              <td class="py-3 px-3.5 font-mono text-slate-500 dark:text-slate-400 whitespace-nowrap">
+                <div class="flex items-center space-x-1.5">
+                  <button onclick="toggleFavoriteJob('${job.job_id}', event)" class="focus:outline-none text-base cursor-pointer">
+                    ${job.is_favorite ? '<span class="text-amber-400">⭐</span>' : '<span class="text-slate-400 hover:text-amber-400">☆</span>'}
+                  </button>
+                  <span>#${shortId}</span>
+                </div>
+              </td>
+              <td class="py-3 px-3.5 font-semibold text-slate-900 dark:text-white min-w-[200px]">
+                <div class="cursor-pointer hover:text-emerald-500 transition flex items-center space-x-1.5" onclick="openPitchModal('${job.job_id}')">
+                  <span>${job.title}</span>
+                  ${hasTailored ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-300 dark:border-emerald-500/30 font-medium">ATS PDF</span>' : ''}
+                </div>
+              </td>
+              <td class="py-3 px-3.5 text-slate-700 dark:text-slate-300 min-w-[140px]">
+                <div class="flex items-center space-x-1">
+                  <span>${job.company}</span>
+                  ${job.is_priority_target ? '<span class="text-amber-400 text-xs" title="Priority Target Employer">⭐</span>' : ''}
+                </div>
+              </td>
+              <td class="py-3 px-3.5 text-slate-500 dark:text-slate-400 whitespace-nowrap">
+                📍 ${job.location || 'Remote'}
+              </td>
+              <td class="py-3 px-3.5 whitespace-nowrap">
+                <span class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[11px] font-medium border border-slate-200 dark:border-slate-700">
+                  ${job.workplace_type || 'Remote'}
+                </span>
+              </td>
+              <td class="py-3 px-3.5 whitespace-nowrap">
+                ${scoreBadge}
+              </td>
+              <td class="py-3 px-3.5 whitespace-nowrap">
+                ${statusBadge}
+              </td>
+              <td class="py-3 px-3.5 whitespace-nowrap text-right">
+                <div class="flex items-center justify-end space-x-1.5">
+                  <button onclick="openPitchModal('${job.job_id}')" class="px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-600/20 hover:bg-emerald-100 dark:hover:bg-emerald-600/30 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30 font-medium transition shadow-sm" title="View Tailored Package">
+                    Package
+                  </button>
+                  <a href="${job.apply_url || 'https://www.linkedin.com/jobs/view/' + job.job_id}" target="_blank" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 font-medium transition flex items-center space-x-1 shadow-sm" title="Open on LinkedIn">
+                    <span>↗</span>
+                  </a>
+                  ${job.status !== 'APPLIED' ? `
+                    <button onclick="markApplied('${job.job_id}')" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 font-medium transition shadow-sm">
+                      Apply
+                    </button>
+                  ` : ''}
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+        let pageBtns = '';
+        for (let p = 1; p <= totalPages; p++) {
+          const isActive = p === state.tablePage;
+          pageBtns += `
+            <button onclick="changeTablePage(${p})" class="px-3 py-1.5 rounded-lg text-xs font-semibold transition ${isActive ? 'bg-blue-600 text-white shadow-sm' : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'}">
+              ${p}
+            </button>
+          `;
+        }
+
+        container.innerHTML = `
+          <div class="bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 rounded-2xl shadow-sm overflow-hidden">
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-50 dark:bg-slate-950/80 border-b border-slate-200 dark:border-slate-800 text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400 font-semibold">
+                    <th class="py-3 px-3.5">Job ID</th>
+                    <th class="py-3 px-3.5">Position</th>
+                    <th class="py-3 px-3.5">Company</th>
+                    <th class="py-3 px-3.5">Office / Location</th>
+                    <th class="py-3 px-3.5">Workplace</th>
+                    <th class="py-3 px-3.5">Match Score</th>
+                    <th class="py-3 px-3.5">Status</th>
+                    <th class="py-3 px-3.5 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+                  ${tableRows}
+                </tbody>
+              </table>
+            </div>
+            <!-- Table Pagination Footer matching Reference Image -->
+            <div class="p-3.5 bg-slate-50 dark:bg-slate-950/60 border-t border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs">
+              <span class="text-slate-500 dark:text-slate-400">
+                Showing <strong class="text-slate-800 dark:text-white">${totalEntries > 0 ? startIndex + 1 : 0}</strong> to <strong class="text-slate-800 dark:text-white">${endIndex}</strong> of <strong class="text-slate-800 dark:text-white">${totalEntries}</strong> entries
+              </span>
+              <div class="flex items-center space-x-1.5">
+                <button onclick="changeTablePage(${Math.max(1, state.tablePage - 1)})" ${state.tablePage === 1 ? 'disabled class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800 text-slate-300 dark:text-slate-600 text-xs cursor-not-allowed"' : 'class="px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white text-xs font-medium transition shadow-sm"'}>
+                  Previous
+                </button>
+                ${pageBtns}
+                <button onclick="changeTablePage(${Math.min(totalPages, state.tablePage + 1)})" ${state.tablePage === totalPages ? 'disabled class="px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800 text-slate-300 dark:text-slate-600 text-xs cursor-not-allowed"' : 'class="px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white text-xs font-medium transition shadow-sm"'}>
+                  Next
+                </button>
+              </div>
+            </div>
+          </div>
+        `;
+        return;
+      }
+
+      // Card View Mode (Default / Rich Evaluations)
       container.innerHTML = filtered.map(job => {
         const score = job.evaluation?.score || 0;
-        let scoreClass = 'bg-slate-800 text-slate-400 border-slate-700';
+        let scoreClass = 'bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border-slate-200 dark:border-slate-700';
         let scoreBadgeText = score > 0 ? `${score.toFixed(1)} / 10` : 'Unscored';
 
         if (job.status === 'SUITABLE' || score > 7.0) {
-          scoreClass = 'bg-emerald-500/10 text-emerald-400 border-emerald-500/30';
+          scoreClass = 'bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border-emerald-300 dark:border-emerald-500/30';
           scoreBadgeText = `Match ${score.toFixed(1)}/10 (>7)`;
         } else if (job.status === 'FILTERED_OUT' || (score <= 7.0 && score > 0)) {
-          scoreClass = 'bg-amber-500/10 text-amber-400 border-amber-500/30';
+          scoreClass = 'bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-400 border-amber-300 dark:border-amber-500/30';
           scoreBadgeText = `Filtered ${score.toFixed(1)}/10 (≤7)`;
         } else if (job.status === 'REJECTED') {
-          scoreClass = 'bg-rose-500/10 text-rose-400 border-rose-500/30';
+          scoreClass = 'bg-rose-50 dark:bg-rose-500/10 text-rose-700 dark:text-rose-400 border-rose-300 dark:border-rose-500/30';
           scoreBadgeText = `Rejected (${score.toFixed(1)}/10)`;
         }
 
@@ -1259,41 +1735,41 @@
         const isExpanded = state.expandedCards.has(job.job_id);
 
         return `
-          <div class="bg-slate-900/60 border ${job.is_favorite ? 'border-amber-500/50 shadow-md shadow-amber-500/5' : 'border-slate-800/80 hover:border-slate-700'} rounded-2xl p-4 sm:p-5 transition space-y-3.5">
+          <div class="bg-white dark:bg-slate-900/60 border ${job.is_favorite ? 'border-amber-500/50 shadow-md shadow-amber-500/5' : 'border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'} rounded-2xl p-4 sm:p-5 transition space-y-3.5 shadow-sm">
             <!-- Card Header & Metadata -->
             <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
               <div class="space-y-1.5 flex-1 min-w-0">
                 <div class="flex items-start space-x-2">
-                  <button onclick="toggleFavoriteJob('${job.job_id}', event)" class="focus:outline-none transition-transform active:scale-90 p-1 -ml-1 text-lg shrink-0 cursor-pointer" title="${job.is_favorite ? 'Favorited (Protected from clear action) - Click to unmark' : 'Click star to Favorite (Protects from clear action)'}">
-                    ${job.is_favorite ? '<span class="text-amber-400">⭐</span>' : '<span class="text-slate-600 hover:text-amber-400">☆</span>'}
+                  <button onclick="toggleFavoriteJob('${job.job_id}', event)" class="focus:outline-none transition-transform active:scale-90 p-1 -ml-1 text-lg shrink-0 cursor-pointer" title="${job.is_favorite ? 'Favorited - Click to unmark' : 'Click star to Favorite'}">
+                    ${job.is_favorite ? '<span class="text-amber-400">⭐</span>' : '<span class="text-slate-400 hover:text-amber-400">☆</span>'}
                   </button>
                   <div class="min-w-0 flex-1">
                     <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
-                      <h3 class="font-bold text-base sm:text-lg text-white hover:text-emerald-400 transition cursor-pointer leading-snug break-words" onclick="openPitchModal('${job.job_id}')">
+                      <h3 class="font-bold text-base sm:text-lg text-slate-900 dark:text-white hover:text-emerald-500 transition cursor-pointer leading-snug break-words" onclick="openPitchModal('${job.job_id}')">
                         ${job.title}
                       </h3>
                       <span class="text-[11px] px-2 py-0.5 rounded-full ${scoreClass} font-mono font-bold border shrink-0">
                         ${scoreBadgeText}
                       </span>
                       ${job.is_favorite ? `
-                        <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 font-bold border border-amber-500/40 flex items-center space-x-1 shrink-0" title="Saved to Favorites (Protected from clear action)">
+                        <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 font-bold border border-amber-300 dark:border-amber-500/40 flex items-center space-x-1 shrink-0">
                           <span>⭐</span>
                           <span>Favorite</span>
                         </span>
                       ` : ''}
                       ${hasTailoredResume ? `
-                        <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-300 font-semibold border border-emerald-500/30 shrink-0" title="ATS Resume tailored with missing target keywords">
+                        <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 font-semibold border border-emerald-300 dark:border-emerald-500/30 shrink-0">
                           📄 Tailored ATS Resume
                         </span>
                       ` : ''}
                       ${job.is_priority_target ? `
-                        <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 font-bold border border-amber-500/40 flex items-center space-x-1 shrink-0" title="Priority Target Employer (perfil.json)">
+                        <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 font-bold border border-amber-300 dark:border-amber-500/40 flex items-center space-x-1 shrink-0">
                           <span>⭐</span>
                           <span>Priority Target</span>
                         </span>
                       ` : ''}
                       ${job.recruiter_reply_received ? `
-                        <span class="text-[10px] px-2 py-0.5 rounded-full bg-sky-500/15 text-sky-300 font-semibold border border-sky-500/30 flex items-center space-x-1 shrink-0">
+                        <span class="text-[10px] px-2 py-0.5 rounded-full bg-sky-50 dark:bg-sky-500/15 text-sky-700 dark:text-sky-300 font-semibold border border-sky-300 dark:border-sky-500/30 flex items-center space-x-1 shrink-0">
                           <span>💬</span>
                           <span>Recruiter Replied</span>
                         </span>
@@ -1301,13 +1777,13 @@
                     </div>
 
                     <!-- Company, Location & Workplace info -->
-                    <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 text-xs text-slate-400 mt-1">
-                      <span class="font-semibold text-slate-200">${job.company}</span>
+                    <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 text-xs text-slate-500 dark:text-slate-400 mt-1">
+                      <span class="font-semibold text-slate-800 dark:text-slate-200">${job.company}</span>
                       <span>•</span>
-                      <span class="text-slate-300">📍 ${job.location}</span>
+                      <span class="text-slate-700 dark:text-slate-300">📍 ${job.location}</span>
                       <span>•</span>
-                      <span class="px-2 py-0.5 rounded bg-slate-800 text-slate-300 text-[11px]">${job.workplace_type || 'Remote'}</span>
-                      ${job.easy_apply ? '<span class="px-2 py-0.5 rounded bg-blue-500/10 text-blue-400 border border-blue-500/30 text-[11px]">Easy Apply</span>' : ''}
+                      <span class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-[11px] border border-slate-200 dark:border-slate-700">${job.workplace_type || 'Remote'}</span>
+                      ${job.easy_apply ? '<span class="px-2 py-0.5 rounded bg-blue-50 dark:bg-blue-500/10 text-blue-700 dark:text-blue-400 border border-blue-200 dark:border-blue-500/30 text-[11px]">Easy Apply</span>' : ''}
                     </div>
                   </div>
                 </div>
@@ -1316,75 +1792,79 @@
               <!-- Desktop Actions (Right Side) -->
               <div class="hidden sm:flex items-center space-x-2 shrink-0">
                 ${job.tailored ? `
-                  <button onclick="openPitchModal('${job.job_id}')" class="px-3 py-1.5 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/30 text-xs font-medium transition flex items-center space-x-1">
+                  <button onclick="openPitchModal('${job.job_id}')" class="px-3 py-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-600/20 hover:bg-emerald-100 dark:hover:bg-emerald-600/30 text-emerald-700 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-500/30 text-xs font-semibold transition flex items-center space-x-1 shadow-sm">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
                     <span>View Package</span>
                   </button>
                 ` : ''}
-                <a href="${job.apply_url || 'https://www.linkedin.com/jobs/view/' + job.job_id}" target="_blank" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium border border-slate-700 transition flex items-center space-x-1">
+                <a href="${job.apply_url || 'https://www.linkedin.com/jobs/view/' + job.job_id}" target="_blank" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-medium border border-slate-200 dark:border-slate-700 transition flex items-center space-x-1 shadow-sm">
                   <span>LinkedIn</span>
                   <svg class="w-3 h-3 text-slate-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 6H6a2 2 0 00-2 2v10a2 2 0 002 2h10a2 2 0 002-2v-4M14 4h6m0 0v6m0-6L10 14"></path></svg>
                 </a>
                 ${job.status !== 'APPLIED' ? `
-                  <button onclick="markApplied('${job.job_id}')" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium border border-slate-700 transition">
+                  <button onclick="markApplied('${job.job_id}')" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-medium border border-slate-200 dark:border-slate-700 transition shadow-sm">
                     Mark Applied
                   </button>
-                ` : '<span class="text-xs text-sky-400 font-semibold px-2 py-1">Applied ✓</span>'}
+                ` : '<span class="text-xs text-sky-600 dark:text-sky-400 font-semibold px-2 py-1">Applied ✓</span>'}
               </div>
             </div>
 
             <!-- Mobile Actions (Full Width Tap Grid) -->
             <div class="grid grid-cols-2 ${job.tailored ? 'grid-cols-3' : 'grid-cols-2'} gap-2 sm:hidden pt-0.5">
               ${job.tailored ? `
-                <button onclick="openPitchModal('${job.job_id}')" class="w-full py-2 px-2.5 rounded-xl bg-emerald-600/20 active:bg-emerald-600/40 text-emerald-300 border border-emerald-500/30 text-xs font-semibold flex items-center justify-center space-x-1">
+                <button onclick="openPitchModal('${job.job_id}')" class="w-full py-2 px-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-600/20 active:bg-emerald-100 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30 text-xs font-semibold flex items-center justify-center space-x-1">
                   <span>📄 Package</span>
                 </button>
               ` : ''}
-              <a href="${job.apply_url || 'https://www.linkedin.com/jobs/view/' + job.job_id}" target="_blank" class="w-full py-2 px-2.5 rounded-xl bg-slate-800 active:bg-slate-700 text-slate-200 text-xs font-medium border border-slate-700 flex items-center justify-center space-x-1">
+              <a href="${job.apply_url || 'https://www.linkedin.com/jobs/view/' + job.job_id}" target="_blank" class="w-full py-2 px-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 active:bg-slate-200 text-slate-700 dark:text-slate-200 text-xs font-medium border border-slate-200 dark:border-slate-700 flex items-center justify-center space-x-1">
                 <span>LinkedIn ↗</span>
               </a>
               ${job.status !== 'APPLIED' ? `
-                <button onclick="markApplied('${job.job_id}')" class="w-full py-2 px-2.5 rounded-xl bg-slate-800 active:bg-slate-700 text-slate-300 text-xs font-medium border border-slate-700 flex items-center justify-center space-x-1">
+                <button onclick="markApplied('${job.job_id}')" class="w-full py-2 px-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 active:bg-slate-200 text-slate-700 dark:text-slate-300 text-xs font-medium border border-slate-200 dark:border-slate-700 flex items-center justify-center space-x-1">
                   <span>Mark Applied</span>
                 </button>
-              ` : '<div class="w-full py-2 px-2.5 rounded-xl bg-sky-950/40 border border-sky-500/30 text-sky-400 text-xs font-semibold flex items-center justify-center">Applied ✓</div>'}
+              ` : '<div class="w-full py-2 px-2.5 rounded-xl bg-sky-50 dark:bg-sky-950/40 border border-sky-200 dark:border-sky-500/30 text-sky-600 dark:text-sky-400 text-xs font-semibold flex items-center justify-center">Applied ✓</div>'}
             </div>
 
-            <!-- Collapsible AI Evaluation Drawer -->
+            <!-- AI Evaluation Summary -->
             ${job.evaluation ? `
-              <div class="border border-slate-800/80 rounded-xl bg-slate-950/60 overflow-hidden">
-                <button onclick="toggleCardAnalysis('${job.job_id}')" class="w-full px-3.5 py-2.5 text-left flex items-center justify-between text-xs hover:bg-slate-900/60 transition group">
-                  <div class="flex items-center space-x-2 min-w-0">
-                    <span class="text-sm">🧠</span>
-                    <span class="font-semibold text-slate-300 group-hover:text-white">AI Match &amp; Fit Evaluation</span>
-                    <span class="text-[11px] font-mono font-bold ${job.evaluation.score > 7 ? 'text-emerald-400' : 'text-amber-400'}">(${job.evaluation.score.toFixed(1)}/10)</span>
-                  </div>
-                  <div class="flex items-center space-x-1.5 text-slate-400 text-[11px] shrink-0 font-medium">
+              <div class="bg-slate-50 dark:bg-slate-950/70 rounded-xl p-3 sm:p-3.5 border border-slate-200 dark:border-slate-800 text-xs space-y-2">
+                <div class="flex items-center justify-between">
+                  <span class="font-bold text-slate-700 dark:text-slate-300 flex items-center space-x-1.5">
+                    <span>🧠</span>
+                    <span>Qwen 3.5 AI Fit Analysis</span>
+                  </span>
+                  <button onclick="toggleCardAnalysis('${job.job_id}')" class="text-slate-500 dark:text-slate-400 hover:text-slate-800 dark:hover:text-white flex items-center space-x-1 text-[11px] font-medium">
                     <span id="analysis-btn-text-${job.job_id}">${isExpanded ? 'Hide' : 'Show Details'}</span>
-                    <span id="analysis-chevron-${job.job_id}" class="transform ${isExpanded ? 'rotate-180' : ''} transition-transform duration-150 inline-block">▾</span>
-                  </div>
-                </button>
+                    <span id="analysis-chevron-${job.job_id}" class="transition-transform duration-200 ${isExpanded ? 'rotate-180' : ''}">▾</span>
+                  </button>
+                </div>
+                
+                <p class="text-slate-600 dark:text-slate-300 leading-relaxed text-[11px] sm:text-xs">
+                  ${job.evaluation.fit_summary}
+                </p>
 
-                <div id="analysis-body-${job.job_id}" class="${isExpanded ? '' : 'hidden'} px-3.5 pb-3.5 pt-1.5 text-xs space-y-2.5 border-t border-slate-800/60">
-                  <div class="text-slate-300 leading-relaxed">
-                    <span class="text-slate-400 font-semibold block sm:inline">Fit Summary:</span> ${job.evaluation.fit_summary}
-                  </div>
+                <div id="analysis-body-${job.job_id}" class="${isExpanded ? '' : 'hidden'} space-y-2.5 pt-2 border-t border-slate-200 dark:border-slate-800">
                   ${job.evaluation.pitch_angle ? `
-                    <div class="text-emerald-400/90 font-medium leading-relaxed bg-emerald-950/20 p-2.5 rounded-lg border border-emerald-500/20">
-                      <span class="text-slate-400 font-semibold block mb-0.5">Strategic Pitch Angle:</span> ${job.evaluation.pitch_angle}
+                    <div class="text-[11px] text-emerald-700 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/30 p-2.5 rounded-lg border border-emerald-200 dark:border-emerald-500/20">
+                      <strong>Strategic Angle:</strong> ${job.evaluation.pitch_angle}
                     </div>
                   ` : ''}
-                  ${prosList ? `
-                    <div class="pt-0.5">
-                      <span class="text-slate-400 font-semibold block mb-1">Key Alignments:</span>
-                      <ul class="list-disc list-inside text-slate-300 space-y-0.5 leading-relaxed">${prosList}</ul>
+
+                  ${job.evaluation.pros && job.evaluation.pros.length ? `
+                    <div>
+                      <span class="text-slate-500 dark:text-slate-400 font-medium text-[11px] block mb-1">Key Alignments:</span>
+                      <ul class="list-disc list-inside space-y-0.5 text-slate-600 dark:text-slate-300 text-[11px]">
+                        ${prosList}
+                      </ul>
                     </div>
                   ` : ''}
-                  ${(job.evaluation.missing_keywords && job.evaluation.missing_keywords.length > 0) ? `
-                    <div class="pt-0.5">
-                      <span class="text-amber-400/90 font-semibold block mb-1">Target Keywords Identified (FR-TH-02/03):</span>
+
+                  ${job.evaluation.missing_keywords && job.evaluation.missing_keywords.length ? `
+                    <div>
+                      <span class="text-amber-700 dark:text-amber-400 font-medium text-[11px] block mb-1">Target Keywords Identified (FR-TH-02/03):</span>
                       <div class="flex flex-wrap gap-1">
-                        ${job.evaluation.missing_keywords.map(k => `<span class="px-2 py-0.5 rounded bg-amber-500/10 text-amber-300 border border-amber-500/20 text-[10px] font-mono">+ ${k}</span>`).join('')}
+                        ${job.evaluation.missing_keywords.map(k => `<span class="px-2 py-0.5 rounded bg-amber-50 dark:bg-amber-500/10 text-amber-700 dark:text-amber-300 border border-amber-200 dark:border-amber-500/20 text-[10px] font-mono">+ ${k}</span>`).join('')}
                       </div>
                     </div>
                   ` : ''}
@@ -1395,7 +1875,6 @@
         `;
       }).join('');
     }
-
     function toggleCardAnalysis(jobId) {
       if (state.expandedCards.has(jobId)) {
         state.expandedCards.delete(jobId);
@@ -2643,6 +3122,8 @@
     }
 
     // Initial load and periodic polling
+    initTheme();
+    updateViewModeButtons();
     loadAiModels();
     fetchProfiles();
     fetchStatus();
