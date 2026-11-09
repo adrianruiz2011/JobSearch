@@ -326,6 +326,10 @@
         <button onclick="filterStatus('SUITABLE')" class="tab-btn px-4 py-2 rounded-lg text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 transition" data-status="SUITABLE">
           Suitable Matches (<span id="count-tab-suitable">0</span>)
         </button>
+        <button onclick="filterStatus('FAVORITES')" class="tab-btn px-4 py-2 rounded-lg text-xs font-semibold text-slate-400 hover:text-white bg-slate-900 border border-slate-800 transition flex items-center space-x-1" data-status="FAVORITES">
+          <span>⭐ Favorites</span>
+          <span>(<span id="count-tab-favorites">0</span>)</span>
+        </button>
         <button onclick="filterStatus('ALL')" class="tab-btn px-4 py-2 rounded-lg text-xs font-semibold text-slate-400 hover:text-white bg-slate-900 border border-slate-800 transition" data-status="ALL">
           All Tracked (<span id="count-tab-all">0</span>)
         </button>
@@ -339,9 +343,9 @@
 
       <div class="flex items-center space-x-2 w-full sm:w-auto">
         <input type="text" id="filter-search" oninput="renderJobs()" placeholder="Search title or company..." class="w-full sm:w-64 bg-slate-900 border border-slate-800 text-xs rounded-lg px-3 py-2 text-slate-200 placeholder-slate-500 focus:outline-none focus:border-emerald-500">
-        <button onclick="clearMatchedJobsUI()" class="px-3 py-2 rounded-lg bg-slate-900 hover:bg-red-950/40 text-slate-400 hover:text-red-400 border border-slate-800 hover:border-red-500/30 text-xs font-medium transition whitespace-nowrap flex items-center space-x-1" title="Clean all currently matched jobs from tracker">
+        <button onclick="clearMatchedJobsUI()" class="px-3 py-2 rounded-lg bg-slate-900 hover:bg-red-950/40 text-slate-400 hover:text-red-400 border border-slate-800 hover:border-red-500/30 text-xs font-medium transition whitespace-nowrap flex items-center space-x-1" title="Clean all matched and filtered results (starred favorites are protected)">
           <span>🗑️</span>
-          <span class="hidden sm:inline">Clean Matches</span>
+          <span class="hidden sm:inline">Clean Results</span>
         </button>
       </div>
     </div>
@@ -1021,6 +1025,8 @@
           document.getElementById('stat-today').textContent = data.tracker.today_applied_count || 0;
 
           document.getElementById('count-tab-suitable').textContent = data.tracker.suitable || 0;
+          const favEl = document.getElementById('count-tab-favorites');
+          if (favEl) favEl.textContent = (state.jobs || []).filter(j => Boolean(j.is_favorite)).length;
           document.getElementById('count-tab-all').textContent = data.tracker.total_discovered || 0;
           document.getElementById('count-tab-applied').textContent = data.tracker.applied || 0;
           document.getElementById('count-tab-rejected').textContent = (data.tracker.rejected || 0) + (data.tracker.filtered_out || 0);
@@ -1130,6 +1136,8 @@
         const res = await fetch('/api/jobs');
         const data = await res.json();
         state.jobs = data.jobs || [];
+        const favEl = document.getElementById('count-tab-favorites');
+        if (favEl) favEl.textContent = state.jobs.filter(j => Boolean(j.is_favorite)).length;
         renderJobs();
       } catch (err) {
         console.error('Error fetching jobs:', err);
@@ -1156,6 +1164,8 @@
       let filtered = state.jobs.filter(j => {
         if (state.currentFilter === 'SUITABLE') {
           if (j.status !== 'SUITABLE') return false;
+        } else if (state.currentFilter === 'FAVORITES') {
+          if (!j.is_favorite) return false;
         } else if (state.currentFilter === 'REJECTED') {
           if (j.status !== 'REJECTED' && j.status !== 'FILTERED_OUT') return false;
         } else if (state.currentFilter !== 'ALL' && j.status !== state.currentFilter) {
@@ -1196,16 +1206,25 @@
         const prosList = (job.evaluation?.pros || []).map(p => `<li>${p}</li>`).join('');
 
         return `
-          <div class="bg-slate-900/60 border border-slate-800/80 hover:border-slate-700 rounded-2xl p-5 transition space-y-4">
+          <div class="bg-slate-900/60 border ${job.is_favorite ? 'border-amber-500/40 shadow-sm shadow-amber-500/5' : 'border-slate-800/80 hover:border-slate-700'} rounded-2xl p-5 transition space-y-4">
             <div class="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
               <div class="space-y-1">
                 <div class="flex items-center space-x-2">
+                  <button onclick="toggleFavoriteJob('${job.job_id}', event)" class="focus:outline-none transition-transform hover:scale-125 p-0.5 text-base cursor-pointer" title="${job.is_favorite ? 'Favorited (Protected from clear action) - Click to unmark' : 'Click star to Favorite (Protects from clear action)'}">
+                    ${job.is_favorite ? '<span class="text-amber-400">⭐</span>' : '<span class="text-slate-600 hover:text-amber-400">☆</span>'}
+                  </button>
                   <h3 class="font-bold text-base text-white hover:text-emerald-400 transition cursor-pointer" onclick="openPitchModal('${job.job_id}')">
                     ${job.title}
                   </h3>
                   <span class="text-[11px] px-2 py-0.5 rounded-full ${scoreClass} font-mono font-bold border">
                     ${scoreBadgeText}
                   </span>
+                  ${job.is_favorite ? `
+                    <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-300 font-bold border border-amber-500/40 flex items-center space-x-1" title="Saved to Favorites (Protected from clear action)">
+                      <span>⭐</span>
+                      <span>Favorite</span>
+                    </span>
+                  ` : ''}
                   ${hasTailoredResume ? `
                     <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-300 font-semibold border border-emerald-500/30" title="ATS Resume tailored with missing target keywords">
                       📄 Tailored ATS Resume
@@ -1425,17 +1444,46 @@
       document.getElementById('terminal-output').textContent = '';
     }
 
+    async function toggleFavoriteJob(jobId, event) {
+      if (event) event.stopPropagation();
+      try {
+        // Optimistic UI update
+        const job = state.jobs.find(j => j.job_id === jobId);
+        if (job) {
+          job.is_favorite = !job.is_favorite;
+          renderJobs();
+          const favEl = document.getElementById('count-tab-favorites');
+          if (favEl) favEl.textContent = state.jobs.filter(j => Boolean(j.is_favorite)).length;
+        }
+
+        const res = await fetch(`/api/jobs/${jobId}/favorite`, { method: 'POST' });
+        const data = await res.json();
+        if (data.success && job) {
+          job.is_favorite = data.is_favorite;
+          renderJobs();
+          const favEl = document.getElementById('count-tab-favorites');
+          if (favEl) favEl.textContent = state.jobs.filter(j => Boolean(j.is_favorite)).length;
+        }
+      } catch (err) {
+        console.error('Error toggling favorite:', err);
+      }
+    }
+
     async function clearMatchedJobsUI() {
-      if (!confirm('Are you sure you want to clean all currently matched jobs from the board?')) return;
+      const favCount = (state.jobs || []).filter(j => Boolean(j.is_favorite)).length;
+      const confirmMsg = favCount > 0
+        ? `Clean all matched and filtered results? Your ${favCount} starred favorite(s) ⭐ will NOT be deleted.`
+        : 'Clean all matched and filtered results from the board? (Tip: Star ⭐ any job to protect it from deletion)';
+      if (!confirm(confirmMsg)) return;
       try {
         const res = await fetch('/api/jobs/clear-matched', { method: 'POST' });
         const data = await res.json();
         if (data.success) {
-          fetchStatus();
-          fetchJobs();
+          await fetchStatus();
+          await fetchJobs();
         }
       } catch (err) {
-        alert('Error clearing matched jobs: ' + err.message);
+        alert('Error clearing results: ' + err.message);
       }
     }
 

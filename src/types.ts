@@ -89,6 +89,7 @@ export interface TrackedJob {
   easy_apply: boolean;
   discovered_at: string;
   status: "DISCOVERED" | "EVALUATED" | "SUITABLE" | "REJECTED" | "APPLIED" | "SKIPPED" | "FILTERED_OUT";
+  is_favorite?: boolean;
   evaluation?: JobEvaluation;
   tailored?: TailoredApplication;
   tailored_resume_path?: string;
@@ -107,6 +108,7 @@ export interface TrackerStats {
   rejected: number;
   skipped: number;
   filtered_out?: number;
+  favorites?: number;
   today_applied_count: number;
   today_date: string;
 }

@@ -113,6 +113,7 @@ export class TrackerService {
       rejected: data.jobs.filter((j) => j.status === "REJECTED").length,
       filtered_out: data.jobs.filter((j) => j.status === "FILTERED_OUT").length,
       skipped: data.jobs.filter((j) => j.status === "SKIPPED").length,
+      favorites: data.jobs.filter((j) => Boolean(j.is_favorite)).length,
       today_applied_count: data.jobs.filter(
         (j) => j.status === "APPLIED" && j.applied_at?.startsWith(today)
       ).length,
@@ -128,10 +129,32 @@ export class TrackerService {
     );
   }
 
-  public clearMatchedJobs(): { removed_count: number; remaining_count: number } {
+  public toggleFavorite(jobId: string): { success: boolean; is_favorite: boolean; job?: TrackedJob } {
+    const data = this.getData();
+    const job = data.jobs.find((j) => j.job_id === jobId);
+    if (!job) {
+      return { success: false, is_favorite: false };
+    }
+    job.is_favorite = !job.is_favorite;
+    this.saveData(data);
+    return { success: true, is_favorite: job.is_favorite, job };
+  }
+
+  public clearMatchedJobs(preserveFavorites: boolean = true): { removed_count: number; remaining_count: number } {
     const data = this.getData();
     const beforeCount = data.jobs.length;
-    data.jobs = data.jobs.filter((j) => j.status !== "SUITABLE");
+    data.jobs = data.jobs.filter((j) => {
+      // 1. Starred favorites are ALWAYS protected from deletion
+      if (preserveFavorites && j.is_favorite) {
+        return true;
+      }
+      // 2. Applied jobs are kept in tracking history
+      if (j.status === "APPLIED") {
+        return true;
+      }
+      // 3. Clear both matched results (>7) and all filtered out / rejected unstarred results
+      return false;
+    });
     const removed_count = beforeCount - data.jobs.length;
     this.saveData(data);
     return { removed_count, remaining_count: data.jobs.length };

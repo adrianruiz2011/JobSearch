@@ -432,6 +432,20 @@ app.post("/api/jobs/:id/skip", (req, res) => {
   }
 });
 
+// Toggle job favorite status API
+app.post("/api/jobs/:id/favorite", (req, res) => {
+  try {
+    const { id } = req.params;
+    const result = trackerService.toggleFavorite(id);
+    if (!result.success) {
+      return res.status(404).json({ error: "Job not found" });
+    }
+    res.json(result);
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 // Clear matched jobs API
 app.post("/api/jobs/clear-matched", (req, res) => {
   try {
