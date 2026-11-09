@@ -15,6 +15,46 @@ import {
 } from "../types.js";
 import { CONFIG } from "../config.js";
 
+export function isLocationCompliant(job: {
+  location?: string;
+  workplace_type?: string;
+  title?: string;
+  description?: string;
+}): { compliant: boolean; reason?: string } {
+  const loc = (job.location || "").toLowerCase().trim();
+  const workplace = (job.workplace_type || "").toLowerCase().trim();
+  const title = (job.title || "").toLowerCase();
+  const desc = (job.description || "").slice(0, 2000).toLowerCase();
+
+  // 1. Is it 100% Remote?
+  const isRemote =
+    workplace === "remote" ||
+    loc === "remote" ||
+    loc.startsWith("remote,") ||
+    loc.endsWith(", remote") ||
+    loc.includes("(remote)") ||
+    title.includes("remote") ||
+    /\b(100% remote|fully remote|work from home)\b/i.test(desc);
+
+  if (isRemote) {
+    return { compliant: true };
+  }
+
+  // 2. If it is Hybrid or On-site, it MUST be located in Michigan
+  const isMichigan =
+    /\b(mi|michigan)\b/i.test(loc) ||
+    /\b(detroit|auburn hills|rochester hills|troy|dearborn|ann arbor|grand rapids|warren|sterling heights|livonia|farmington hills|southfield|novi|plymouth|pontiac|flint|lansing|kalamazoo|birmingham|bloomfield|canton|clinton township|shelby township|macomb)\b/i.test(loc);
+
+  if (isMichigan) {
+    return { compliant: true };
+  }
+
+  return {
+    compliant: false,
+    reason: `Location "${job.location || "Unspecified"}" (${job.workplace_type || "Hybrid/On-site"}) violates geographic constraint. Candidate strictly requires 100% Remote OR roles located in Michigan.`,
+  };
+}
+
 export class SprintOrchestrator {
   private aiService: AIService;
   private linkedin: LinkedInMcpClient;
@@ -90,18 +130,14 @@ export class SprintOrchestrator {
 
     const keywords = options.keywords || loadedSearchTags;
     
-    // Bind locations based on user preferences (e.g. Remote, United States, and Hybrid within target_zip)
+    // Bind locations based on user preferences (Remote and Michigan local target)
     const prefs = activeUser?.preferences;
-    const isRemoteAllowed = prefs?.remote_only || !prefs?.work_models || prefs.work_models.includes("remote");
-    let defaultLocations: string[] = [];
-    if (isRemoteAllowed) {
-      defaultLocations.push("Remote", "United States");
-    }
+    let defaultLocations: string[] = ["Remote"];
     if (prefs && !prefs.remote_only) {
       const localTarget = prefs.target_city_state || (prefs.target_zip ? `${prefs.target_zip}` : "Detroit, MI");
       if (!defaultLocations.includes(localTarget)) defaultLocations.push(localTarget);
     } else if (!prefs) {
-      defaultLocations = ["Remote", "United States", "Detroit, MI"];
+      defaultLocations = ["Remote", "Detroit, MI"];
     }
     const locations = options.locations || defaultLocations;
     const maxJobs = options.maxJobs || 15;
@@ -309,15 +345,49 @@ export class SprintOrchestrator {
               };
             }
 
+            // Strict Location Constraint Check: Must be 100% Remote OR in Michigan
+            const locCheck = isLocationCompliant(details);
+            if (!locCheck.compliant) {
+              this.log(`🚫 Filtering out non-Michigan / non-Remote job: "${details.title}" at "${details.company}" (${details.location}, ${details.workplace_type || "Hybrid/On-site"})`);
+              const filteredJob: TrackedJob = {
+                job_id: jobId,
+                title: details.title,
+                company: details.company,
+                location: details.location,
+                workplace_type: details.workplace_type || "Unspecified",
+                apply_url: details.apply_url,
+                easy_apply: Boolean(details.easy_apply),
+                discovered_at: new Date().toISOString(),
+                status: "FILTERED_OUT",
+                notes: locCheck.reason,
+                evaluation: {
+                  score: 2.0,
+                  matches_constraints: false,
+                  fit_summary: locCheck.reason || "Non-compliant location",
+                  pros: [],
+                  cons: [locCheck.reason || "Geographic constraint mismatch: outside Michigan and not remote"],
+                  missing_keywords: [],
+                  pitch_angle: "N/A - Geographic constraints prevent engagement.",
+                  status: "REJECTED",
+                  evaluated_at: new Date().toISOString(),
+                },
+              };
+              this.tracker.upsertJob(filteredJob);
+              sprintEvaluatedJobs.push(filteredJob);
+              totalFiltered++;
+              if (this.activeSprint) this.activeSprint.filtered_count = totalFiltered;
+              continue;
+            }
+
             // Score with AI Server (Fedora Qwen 3.5 Vulkan)
             this.log(`🧠 Scoring with Qwen 3.5 GPU AI: "${details.title}" at "${details.company}"...`);
             const evaluation = await this.aiService.evaluateJob(details, profile);
             totalProcessed++;
             this.activeSprint!.processed_count = totalProcessed;
 
-            // FR-TH-01: Match Score Gate: Threshold > 7.0
+            // FR-TH-01: Match Score Gate: Threshold > 7.0 AND Location Compliant
             const score = evaluation.score;
-            const isMatch = evaluation.matches_constraints && score > 7.0;
+            const isMatch = evaluation.matches_constraints && score > 7.0 && locCheck.compliant;
 
             let tailored = undefined;
             let tailoredResumePath: string | undefined = undefined;

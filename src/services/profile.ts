@@ -67,15 +67,10 @@ export function getCandidateProfile(): CandidateProfile {
           parsed.work_preferences.strict_location_constraint =
             "Candidate requires 100% Remote roles only. Strictly REJECT any position requiring on-site or hybrid presence outside home office.";
           parsed.search_criteria.target_locations = ["Remote"];
-        } else if (prefs.nationwide || prefs.work_models?.includes("onsite")) {
-          parsed.work_preferences.target_location = `United States (Nationwide) / Home Base: ${activeUser.user_metadata?.location || "Rochester Hills, MI"}`;
-          parsed.work_preferences.strict_location_constraint =
-            `Candidate is open to Remote, Hybrid, or Onsite roles across the United States. Home base is ${activeUser.user_metadata?.location || "Rochester Hills, MI"} (ZIP: ${zip}), but candidate welcomes high-compatibility MES and manufacturing engineering opportunities nationwide.`;
-          parsed.search_criteria.target_locations = ["Remote", "United States", cityState];
         } else {
-          parsed.work_preferences.target_location = `${activeUser.user_metadata?.location || "Rochester Hills, MI"} (${zip}) / ${cityState}`;
+          parsed.work_preferences.target_location = `${activeUser.user_metadata?.location || "Rochester Hills, MI"} (${zip}) / ${cityState} or 100% Remote`;
           parsed.work_preferences.strict_location_constraint =
-            `Candidate is strictly based in ${activeUser.user_metadata?.location || "Rochester Hills, MI"} (ZIP: ${zip}). Must be 100% Remote OR Hybrid within a ${radius}-mile radius of ${zip} (${cityState} metropolitan area). Strictly REJECT any position requiring on-site outside this metropolitan radius.`;
+            `Candidate is strictly based in Michigan (Rochester Hills, MI / ${cityState}). Roles MUST be either 100% REMOTE or located in MICHIGAN (${cityState} metropolitan area or MI). Strictly REJECT any hybrid or on-site position located in any other state outside Michigan (e.g. OH, CA, FL, VT, TX, IL, etc.).`;
           parsed.search_criteria.target_locations = ["Remote", cityState];
         }
 

@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert";
-import { SprintOrchestrator } from "../src/agent/orchestrator.js";
+import { SprintOrchestrator, isLocationCompliant } from "../src/agent/orchestrator.js";
 import { AIService } from "../src/services/ai.js";
 import { TrackerService } from "../src/services/tracker.js";
 import { ResumeEngine } from "../src/services/resumeEngine.js";
@@ -77,5 +77,25 @@ test("Recruiter InMail Triage: Evaluates intent and enforces location & seniorit
   assert.ok(triageResult.intent_score >= 7, `High intent message score should be >= 7, got ${triageResult.intent_score}`);
   assert.ok(triageResult.is_compliant === true, "Must be compliant with Senior MES and Detroit Metro location");
   assert.ok(triageResult.draft_response.length > 50, "Must generate a substantial draft response");
+});
+
+test("Geographic Filter: Strictly enforces 100% Remote or Michigan locations", () => {
+  // Valid: Remote
+  assert.strictEqual(isLocationCompliant({ location: "Remote", workplace_type: "Remote" }).compliant, true);
+  assert.strictEqual(isLocationCompliant({ location: "United States", workplace_type: "Remote" }).compliant, true);
+  assert.strictEqual(isLocationCompliant({ location: "Anytown, USA", title: "MES Engineer (100% Remote)" }).compliant, true);
+
+  // Valid: Michigan (Detroit Metro, etc.)
+  assert.strictEqual(isLocationCompliant({ location: "Detroit, MI", workplace_type: "Hybrid" }).compliant, true);
+  assert.strictEqual(isLocationCompliant({ location: "Auburn Hills, MI", workplace_type: "On-site" }).compliant, true);
+  assert.strictEqual(isLocationCompliant({ location: "Southfield, Michigan", workplace_type: "Hybrid" }).compliant, true);
+  assert.strictEqual(isLocationCompliant({ location: "Rochester Hills, MI 48307", workplace_type: "Hybrid" }).compliant, true);
+
+  // Invalid: Out-of-state Hybrid or On-site
+  assert.strictEqual(isLocationCompliant({ location: "Cincinnati, OH", workplace_type: "Hybrid" }).compliant, false);
+  assert.strictEqual(isLocationCompliant({ location: "Winooski, VT", workplace_type: "Hybrid" }).compliant, false);
+  assert.strictEqual(isLocationCompliant({ location: "Torrance, CA", workplace_type: "On-site" }).compliant, false);
+  assert.strictEqual(isLocationCompliant({ location: "Orlando, FL", workplace_type: "Hybrid" }).compliant, false);
+  assert.strictEqual(isLocationCompliant({ location: "Hillsboro, OR", workplace_type: "Hybrid" }).compliant, false);
 });
 

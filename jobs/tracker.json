@@ -22,10 +22,10 @@
       "apply_url": "https://www.linkedin.com/jobs/view/4485619941",
       "easy_apply": false,
       "discovered_at": "2026-11-05T03:28:34.044Z",
-      "status": "SUITABLE",
+      "status": "FILTERED_OUT",
       "evaluation": {
-        "score": 8.2,
-        "matches_constraints": true,
+        "score": 2,
+        "matches_constraints": false,
         "fit_summary": "The candidate is a strong technical fit with 16 years of experience in MES and OT integration, specifically leveraging GE Proficy and Siemens platforms which aligns well with Agilent's Manufacturing Operating System requirements. The role's hybrid location in Winooski, VT is compatible with the candidate's willingness to work across the US. However, the job title 'Regional Digital Integration Lead' does not explicitly trigger blacklist keywords, but the seniority expectations (Master's degree, 10+ years) are met by the candidate's profile.",
         "pros": [
           "16 years of experience exceeds the 10+ year requirement.",
@@ -34,8 +34,7 @@
           "Experience with cross-functional leadership and scaling solutions matches the 'Regional' aspect of the role."
         ],
         "cons": [
-          "Candidate's primary platform experience is GE Proficy; while Siemens is known, specific Agilent MES implementation details are not explicitly listed in the candidate's core platforms.",
-          "Job description emphasizes 'AI applications' and 'AI literacy'; candidate profile focuses heavily on traditional integration (OPC, SQL, T-SQL) with less explicit mention of AI/ML implementation experience."
+          "Location \"Winooski, VT\" (Hybrid) violates geographic constraint. Candidate strictly requires 100% Remote OR roles located in Michigan."
         ],
         "missing_keywords": [
           "Agilent Manufacturing Operating System",
@@ -44,7 +43,7 @@
           "AI-enabled decision support"
         ],
         "pitch_angle": "Highlight the candidate's extensive background in scaling GE Proficy and Siemens Opcenter solutions to demonstrate immediate capability to lead Agilent's Manufacturing Operating System deployment. Emphasize the 16-year track record of bridging OT/IT gaps and establishing data governance frameworks, which directly addresses the need for 'self-sustaining digital capabilities' across the region.",
-        "status": "SUITABLE",
+        "status": "REJECTED",
         "evaluated_at": "2026-11-05T03:27:52.953Z"
       },
       "tailored": {
@@ -67,7 +66,8 @@
         ]
       },
       "tailored_resume_path": "/Users/adrian/Development/JobSearch/assets/resumes/optimized/tailored_4485619941.pdf",
-      "recruiter_connection_note": "Hi, I'm a Senior MES Consultant with 16+ years scaling GE Proficy/Siemens solutions for EV Gigafactories. Passionate about Agilent's digital mission. Would love to connect."
+      "recruiter_connection_note": "Hi, I'm a Senior MES Consultant with 16+ years scaling GE Proficy/Siemens solutions for EV Gigafactories. Passionate about Agilent's digital mission. Would love to connect.",
+      "notes": "Location \"Winooski, VT\" (Hybrid) violates geographic constraint. Candidate strictly requires 100% Remote OR roles located in Michigan."
     },
     {
       "job_id": "4483456315",
@@ -78,10 +78,10 @@
       "apply_url": "https://www.linkedin.com/jobs/view/4483456315",
       "easy_apply": false,
       "discovered_at": "2026-11-05T03:27:38.226Z",
-      "status": "SUITABLE",
+      "status": "FILTERED_OUT",
       "evaluation": {
-        "score": 8.2,
-        "matches_constraints": true,
+        "score": 2,
+        "matches_constraints": false,
         "fit_summary": "The candidate is a strong technical match for the Manufacturing Engineer role, possessing over 16 years of experience which exceeds the minimum requirements. The job location (Cincinnati, OH) and hybrid work model satisfy the candidate's constraints of being open to roles nationwide outside their MI home base. While the candidate lacks specific mention of mechanical assembly processes like soldering or riveting in their profile, their deep expertise in MES integration, process monitoring, and data-driven manufacturing support offers significant value for a defense contractor.",
         "pros": [
           "16+ years of experience significantly exceeds the 4-8 year minimum requirement.",
@@ -91,9 +91,7 @@
           "Proficiency in SQL, C#, and API integration supports the 'data-driven' aspect of modern manufacturing."
         ],
         "cons": [
-          "Candidate profile focuses heavily on MES/IT integration (GE Proficy, Siemens) rather than traditional mechanical/electro-mechanical assembly processes (soldering, riveting, potting).",
-          "No explicit mention of defense/aerospace industry experience in the provided profile.",
-          "Lack of specific keywords regarding X-ray inspection or conformal coating mentioned in preferred skills."
+          "Location \"Cincinnati, OH\" (Hybrid) violates geographic constraint. Candidate strictly requires 100% Remote OR roles located in Michigan."
         ],
         "missing_keywords": [
           "Soldering",
@@ -103,7 +101,7 @@
           "PFMEA"
         ],
         "pitch_angle": "Leverage the candidate's extensive experience with GE Proficy MES and Siemens Opcenter to demonstrate superior ability in real-time shop floor monitoring, data integrity for quality management (QM), and rapid troubleshooting of complex manufacturing lines, positioning them as a senior engineer who can elevate the team's digital maturity.",
-        "status": "SUITABLE",
+        "status": "REJECTED",
         "evaluated_at": "2026-11-05T03:26:52.965Z"
       },
       "tailored": {
@@ -127,7 +125,8 @@
         ]
       },
       "tailored_resume_path": "/Users/adrian/Development/JobSearch/assets/resumes/optimized/tailored_4483456315.pdf",
-      "recruiter_connection_note": "Hi, I'm a Senior MES Consultant with 16+ years of experience integrating GE Proficy and Siemens Opcenter for defense and automotive sectors. I'd love to connect regarding L3Harris's manufacturing engineering needs."
+      "recruiter_connection_note": "Hi, I'm a Senior MES Consultant with 16+ years of experience integrating GE Proficy and Siemens Opcenter for defense and automotive sectors. I'd love to connect regarding L3Harris's manufacturing engineering needs.",
+      "notes": "Location \"Cincinnati, OH\" (Hybrid) violates geographic constraint. Candidate strictly requires 100% Remote OR roles located in Michigan."
     },
     {
       "job_id": "4228293877",
