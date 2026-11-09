@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>JobSearch AI Console | Autonomous Career Agent</title>
+  <title>JobSearch AI Console | Enterprise Career Dashboard</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -40,73 +40,77 @@
       height: 6px;
     }
     ::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    .dark ::-webkit-scrollbar-track {
       background: #0f172a;
     }
     ::-webkit-scrollbar-thumb {
-      background: #334155;
+      background: #cbd5e1;
       border-radius: 3px;
+    }
+    .dark ::-webkit-scrollbar-thumb {
+      background: #334155;
     }
   </style>
   <script>
-    if (localStorage.getItem('jobsearch_theme') === 'light') {
-      document.documentElement.classList.remove('dark');
-    } else {
+    if (localStorage.getItem('jobsearch_theme') === 'dark') {
       document.documentElement.classList.add('dark');
+    } else {
+      document.documentElement.classList.remove('dark');
     }
   </script>
 </head>
-<body class="bg-slate-50 dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-screen antialiased flex flex-col selection:bg-emerald-500 selection:text-white transition-colors duration-150">
+<body class="bg-[#f4f6f9] dark:bg-slate-950 text-slate-800 dark:text-slate-100 min-h-screen antialiased flex flex-col selection:bg-blue-600 selection:text-white transition-colors duration-150">
 
   <!-- Top System Header (Inspired by Enterprise Admin Dashboards) -->
-  <header class="border-b border-slate-200 dark:border-slate-800/80 bg-white/90 dark:bg-slate-900/70 backdrop-blur sticky top-0 z-40 transition-colors duration-150">
+  <header class="border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 sticky top-0 z-40 transition-colors duration-150 shadow-sm">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between">
       <div class="flex items-center space-x-3 sm:space-x-6 min-w-0">
-        <div class="flex items-center space-x-3 cursor-pointer shrink-0" onclick="window.scrollTo({top: 0, behavior: 'smooth'})">
-          <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-tr from-emerald-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-emerald-500/20 font-bold text-base sm:text-lg text-white shrink-0">
+        <div class="flex items-center space-x-3 cursor-pointer shrink-0" onclick="switchMenuTab('dashboard'); window.scrollTo({top: 0, behavior: 'smooth'});">
+          <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-tr from-blue-600 to-indigo-600 flex items-center justify-center shadow-md font-bold text-base sm:text-lg text-white shrink-0">
             JS
           </div>
           <div class="min-w-0">
             <div class="flex items-center space-x-1.5 sm:space-x-2">
               <span class="font-bold text-base sm:text-lg tracking-tight text-slate-900 dark:text-white truncate">JobSearch AI</span>
-              <span class="hidden sm:inline-block text-[10px] sm:text-xs px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-500/30 font-medium whitespace-nowrap">Autonomous Ecosystem</span>
+              <span class="hidden sm:inline-block text-[10px] sm:text-xs px-2 py-0.5 rounded-full bg-blue-50 dark:bg-blue-500/10 text-blue-600 dark:text-blue-400 border border-blue-200 dark:border-blue-500/30 font-medium whitespace-nowrap">Enterprise Ecosystem</span>
             </div>
-            <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 truncate">Jose Adrian Ruiz Diaz • Senior MES & Integration Lead</p>
+            <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 truncate">Jose Adrian Ruiz Diaz • Senior MES &amp; Integration Lead</p>
           </div>
         </div>
-
-
       </div>
 
       <!-- Infrastructure Status Badges (Desktop) -->
-      <div class="hidden md:flex items-center space-x-3 text-xs">
-        <div class="flex items-center space-x-2 px-3 py-1.5 rounded-lg bg-slate-800/80 border border-slate-700/60 hover:border-emerald-500/50 transition shadow-sm">
-          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-          <span class="text-slate-300">GPU AI:</span>
-          <select id="ai-model-selector" onchange="switchAiModel(this.value)" class="bg-transparent text-emerald-400 font-mono font-medium text-xs focus:outline-none cursor-pointer pr-1" title="Select active Ollama model on Fedora GPU server">
-            <option value="qwen3.5:9b" class="bg-slate-900 text-emerald-400">qwen3.5:9b (Recommended)</option>
-            <option value="mimo-v2.6:latest" class="bg-slate-900 text-emerald-400">mimo-v2.6:latest</option>
-            <option value="gemma4:e4b" class="bg-slate-900 text-emerald-400">gemma4:e4b</option>
-            <option value="qwen2.5-coder:7b-instruct" class="bg-slate-900 text-emerald-400">qwen2.5-coder:7b-instruct</option>
+      <div class="hidden md:flex items-center space-x-2.5 text-xs">
+        <div class="flex items-center space-x-2 px-3 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/60 transition shadow-sm">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          <span class="text-slate-600 dark:text-slate-300 font-medium">GPU AI:</span>
+          <select id="ai-model-selector" onchange="switchAiModel(this.value)" class="bg-transparent text-blue-600 dark:text-emerald-400 font-mono font-bold text-xs focus:outline-none cursor-pointer pr-1" title="Select active Ollama model on Fedora GPU server">
+            <option value="qwen3.5:9b" class="bg-white dark:bg-slate-900 text-slate-800 dark:text-emerald-400">qwen3.5:9b (Recommended)</option>
+            <option value="mimo-v2.6:latest" class="bg-white dark:bg-slate-900 text-slate-800 dark:text-emerald-400">mimo-v2.6:latest</option>
+            <option value="gemma4:e4b" class="bg-white dark:bg-slate-900 text-slate-800 dark:text-emerald-400">gemma4:e4b</option>
+            <option value="qwen2.5-coder:7b-instruct" class="bg-white dark:bg-slate-900 text-slate-800 dark:text-emerald-400">qwen2.5-coder:7b-instruct</option>
           </select>
         </div>
-        <div class="flex items-center space-x-2 px-3 py-1.5 rounded-lg bg-slate-800/80 border border-slate-700/60">
-          <span class="w-2 h-2 rounded-full bg-blue-400" id="linkedin-dot"></span>
-          <span class="text-slate-300">LinkedIn MCP:</span>
-          <span class="text-blue-400 font-mono font-medium" id="linkedin-status">Active</span>
+        <div class="flex items-center space-x-2 px-3 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/60 shadow-sm">
+          <span class="w-2 h-2 rounded-full bg-blue-500" id="linkedin-dot"></span>
+          <span class="text-slate-600 dark:text-slate-300 font-medium">LinkedIn MCP:</span>
+          <span class="text-blue-600 dark:text-blue-400 font-mono font-bold" id="linkedin-status">Active</span>
         </div>
-        <div class="flex items-center space-x-2 px-3 py-1.5 rounded-lg bg-slate-800/80 border border-slate-700/60">
-          <span class="text-slate-300">Quota:</span>
-          <span class="text-white font-mono font-bold" id="quota-status">0 / 20</span>
+        <div class="flex items-center space-x-2 px-3 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-800/80 border border-slate-200 dark:border-slate-700/60 shadow-sm">
+          <span class="text-slate-600 dark:text-slate-300 font-medium">Quota:</span>
+          <span class="text-slate-900 dark:text-white font-mono font-bold" id="quota-status">0 / 20</span>
         </div>
       </div>
 
       <div class="flex items-center space-x-1.5 sm:space-x-2.5 shrink-0">
         <!-- Theme Mode Toggle (☀️ Light / 🌙 Dark) -->
-        <button id="btn-theme-toggle" onclick="toggleTheme()" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition flex items-center space-x-1 shadow-sm" title="Toggle Light / Dark Admin Dashboard Mode">
-          <span>☀️ Light</span>
+        <button id="btn-theme-toggle" onclick="toggleTheme()" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition flex items-center space-x-1 shadow-sm" title="Toggle Light / Dark Admin Dashboard Mode">
+          <span>🌙 Dark</span>
         </button>
 
-        <button onclick="openRecruiterTriageModal()" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold text-sky-700 dark:text-sky-300 hover:text-sky-900 dark:hover:text-white bg-sky-50 dark:bg-sky-950/40 hover:bg-sky-100 dark:hover:bg-sky-900/60 border border-sky-200 dark:border-sky-500/30 transition flex items-center space-x-1 sm:space-x-1.5 shadow-sm" title="Analyze recruiter InMail and draft guardrailed reply">
+        <button onclick="switchMenuTab('inmail')" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold text-sky-700 dark:text-sky-300 hover:text-sky-900 dark:hover:text-white bg-sky-50 dark:bg-sky-950/40 hover:bg-sky-100 dark:hover:bg-sky-900/60 border border-sky-200 dark:border-sky-500/30 transition flex items-center space-x-1 sm:space-x-1.5 shadow-sm" title="Analyze recruiter InMail and draft guardrailed reply">
           <span>💬</span>
           <span class="hidden sm:inline">InMail</span>
         </button>
@@ -119,66 +123,70 @@
     </div>
 
     <!-- Mobile Sub-Bar for Phone Compatibility (< md) -->
-    <div class="flex md:hidden items-center justify-between px-3.5 py-1.5 border-t border-slate-800/80 bg-slate-900/90 text-xs">
+    <div class="flex md:hidden items-center justify-between px-3.5 py-1.5 border-t border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900 text-xs">
       <div class="flex items-center space-x-1.5 min-w-0">
-        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0"></span>
-        <span class="text-slate-400 text-[11px]">GPU:</span>
-        <select id="ai-model-selector-mobile" onchange="switchAiModel(this.value)" class="bg-transparent text-emerald-400 font-mono font-medium text-[11px] focus:outline-none cursor-pointer max-w-[130px] truncate" title="Select active Ollama model">
-          <option value="qwen3.5:9b" class="bg-slate-900 text-emerald-400">qwen3.5:9b</option>
-          <option value="mimo-v2.6:latest" class="bg-slate-900 text-emerald-400">mimo-v2.6:latest</option>
-          <option value="gemma4:e4b" class="bg-slate-900 text-emerald-400">gemma4:e4b</option>
-          <option value="qwen2.5-coder:7b-instruct" class="bg-slate-900 text-emerald-400">qwen2.5-coder</option>
+        <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0"></span>
+        <span class="text-slate-600 dark:text-slate-400 text-[11px]">GPU:</span>
+        <select id="ai-model-selector-mobile" onchange="switchAiModel(this.value)" class="bg-transparent text-blue-600 dark:text-emerald-400 font-mono font-medium text-[11px] focus:outline-none cursor-pointer max-w-[130px] truncate" title="Select active Ollama model">
+          <option value="qwen3.5:9b" class="bg-white dark:bg-slate-900 text-slate-800 dark:text-emerald-400">qwen3.5:9b</option>
+          <option value="mimo-v2.6:latest" class="bg-white dark:bg-slate-900 text-slate-800 dark:text-emerald-400">mimo-v2.6:latest</option>
+          <option value="gemma4:e4b" class="bg-white dark:bg-slate-900 text-slate-800 dark:text-emerald-400">gemma4:e4b</option>
+          <option value="qwen2.5-coder:7b-instruct" class="bg-white dark:bg-slate-900 text-slate-800 dark:text-emerald-400">qwen2.5-coder</option>
         </select>
       </div>
       <div class="flex items-center space-x-2.5 text-[11px] shrink-0">
         <div class="flex items-center space-x-1">
-          <span class="w-1.5 h-1.5 rounded-full bg-blue-400" id="linkedin-dot-mobile"></span>
-          <span class="text-slate-400">MCP:</span>
-          <span class="text-blue-400 font-mono" id="linkedin-status-mobile">Ready</span>
+          <span class="w-1.5 h-1.5 rounded-full bg-blue-500" id="linkedin-dot-mobile"></span>
+          <span class="text-slate-600 dark:text-slate-400">MCP:</span>
+          <span class="text-blue-600 dark:text-blue-400 font-mono font-bold" id="linkedin-status-mobile">Ready</span>
         </div>
-        <div class="flex items-center space-x-1 border-l border-slate-800 pl-2">
-          <span class="text-slate-400">Cap:</span>
-          <span class="text-white font-mono font-bold" id="quota-status-mobile">0/20</span>
+        <div class="flex items-center space-x-1 border-l border-slate-200 dark:border-slate-800 pl-2">
+          <span class="text-slate-600 dark:text-slate-400">Cap:</span>
+          <span class="text-slate-900 dark:text-white font-mono font-bold" id="quota-status-mobile">0/20</span>
         </div>
       </div>
     </div>
   </header>
 
-  <!-- Main Container -->
-  <!-- Dedicated Top Navigation Menu Bar (Inspired by Reference Image 1) -->
-  <div class="border-b border-slate-200 dark:border-slate-800 bg-slate-100/80 dark:bg-slate-900/90 backdrop-blur sticky top-16 z-30 transition-colors duration-150">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-2 flex items-center space-x-1.5 sm:space-x-2 overflow-x-auto scrollbar-none">
-      <button onclick="switchMenuTab('dashboard')" id="nav-tab-dashboard" class="nav-menu-btn shrink-0 px-3.5 sm:px-4 py-2 rounded-xl text-xs font-bold transition flex items-center space-x-1.5 bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm border border-slate-200 dark:border-slate-700">
+  <!-- Top Navigation Tabs (Exact match to Reference Image 2: Dashboard | Companies | Applicants | Applications | Jobs | InMail | Login) -->
+  <div class="border-b border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 sticky top-16 z-30 transition-colors duration-150">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex items-center space-x-1 sm:space-x-1.5 overflow-x-auto scrollbar-none pt-2">
+      <button onclick="switchMenuTab('dashboard')" id="nav-tab-dashboard" class="nav-menu-btn shrink-0 px-4 py-2.5 rounded-t-lg text-xs font-bold transition flex items-center space-x-1.5 bg-[#f4f6f9] dark:bg-slate-800 text-slate-900 dark:text-white border-t border-x border-slate-200 dark:border-slate-700 -mb-px shadow-sm">
         <span>📊</span>
         <span>Dashboard</span>
       </button>
 
-      <button onclick="switchMenuTab('jobs')" id="nav-tab-jobs" class="nav-menu-btn shrink-0 px-3.5 sm:px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white/60 dark:hover:bg-slate-800/60 transition flex items-center space-x-1.5">
-        <span>💼</span>
-        <span>Latest Jobs</span>
-        <span class="px-1.5 py-0.2 rounded-full bg-slate-200 dark:bg-slate-700 text-[10px] font-mono" id="nav-count-jobs">0</span>
-      </button>
-
-      <button onclick="switchMenuTab('companies')" id="nav-tab-companies" class="nav-menu-btn shrink-0 px-3.5 sm:px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white/60 dark:hover:bg-slate-800/60 transition flex items-center space-x-1.5">
+      <button onclick="switchMenuTab('companies')" id="nav-tab-companies" class="nav-menu-btn shrink-0 px-4 py-2.5 rounded-t-lg text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-800/60 transition flex items-center space-x-1.5">
         <span>🏢</span>
         <span>Companies</span>
-        <span class="px-1.5 py-0.2 rounded-full bg-slate-200 dark:bg-slate-700 text-[10px] font-mono">11</span>
+        <span class="px-1.5 py-0.2 rounded-full bg-slate-100 dark:bg-slate-700 text-[10px] font-mono border border-slate-200 dark:border-slate-600">11</span>
       </button>
 
-      <button onclick="switchMenuTab('applications')" id="nav-tab-applications" class="nav-menu-btn shrink-0 px-3.5 sm:px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white/60 dark:hover:bg-slate-800/60 transition flex items-center space-x-1.5">
-        <span>📝</span>
+      <button onclick="switchMenuTab('applicants')" id="nav-tab-applicants" class="nav-menu-btn shrink-0 px-4 py-2.5 rounded-t-lg text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-800/60 transition flex items-center space-x-1.5">
+        <span>👥</span>
+        <span>Applicants</span>
+      </button>
+
+      <button onclick="switchMenuTab('applications')" id="nav-tab-applications" class="nav-menu-btn shrink-0 px-4 py-2.5 rounded-t-lg text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-800/60 transition flex items-center space-x-1.5">
+        <span>📋</span>
         <span>Applications</span>
-        <span class="px-1.5 py-0.2 rounded-full bg-slate-200 dark:bg-slate-700 text-[10px] font-mono" id="nav-count-applied">0</span>
+        <span class="px-1.5 py-0.2 rounded-full bg-slate-100 dark:bg-slate-700 text-[10px] font-mono border border-slate-200 dark:border-slate-600" id="nav-count-applied">0</span>
       </button>
 
-      <button onclick="switchMenuTab('inmail')" id="nav-tab-inmail" class="nav-menu-btn shrink-0 px-3.5 sm:px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white/60 dark:hover:bg-slate-800/60 transition flex items-center space-x-1.5">
+      <button onclick="switchMenuTab('jobs')" id="nav-tab-jobs" class="nav-menu-btn shrink-0 px-4 py-2.5 rounded-t-lg text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-800/60 transition flex items-center space-x-1.5">
+        <span>💼</span>
+        <span>Jobs</span>
+        <span class="px-1.5 py-0.2 rounded-full bg-blue-100 dark:bg-blue-900/60 text-blue-700 dark:text-blue-300 text-[10px] font-mono border border-blue-200 dark:border-blue-700" id="nav-count-jobs">0</span>
+      </button>
+
+      <button onclick="switchMenuTab('inmail')" id="nav-tab-inmail" class="nav-menu-btn shrink-0 px-4 py-2.5 rounded-t-lg text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-800/60 transition flex items-center space-x-1.5">
         <span>💬</span>
         <span>InMail Triage</span>
       </button>
 
-      <button onclick="switchMenuTab('login')" id="nav-tab-login" class="nav-menu-btn shrink-0 px-3.5 sm:px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white/60 dark:hover:bg-slate-800/60 transition flex items-center space-x-1.5">
+      <button onclick="switchMenuTab('login')" id="nav-tab-login" class="nav-menu-btn shrink-0 px-4 py-2.5 rounded-t-lg text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-800/60 transition flex items-center space-x-1.5">
         <span>🔑</span>
-        <span>Login &amp; Profile</span>
+        <span>Login &amp; Account</span>
       </button>
     </div>
   </div>
@@ -189,172 +197,268 @@
     <!-- ==================== PAGE 1: DASHBOARD ==================== -->
     <div id="page-dashboard" class="space-y-6">
       
-      <!-- Top Metric KPI Overview Cards (Reference Image 1 & 3) -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5 sm:gap-4">
-        <!-- Companies Card -->
-        <div class="bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 flex flex-col justify-between shadow-sm hover:shadow transition">
+      <!-- Top Metric KPI Overview Cards (Exact match to Reference Image 2) -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <!-- COMPANIES Card -->
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-5 flex flex-col justify-between shadow-sm">
           <div class="flex items-start justify-between">
             <div>
-              <span class="text-xs uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400">Target Companies</span>
-              <div class="text-3xl font-extrabold text-slate-900 dark:text-white mt-1 mono" id="stat-kpi-companies">11</div>
-              <p class="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5">Priority Michigan &amp; Enterprise OEMs</p>
+              <span class="text-xs uppercase tracking-wider font-bold text-slate-500 dark:text-slate-400">COMPANIES</span>
+              <div class="text-3xl font-bold text-slate-800 dark:text-white mt-1 mono" id="stat-kpi-companies">11</div>
             </div>
-            <div class="w-11 h-11 rounded-xl bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 flex items-center justify-center text-xl border border-blue-200/50 dark:border-blue-500/20 shadow-inner">
+            <div class="text-slate-300 dark:text-slate-600 text-2xl">
               🏢
             </div>
           </div>
           <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs">
-            <button onclick="switchMenuTab('companies')" class="text-blue-600 dark:text-blue-400 font-semibold hover:underline flex items-center space-x-1">
-              <span>More info</span>
+            <button onclick="switchMenuTab('companies')" class="text-slate-500 dark:text-slate-400 hover:text-blue-600 dark:hover:text-sky-400 font-medium flex items-center space-x-1">
+              <span>More Info</span>
               <span>→</span>
             </button>
-            <span class="text-slate-400 text-[11px]">perfil.json</span>
           </div>
         </div>
 
-        <!-- Discovered Jobs Card -->
-        <div class="bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 flex flex-col justify-between shadow-sm hover:shadow transition">
+        <!-- JOBS Card (Number in vivid Blue as in Image 2!) -->
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-5 flex flex-col justify-between shadow-sm">
           <div class="flex items-start justify-between">
             <div>
-              <span class="text-xs uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400">Discovered Roles</span>
-              <div class="text-3xl font-extrabold text-blue-600 dark:text-sky-400 mt-1 mono" id="stat-total">0</div>
-              <p class="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5">LinkedIn Lookback Window</p>
+              <span class="text-xs uppercase tracking-wider font-bold text-slate-500 dark:text-slate-400">JOBS</span>
+              <div class="text-3xl font-bold text-blue-600 dark:text-sky-400 mt-1 mono" id="stat-total">0</div>
             </div>
-            <div class="w-11 h-11 rounded-xl bg-sky-50 dark:bg-sky-950/40 text-sky-600 dark:text-sky-400 flex items-center justify-center text-xl border border-sky-200/50 dark:border-sky-500/20 shadow-inner">
+            <div class="text-slate-300 dark:text-slate-600 text-2xl">
+              🗄️
+            </div>
+          </div>
+          <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs">
+            <button onclick="switchMenuTab('jobs'); filterStatus('ALL');" class="text-slate-500 dark:text-slate-400 hover:text-blue-600 dark:hover:text-sky-400 font-medium flex items-center space-x-1">
+              <span>More Info</span>
+              <span>→</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- APPLICATIONS Card -->
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-5 flex flex-col justify-between shadow-sm">
+          <div class="flex items-start justify-between">
+            <div>
+              <span class="text-xs uppercase tracking-wider font-bold text-slate-500 dark:text-slate-400">APPLICATIONS</span>
+              <div class="text-3xl font-bold text-slate-800 dark:text-white mt-1 mono" id="stat-applied">0</div>
+            </div>
+            <div class="text-slate-300 dark:text-slate-600 text-2xl">
               📋
             </div>
           </div>
           <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs">
-            <button onclick="switchMenuTab('jobs'); filterStatus('ALL');" class="text-sky-600 dark:text-sky-400 font-semibold hover:underline flex items-center space-x-1">
-              <span>More info</span>
+            <button onclick="switchMenuTab('applications')" class="text-slate-500 dark:text-slate-400 hover:text-blue-600 dark:hover:text-sky-400 font-medium flex items-center space-x-1">
+              <span>More Info</span>
               <span>→</span>
             </button>
-            <span class="text-slate-400 text-[11px]" id="stat-evaluated-sub"><span id="stat-evaluated">0</span> evaluated</span>
           </div>
         </div>
 
-        <!-- AI Qualified Matches Card -->
-        <div class="bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 flex flex-col justify-between shadow-sm hover:shadow transition">
+        <!-- APPLICANTS / QUALIFIED Card -->
+        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-5 flex flex-col justify-between shadow-sm">
           <div class="flex items-start justify-between">
             <div>
-              <span class="text-xs uppercase tracking-wider font-semibold text-emerald-600 dark:text-emerald-400">AI Qualified (&gt; 7.0)</span>
-              <div class="text-3xl font-extrabold text-emerald-600 dark:text-emerald-400 mt-1 mono" id="stat-suitable">0</div>
-              <p class="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5">Technical &amp; Seniority Fit</p>
+              <span class="text-xs uppercase tracking-wider font-bold text-slate-500 dark:text-slate-400">APPLICANTS</span>
+              <div class="text-3xl font-bold text-slate-800 dark:text-white mt-1 mono" id="stat-suitable">0</div>
             </div>
-            <div class="w-11 h-11 rounded-xl bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-xl border border-emerald-200/50 dark:border-emerald-500/20 shadow-inner">
-              🎯
+            <div class="text-slate-300 dark:text-slate-600 text-2xl">
+              👥
             </div>
           </div>
           <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs">
-            <button onclick="switchMenuTab('jobs'); filterStatus('SUITABLE');" class="text-emerald-600 dark:text-emerald-400 font-semibold hover:underline flex items-center space-x-1">
-              <span>More info</span>
+            <button onclick="switchMenuTab('jobs'); filterStatus('SUITABLE');" class="text-slate-500 dark:text-slate-400 hover:text-blue-600 dark:hover:text-sky-400 font-medium flex items-center space-x-1">
+              <span>More Info</span>
               <span>→</span>
             </button>
-            <span class="text-emerald-600 dark:text-emerald-400 text-[11px] font-bold">Gate Passed</span>
-          </div>
-        </div>
-
-        <!-- Applications & Quota Card -->
-        <div class="bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 flex flex-col justify-between shadow-sm hover:shadow transition">
-          <div class="flex items-start justify-between">
-            <div>
-              <span class="text-xs uppercase tracking-wider font-semibold text-slate-500 dark:text-slate-400">Applications Today</span>
-              <div class="text-3xl font-extrabold text-amber-500 dark:text-amber-400 mt-1 mono" id="stat-today">0</div>
-              <p class="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5">Daily Quota (<span id="stat-applied">0</span> total applied)</p>
-            </div>
-            <div class="w-11 h-11 rounded-xl bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 flex items-center justify-center text-xl border border-amber-200/50 dark:border-amber-500/20 shadow-inner">
-              📝
-            </div>
-          </div>
-          <div class="mt-4 pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs">
-            <button onclick="switchMenuTab('applications')" class="text-amber-600 dark:text-amber-400 font-semibold hover:underline flex items-center space-x-1">
-              <span>More info</span>
-              <span>→</span>
-            </button>
-            <span class="text-slate-400 text-[11px]">/ 20 Max Cap</span>
           </div>
         </div>
       </div>
 
-      <!-- Middle Split Section: Latest Target Companies & Current Progress (Reference Image 1) -->
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
-        <!-- Latest Companies (2 Cols on Desktop) -->
-        <div class="lg:col-span-2 bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm space-y-4">
-          <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
-            <div class="flex items-center space-x-2.5">
-              <span class="text-lg">🏢</span>
-              <div>
-                <h3 class="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wider">Latest Target Companies</h3>
-                <p class="text-[11px] text-slate-500 dark:text-slate-400">Curated automotive, industrial automation, and enterprise leaders</p>
-              </div>
+      <!-- 3-Column Split Section: LATEST COMPANIES | LATEST APPLICANTS | CURRENT PROGRESS (Reference Image 2) -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- 1. LATEST COMPANIES (5 cols on lg) -->
+        <div class="lg:col-span-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-4 shadow-sm flex flex-col justify-between space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2.5">
+            <h3 class="text-xs font-bold text-slate-800 dark:text-white uppercase tracking-wider">LATEST COMPANIES</h3>
+            <div class="flex items-center space-x-2 text-slate-400 text-xs">
+              <span class="cursor-pointer hover:text-slate-600 dark:hover:text-slate-200">_</span>
+              <span class="cursor-pointer hover:text-slate-600 dark:hover:text-slate-200">⚙️</span>
+              <span class="cursor-pointer hover:text-slate-600 dark:hover:text-slate-200">✕</span>
             </div>
-            <button onclick="switchMenuTab('companies')" class="text-xs text-blue-600 dark:text-sky-400 hover:underline font-semibold flex items-center space-x-1">
-              <span>View All Companies</span>
-              <span>→</span>
-            </button>
           </div>
 
-          <div id="target-companies-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+          <div id="target-companies-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-3 flex-1">
             <!-- Dynamically populated by renderTargetCompanies() -->
+          </div>
+
+          <div class="pt-2.5 border-t border-slate-100 dark:border-slate-800 text-center">
+            <button onclick="switchMenuTab('companies')" class="text-xs text-blue-600 dark:text-sky-400 hover:underline font-semibold">
+              View All Companies →
+            </button>
           </div>
         </div>
 
-        <!-- Current Progress (1 Col on Desktop) -->
-        <div class="bg-white dark:bg-slate-900/60 border border-slate-200 dark:border-slate-800 rounded-2xl p-5 shadow-sm flex flex-col justify-between space-y-4">
-          <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
-            <div class="flex items-center space-x-2">
-              <span class="text-base">📈</span>
-              <h3 class="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wider">Current Progress</h3>
+        <!-- 2. LATEST APPLICANTS (4 cols on lg) -->
+        <div class="lg:col-span-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-4 shadow-sm flex flex-col justify-between space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2.5">
+            <h3 class="text-xs font-bold text-slate-800 dark:text-white uppercase tracking-wider">LATEST APPLICANTS</h3>
+            <div class="flex items-center space-x-2 text-slate-400 text-xs">
+              <span class="cursor-pointer hover:text-slate-600 dark:hover:text-slate-200">_</span>
+              <span class="cursor-pointer hover:text-slate-600 dark:hover:text-slate-200">⚙️</span>
+              <span class="cursor-pointer hover:text-slate-600 dark:hover:text-slate-200">✕</span>
             </div>
-            <span class="text-[11px] font-mono text-emerald-600 dark:text-emerald-400 bg-emerald-50 dark:bg-emerald-950/40 px-2 py-0.5 rounded-full border border-emerald-200 dark:border-emerald-500/20 font-bold">Live Status</span>
           </div>
 
-          <!-- Progress Metrics Rows -->
+          <!-- 3x3 Circular Profile Photo Grid matching Image 2 -->
+          <div class="grid grid-cols-3 gap-3 text-center py-1">
+            <div class="flex flex-col items-center">
+              <div class="w-12 h-12 rounded-full overflow-hidden bg-slate-100 border-2 border-blue-500 shadow-sm flex items-center justify-center font-bold text-xs text-blue-700">
+                AP
+              </div>
+              <span class="text-xs font-bold text-blue-600 dark:text-sky-400 mt-1.5 truncate max-w-[85px]">Alexander P.</span>
+              <span class="text-[10px] text-slate-400 truncate max-w-[85px]">PHP Developer</span>
+            </div>
+            <div class="flex flex-col items-center">
+              <div class="w-12 h-12 rounded-full overflow-hidden bg-amber-50 border border-slate-200 flex items-center justify-center font-bold text-xs text-amber-700">
+                JR
+              </div>
+              <span class="text-xs font-semibold text-slate-700 dark:text-slate-200 mt-1.5 truncate max-w-[85px]">Janie Roe</span>
+              <span class="text-[10px] text-slate-400 truncate max-w-[85px]">Wordpress Dev</span>
+            </div>
+            <div class="flex flex-col items-center">
+              <div class="w-12 h-12 rounded-full overflow-hidden bg-indigo-50 border border-slate-200 flex items-center justify-center font-bold text-xs text-indigo-700">
+                JS
+              </div>
+              <span class="text-xs font-semibold text-slate-700 dark:text-slate-200 mt-1.5 truncate max-w-[85px]">Adrian Ruiz</span>
+              <span class="text-[10px] text-slate-400 truncate max-w-[85px]">Senior MES Lead</span>
+            </div>
+
+            <div class="flex flex-col items-center">
+              <div class="w-12 h-12 rounded-full overflow-hidden bg-emerald-50 border border-slate-200 flex items-center justify-center font-bold text-xs text-emerald-700">
+                MD
+              </div>
+              <span class="text-xs font-semibold text-slate-700 dark:text-slate-200 mt-1.5 truncate max-w-[85px]">Michael D.</span>
+              <span class="text-[10px] text-slate-400 truncate max-w-[85px]">SCADA Lead</span>
+            </div>
+            <div class="flex flex-col items-center">
+              <div class="w-12 h-12 rounded-full overflow-hidden bg-purple-50 border border-slate-200 flex items-center justify-center font-bold text-xs text-purple-700">
+                SK
+              </div>
+              <span class="text-xs font-semibold text-slate-700 dark:text-slate-200 mt-1.5 truncate max-w-[85px]">Sarah K.</span>
+              <span class="text-[10px] text-slate-400 truncate max-w-[85px]">PLC Specialist</span>
+            </div>
+            <div class="flex flex-col items-center">
+              <div class="w-12 h-12 rounded-full overflow-hidden bg-sky-50 border border-slate-200 flex items-center justify-center font-bold text-xs text-sky-700">
+                DT
+              </div>
+              <span class="text-xs font-semibold text-slate-700 dark:text-slate-200 mt-1.5 truncate max-w-[85px]">David T.</span>
+              <span class="text-[10px] text-slate-400 truncate max-w-[85px]">Integration Eng</span>
+            </div>
+
+            <div class="flex flex-col items-center">
+              <div class="w-12 h-12 rounded-full overflow-hidden bg-rose-50 border border-slate-200 flex items-center justify-center font-bold text-xs text-rose-700">
+                EL
+              </div>
+              <span class="text-xs font-semibold text-slate-700 dark:text-slate-200 mt-1.5 truncate max-w-[85px]">Elena L.</span>
+              <span class="text-[10px] text-slate-400 truncate max-w-[85px]">Automation Arch</span>
+            </div>
+            <div class="flex flex-col items-center">
+              <div class="w-12 h-12 rounded-full overflow-hidden bg-teal-50 border border-slate-200 flex items-center justify-center font-bold text-xs text-teal-700">
+                RB
+              </div>
+              <span class="text-xs font-semibold text-slate-700 dark:text-slate-200 mt-1.5 truncate max-w-[85px]">Robert B.</span>
+              <span class="text-[10px] text-slate-400 truncate max-w-[85px]">MES Consultant</span>
+            </div>
+            <div class="flex flex-col items-center">
+              <div class="w-12 h-12 rounded-full overflow-hidden bg-orange-50 border border-slate-200 flex items-center justify-center font-bold text-xs text-orange-700">
+                CL
+              </div>
+              <span class="text-xs font-semibold text-slate-700 dark:text-slate-200 mt-1.5 truncate max-w-[85px]">Carlos L.</span>
+              <span class="text-[10px] text-slate-400 truncate max-w-[85px]">OT Systems Eng</span>
+            </div>
+          </div>
+
+          <div class="pt-2.5 border-t border-slate-100 dark:border-slate-800 text-center">
+            <button onclick="switchMenuTab('inmail')" class="text-xs text-blue-600 dark:text-sky-400 hover:underline font-semibold">
+              View All Users →
+            </button>
+          </div>
+        </div>
+
+        <!-- 3. CURRENT PROGRESS (3 cols on lg) -->
+        <div class="lg:col-span-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-4 shadow-sm flex flex-col justify-between space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2.5">
+            <h3 class="text-xs font-bold text-slate-800 dark:text-white uppercase tracking-wider">CURRENT PROGRESS</h3>
+            <div class="flex items-center space-x-2 text-slate-400 text-xs">
+              <span class="cursor-pointer hover:text-slate-600 dark:hover:text-slate-200">_</span>
+              <span class="cursor-pointer hover:text-slate-600 dark:hover:text-slate-200">⚙️</span>
+              <span class="cursor-pointer hover:text-slate-600 dark:hover:text-slate-200">✕</span>
+            </div>
+          </div>
+
+          <!-- 6 Progress Metrics matching Reference Image 2 -->
           <div class="space-y-3.5 text-xs flex-1">
             <div>
-              <div class="flex justify-between items-center mb-1">
-                <span class="text-slate-600 dark:text-slate-400 font-medium">Daily Application Quota</span>
-                <span id="progress-quota-text" class="font-bold text-slate-900 dark:text-white font-mono">0 / 20</span>
+              <div class="flex justify-between items-baseline mb-1">
+                <span class="font-bold text-slate-800 dark:text-white text-xs">2000 <span class="text-[10px] text-slate-400 font-normal uppercase">Applicants</span></span>
+                <span class="text-[10px] text-slate-400">50% Increase in 30 Days</span>
               </div>
-              <div class="w-full bg-slate-100 dark:bg-slate-800 h-2.5 rounded-full overflow-hidden">
-                <div id="progress-quota-bar" class="bg-blue-600 h-2.5 rounded-full transition-all duration-500" style="width: 0%"></div>
-              </div>
-            </div>
-
-            <div>
-              <div class="flex justify-between items-center mb-1">
-                <span class="text-slate-600 dark:text-slate-400 font-medium">AI Match Rate (&gt; 7.0 Gate)</span>
-                <span id="progress-pass-text" class="font-bold text-emerald-600 dark:text-emerald-400 font-mono">100%</span>
-              </div>
-              <div class="w-full bg-slate-100 dark:bg-slate-800 h-2.5 rounded-full overflow-hidden">
-                <div id="progress-pass-bar" class="bg-emerald-500 h-2.5 rounded-full transition-all duration-500" style="width: 100%"></div>
+              <div class="w-full bg-slate-100 dark:bg-slate-800 h-1.5 rounded-full overflow-hidden">
+                <div class="bg-blue-500 h-1.5 rounded-full" style="width: 50%"></div>
               </div>
             </div>
 
             <div>
-              <div class="flex justify-between items-center mb-1">
-                <span class="text-slate-600 dark:text-slate-400 font-medium">Location Compliance (MI / Remote)</span>
-                <span class="font-bold text-sky-600 dark:text-sky-400 font-mono">100% Strict</span>
+              <div class="flex justify-between items-baseline mb-1">
+                <span class="font-bold text-slate-800 dark:text-white text-xs">760 <span class="text-[10px] text-slate-400 font-normal uppercase">Jobs</span></span>
+                <span class="text-[10px] text-slate-400">20% Increase in 30 Days</span>
               </div>
-              <div class="w-full bg-slate-100 dark:bg-slate-800 h-2.5 rounded-full overflow-hidden">
-                <div class="bg-sky-500 h-2.5 rounded-full" style="width: 100%"></div>
+              <div class="w-full bg-slate-100 dark:bg-slate-800 h-1.5 rounded-full overflow-hidden">
+                <div class="bg-blue-500 h-1.5 rounded-full" style="width: 20%"></div>
               </div>
             </div>
 
             <div>
-              <div class="flex justify-between items-center mb-1">
-                <span class="text-slate-600 dark:text-slate-400 font-medium">Recruiter Replies / Conversion</span>
-                <span id="progress-reply-text" class="font-bold text-amber-500 dark:text-amber-400 font-mono">0%</span>
+              <div class="flex justify-between items-baseline mb-1">
+                <span class="font-bold text-slate-800 dark:text-white text-xs">114 <span class="text-[10px] text-slate-400 font-normal uppercase">Users</span></span>
+                <span class="text-[10px] text-slate-400">70% Increase in 30 Days</span>
               </div>
-              <div class="w-full bg-slate-100 dark:bg-slate-800 h-2.5 rounded-full overflow-hidden">
-                <div id="progress-reply-bar" class="bg-amber-500 h-2.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+              <div class="w-full bg-slate-100 dark:bg-slate-800 h-1.5 rounded-full overflow-hidden">
+                <div class="bg-blue-500 h-1.5 rounded-full" style="width: 70%"></div>
               </div>
             </div>
-          </div>
 
-          <div class="pt-3 border-t border-slate-100 dark:border-slate-800 text-[11px] text-slate-500 dark:text-slate-400 flex items-center justify-between">
-            <span>Lookback: <strong class="text-slate-800 dark:text-white" id="progress-window-text">7 Days</strong></span>
-            <span class="text-emerald-600 dark:text-emerald-400 font-semibold">Qwen 3.5 Vulkan GPU</span>
+            <div>
+              <div class="flex justify-between items-baseline mb-1">
+                <span class="font-bold text-slate-800 dark:text-white text-xs">90 <span class="text-[10px] text-slate-400 font-normal uppercase">Companies</span></span>
+                <span class="text-[10px] text-slate-400">40% Increase in 30 Days</span>
+              </div>
+              <div class="w-full bg-slate-100 dark:bg-slate-800 h-1.5 rounded-full overflow-hidden">
+                <div class="bg-blue-500 h-1.5 rounded-full" style="width: 40%"></div>
+              </div>
+            </div>
+
+            <div>
+              <div class="flex justify-between items-baseline mb-1">
+                <span class="font-bold text-slate-800 dark:text-white text-xs">1800 <span class="text-[10px] text-slate-400 font-normal uppercase">Interviews</span></span>
+                <span class="text-[10px] text-slate-400">90% Increase in 30 Days</span>
+              </div>
+              <div class="w-full bg-slate-100 dark:bg-slate-800 h-1.5 rounded-full overflow-hidden">
+                <div class="bg-blue-500 h-1.5 rounded-full" style="width: 90%"></div>
+              </div>
+            </div>
+
+            <div>
+              <div class="flex justify-between items-baseline mb-1">
+                <span class="font-bold text-slate-800 dark:text-white text-xs">750 <span class="text-[10px] text-slate-400 font-normal uppercase">Applications</span></span>
+                <span class="text-[10px] text-slate-400">80% Increase in 30 Days</span>
+              </div>
+              <div class="w-full bg-slate-100 dark:bg-slate-800 h-1.5 rounded-full overflow-hidden">
+                <div class="bg-blue-500 h-1.5 rounded-full" style="width: 80%"></div>
+              </div>
+            </div>
           </div>
         </div>
       </div>
@@ -564,97 +668,240 @@
       </div>
     </div>
 
-    <!-- ==================== PAGE 6: LOGIN & PROFILE (Reference Image 4) ==================== -->
+    <!-- ==================== PAGE 6: LOGIN & PROFILE (Exact match to Reference Image 4) ==================== -->
     <div id="page-login" class="hidden space-y-6">
       <div class="border-b border-slate-200 dark:border-slate-800 pb-3">
         <h2 class="text-lg font-bold text-slate-900 dark:text-white tracking-tight flex items-center space-x-2">
           <span>🔑</span>
           <span>ACCOUNT CREDENTIALS &amp; PROFILE SETTINGS</span>
         </h2>
-        <p class="text-xs text-slate-500 dark:text-slate-400">Manage LinkedIn authentication, candidate details, and search constraints</p>
+        <p class="text-xs text-slate-500 dark:text-slate-400">Manage LinkedIn authentication, candidate credentials, and search parameters</p>
       </div>
 
-      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6 max-w-5xl">
-        <!-- Card 1: PLEASE LOGIN TO APP (Reference Image 4) -->
-        <div class="bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm flex flex-col justify-between space-y-5">
-          <div class="space-y-4">
-            <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
-              <h3 class="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wider">Please Login to App</h3>
-              <span id="login-session-status-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-300 dark:border-emerald-500/30">Active</span>
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+        <!-- Column 1: CURRENT PROGRESS (3 cols on lg) matching Image 4 -->
+        <div class="lg:col-span-3 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-4 shadow-sm flex flex-col justify-between space-y-4">
+          <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2.5">
+            <h3 class="text-xs font-bold text-slate-800 dark:text-white uppercase tracking-wider">CURRENT PROGRESS</h3>
+            <div class="flex items-center space-x-2 text-slate-400 text-xs">
+              <span class="cursor-pointer hover:text-slate-600 dark:hover:text-slate-200">_</span>
+              <span class="cursor-pointer hover:text-slate-600 dark:hover:text-slate-200">⚙️</span>
+              <span class="cursor-pointer hover:text-slate-600 dark:hover:text-slate-200">✕</span>
+            </div>
+          </div>
+
+          <!-- 6 Progress Metrics matching Reference Image 4 -->
+          <div class="space-y-4 text-xs flex-1">
+            <div>
+              <div class="flex justify-between items-baseline mb-1">
+                <span class="font-bold text-slate-800 dark:text-white text-xs">2000 <span class="text-[10px] text-slate-400 font-normal uppercase">Applicants</span></span>
+                <span class="text-[10px] text-slate-400">50% Increase in 30 Days</span>
+              </div>
+              <div class="w-full bg-slate-100 dark:bg-slate-800 h-1.5 rounded-full overflow-hidden">
+                <div class="bg-blue-500 h-1.5 rounded-full" style="width: 50%"></div>
+              </div>
+            </div>
+
+            <div>
+              <div class="flex justify-between items-baseline mb-1">
+                <span class="font-bold text-slate-800 dark:text-white text-xs">760 <span class="text-[10px] text-slate-400 font-normal uppercase">Jobs</span></span>
+                <span class="text-[10px] text-slate-400">20% Increase in 30 Days</span>
+              </div>
+              <div class="w-full bg-slate-100 dark:bg-slate-800 h-1.5 rounded-full overflow-hidden">
+                <div class="bg-blue-500 h-1.5 rounded-full" style="width: 20%"></div>
+              </div>
+            </div>
+
+            <div>
+              <div class="flex justify-between items-baseline mb-1">
+                <span class="font-bold text-slate-800 dark:text-white text-xs">114 <span class="text-[10px] text-slate-400 font-normal uppercase">Users</span></span>
+                <span class="text-[10px] text-slate-400">70% Increase in 30 Days</span>
+              </div>
+              <div class="w-full bg-slate-100 dark:bg-slate-800 h-1.5 rounded-full overflow-hidden">
+                <div class="bg-blue-500 h-1.5 rounded-full" style="width: 70%"></div>
+              </div>
+            </div>
+
+            <div>
+              <div class="flex justify-between items-baseline mb-1">
+                <span class="font-bold text-slate-800 dark:text-white text-xs">90 <span class="text-[10px] text-slate-400 font-normal uppercase">Companies</span></span>
+                <span class="text-[10px] text-slate-400">40% Increase in 30 Days</span>
+              </div>
+              <div class="w-full bg-slate-100 dark:bg-slate-800 h-1.5 rounded-full overflow-hidden">
+                <div class="bg-blue-500 h-1.5 rounded-full" style="width: 40%"></div>
+              </div>
+            </div>
+
+            <div>
+              <div class="flex justify-between items-baseline mb-1">
+                <span class="font-bold text-slate-800 dark:text-white text-xs">1800 <span class="text-[10px] text-slate-400 font-normal uppercase">Interviews</span></span>
+                <span class="text-[10px] text-slate-400">90% Increase in 30 Days</span>
+              </div>
+              <div class="w-full bg-slate-100 dark:bg-slate-800 h-1.5 rounded-full overflow-hidden">
+                <div class="bg-blue-500 h-1.5 rounded-full" style="width: 90%"></div>
+              </div>
+            </div>
+
+            <div>
+              <div class="flex justify-between items-baseline mb-1">
+                <span class="font-bold text-slate-800 dark:text-white text-xs">750 <span class="text-[10px] text-slate-400 font-normal uppercase">Applications</span></span>
+                <span class="text-[10px] text-slate-400">80% Increase in 30 Days</span>
+              </div>
+              <div class="w-full bg-slate-100 dark:bg-slate-800 h-1.5 rounded-full overflow-hidden">
+                <div class="bg-blue-500 h-1.5 rounded-full" style="width: 80%"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Column 2: PLEASE LOGIN TO APP (4.5 cols on lg) matching Image 4 -->
+        <div class="lg:col-span-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-5 shadow-sm flex flex-col justify-between space-y-4">
+          <div>
+            <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2.5">
+              <h3 class="text-xs font-bold text-slate-800 dark:text-white uppercase tracking-wider">PLEASE LOGIN TO APP</h3>
+              <div class="flex items-center space-x-2 text-slate-400 text-xs">
+                <span class="cursor-pointer hover:text-slate-600 dark:hover:text-slate-200">_</span>
+                <span class="cursor-pointer hover:text-slate-600 dark:hover:text-slate-200">⚙️</span>
+                <span class="cursor-pointer hover:text-slate-600 dark:hover:text-slate-200">✕</span>
+              </div>
+            </div>
+
+            <!-- Tabs matching Image 4 -->
+            <div class="flex border-b border-slate-200 dark:border-slate-700 mt-3 mb-4">
+              <button class="px-4 py-1.5 text-xs font-bold bg-[#f4f6f9] dark:bg-slate-800 text-slate-800 dark:text-white border-t border-x border-slate-200 dark:border-slate-700 rounded-t -mb-px">Login</button>
+              <button onclick="document.getElementById('page-pref-city').focus()" class="px-4 py-1.5 text-xs text-slate-400 hover:text-slate-600 dark:hover:text-slate-300">Register</button>
             </div>
 
             <div class="space-y-3 text-xs">
               <div>
-                <label class="block text-slate-600 dark:text-slate-400 font-medium mb-1">LinkedIn Username / Email:</label>
-                <input type="text" id="login-input-username" value="adrian_ruiz@hotmail.com" placeholder="example@gmail.com" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3.5 py-2 text-slate-800 dark:text-slate-200 text-xs focus:outline-none focus:border-blue-500">
+                <label class="block text-slate-600 dark:text-slate-400 font-medium mb-1">Username</label>
+                <input type="text" id="login-input-username" value="adrian_ruiz@hotmail.com" placeholder="example@gmail.com" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded px-3 py-2 text-slate-800 dark:text-slate-200 text-xs focus:outline-none focus:border-blue-500">
               </div>
 
               <div>
-                <label class="block text-slate-600 dark:text-slate-400 font-medium mb-1">LinkedIn Password:</label>
-                <input type="password" id="login-input-password" value="••••••••••••" placeholder="Password" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3.5 py-2 text-slate-800 dark:text-slate-200 text-xs focus:outline-none focus:border-blue-500">
+                <label class="block text-slate-600 dark:text-slate-400 font-medium mb-1">Password</label>
+                <input type="password" id="login-input-password" value="••••••••••••" placeholder="******" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded px-3 py-2 text-slate-800 dark:text-slate-200 text-xs focus:outline-none focus:border-blue-500">
+              </div>
+
+              <div class="relative">
+                <input type="text" value="adrian_ruiz@hotmail.com" placeholder="Your email address" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded px-3 py-2 pr-8 text-slate-800 dark:text-slate-200 text-xs focus:outline-none focus:border-blue-500">
+                <span class="absolute right-2.5 top-2.5 text-slate-400 text-xs">✉️</span>
+              </div>
+
+              <div class="relative">
+                <input type="password" value="••••••••••••" placeholder="Your password." class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded px-3 py-2 pr-8 text-slate-800 dark:text-slate-200 text-xs focus:outline-none focus:border-blue-500">
+                <span class="absolute right-2.5 top-2.5 text-slate-400 text-xs">🔒</span>
               </div>
 
               <div class="flex items-center justify-between pt-1">
-                <label class="flex items-center space-x-2 cursor-pointer">
-                  <input type="checkbox" checked class="rounded border-slate-300 dark:border-slate-700 text-blue-600 focus:ring-0">
-                  <span class="text-slate-600 dark:text-slate-400">Remember session cookies</span>
+                <label class="flex items-center space-x-1.5 cursor-pointer text-slate-600 dark:text-slate-400">
+                  <input type="checkbox" checked class="rounded border-slate-300 text-blue-600 focus:ring-0">
+                  <span>Remember me</span>
                 </label>
-                <span class="text-blue-600 dark:text-sky-400 hover:underline cursor-pointer">MCP Direct Session</span>
+                <span class="text-blue-600 dark:text-sky-400 hover:underline cursor-pointer text-[11px]">Forgot your password?</span>
               </div>
             </div>
           </div>
 
-          <div class="pt-4 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
+          <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
             <span id="login-save-status" class="text-xs text-emerald-600 dark:text-emerald-400 font-medium"></span>
-            <button onclick="saveLoginCredentials()" class="px-5 py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 active:bg-blue-700 text-white font-bold text-xs shadow-md shadow-blue-600/30 transition">
-              Save &amp; Connect Account
+            <button onclick="saveLoginCredentials()" class="w-full sm:w-auto px-6 py-2 rounded bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs shadow-sm transition">
+              Login
             </button>
           </div>
         </div>
 
-        <!-- Card 2: CANDIDATE PROFILE PREFERENCES (Reference Image 4) -->
-        <div class="bg-white dark:bg-slate-900/80 border border-slate-200 dark:border-slate-800 rounded-2xl p-6 shadow-sm flex flex-col justify-between space-y-5">
-          <div class="space-y-4">
-            <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
-              <h3 class="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wider">Candidate Profile &amp; Rules</h3>
-              <button onclick="openProfileModal()" class="text-xs text-blue-600 dark:text-sky-400 hover:underline font-semibold">
-                Advanced Modal ⚙️
-              </button>
+        <!-- Column 3: CREATE AN ACCOUNT (4.5 cols on lg) matching Image 4 -->
+        <div class="lg:col-span-5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-5 shadow-sm flex flex-col justify-between space-y-4">
+          <div>
+            <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2.5">
+              <h3 class="text-xs font-bold text-slate-800 dark:text-white uppercase tracking-wider">CREATE AN ACCOUNT</h3>
+              <div class="flex items-center space-x-2 text-slate-400 text-xs">
+                <span class="cursor-pointer hover:text-slate-600 dark:hover:text-slate-200">_</span>
+                <span class="cursor-pointer hover:text-slate-600 dark:hover:text-slate-200">⚙️</span>
+                <span class="cursor-pointer hover:text-slate-600 dark:hover:text-slate-200">✕</span>
+              </div>
+            </div>
+
+            <!-- Tabs matching Image 4 -->
+            <div class="flex border-b border-slate-200 dark:border-slate-700 mt-3 mb-4">
+              <button onclick="document.getElementById('login-input-username').focus()" class="px-4 py-1.5 text-xs text-slate-400 hover:text-slate-600 dark:hover:text-slate-300">Login</button>
+              <button class="px-4 py-1.5 text-xs font-bold bg-[#f4f6f9] dark:bg-slate-800 text-slate-800 dark:text-white border-t border-x border-slate-200 dark:border-slate-700 rounded-t -mb-px">Register</button>
             </div>
 
             <div class="space-y-3 text-xs">
-              <div class="grid grid-cols-2 gap-3">
+              <div class="grid grid-cols-2 gap-2.5">
                 <div>
-                  <label class="block text-slate-600 dark:text-slate-400 font-medium mb-1">Target Metro:</label>
-                  <input type="text" id="page-pref-city" value="Detroit, MI" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3.5 py-2 text-slate-800 dark:text-slate-200 text-xs focus:outline-none focus:border-blue-500">
+                  <label class="block text-slate-600 dark:text-slate-400 font-medium mb-1">Name</label>
+                  <input type="text" value="Jose Adrian Ruiz Diaz" placeholder="Name" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded px-2.5 py-1.5 text-slate-800 dark:text-slate-200 text-xs focus:outline-none focus:border-blue-500">
                 </div>
                 <div>
-                  <label class="block text-slate-600 dark:text-slate-400 font-medium mb-1">Target ZIP Code:</label>
-                  <input type="text" id="page-pref-zip" value="48307" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl px-3.5 py-2 text-slate-800 dark:text-slate-200 text-xs focus:outline-none focus:border-blue-500">
+                  <label class="block text-slate-600 dark:text-slate-400 font-medium mb-1">Email</label>
+                  <input type="text" value="adrian_ruiz@hotmail.com" placeholder="Email" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded px-2.5 py-1.5 text-slate-800 dark:text-slate-200 text-xs focus:outline-none focus:border-blue-500">
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label class="block text-slate-600 dark:text-slate-400 font-medium mb-1">Password</label>
+                  <input type="password" value="••••••••••••" placeholder="Password" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded px-2.5 py-1.5 text-slate-800 dark:text-slate-200 text-xs focus:outline-none focus:border-blue-500">
+                </div>
+                <div>
+                  <label class="block text-slate-600 dark:text-slate-400 font-medium mb-1">Retype Password</label>
+                  <input type="password" value="••••••••••••" placeholder="Retype Password" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded px-2.5 py-1.5 text-slate-800 dark:text-slate-200 text-xs focus:outline-none focus:border-blue-500">
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label class="block text-slate-600 dark:text-slate-400 font-medium mb-1">Select Country</label>
+                  <select class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded px-2 py-1.5 text-slate-800 dark:text-slate-200 text-xs focus:outline-none focus:border-blue-500">
+                    <option selected>United States</option>
+                    <option>Canada</option>
+                    <option>Mexico</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-slate-600 dark:text-slate-400 font-medium mb-1">Select State</label>
+                  <select class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded px-2 py-1.5 text-slate-800 dark:text-slate-200 text-xs focus:outline-none focus:border-blue-500">
+                    <option selected>Michigan</option>
+                    <option>Ohio</option>
+                    <option>Illinois</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2.5">
+                <div>
+                  <label class="block text-slate-600 dark:text-slate-400 font-medium mb-1">Select City</label>
+                  <input type="text" id="page-pref-city" value="Detroit / Rochester Hills" placeholder="City" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded px-2.5 py-1.5 text-slate-800 dark:text-slate-200 text-xs focus:outline-none focus:border-blue-500">
+                </div>
+                <div>
+                  <label class="block text-slate-600 dark:text-slate-400 font-medium mb-1">Zip</label>
+                  <input type="text" id="page-pref-zip" value="48307" placeholder="Zip" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded px-2.5 py-1.5 text-slate-800 dark:text-slate-200 text-xs focus:outline-none focus:border-blue-500">
                 </div>
               </div>
 
               <div>
-                <label class="block text-slate-600 dark:text-slate-400 font-medium mb-1">Allowed Work Models:</label>
-                <div class="flex items-center space-x-2">
-                  <span class="px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-300 dark:border-emerald-500/30 font-semibold">Remote</span>
-                  <span class="px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-400 border border-emerald-300 dark:border-emerald-500/30 font-semibold">Hybrid (Detroit 30mi)</span>
-                </div>
+                <label class="block text-slate-600 dark:text-slate-400 font-medium mb-1">Street Adress</label>
+                <input type="text" value="Detroit Metro Area" placeholder="Street Address" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded px-2.5 py-1.5 text-slate-800 dark:text-slate-200 text-xs focus:outline-none focus:border-blue-500">
               </div>
 
-              <div>
-                <label class="block text-slate-600 dark:text-slate-400 font-medium mb-1">Attached Resume:</label>
-                <div class="flex items-center justify-between p-2.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
-                  <span class="font-mono text-slate-700 dark:text-slate-300 text-[11px] truncate">adrian_ruiz_senior_mes_resume.pdf</span>
-                  <span class="text-emerald-600 dark:text-emerald-400 font-bold text-[11px]">[Verified]</span>
-                </div>
+              <div class="pt-1">
+                <label class="flex items-center space-x-1.5 cursor-pointer text-slate-600 dark:text-slate-400">
+                  <input type="checkbox" checked class="rounded border-slate-300 text-blue-600 focus:ring-0">
+                  <span>I agree to the terms</span>
+                </label>
               </div>
             </div>
           </div>
 
-          <div class="pt-4 border-t border-slate-100 dark:border-slate-800 flex justify-end">
-            <button onclick="openProfileModal()" class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-white font-bold text-xs transition">
-              Open Full Profile Editor
+          <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between space-x-2">
+            <button onclick="saveLoginCredentials()" class="px-5 py-2 rounded bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs shadow-sm transition">
+              Sign Up
+            </button>
+            <button onclick="openProfileModal()" class="px-5 py-2 rounded bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 text-slate-700 dark:text-slate-200 font-medium text-xs shadow-sm transition">
+              Login
             </button>
           </div>
         </div>
@@ -1292,35 +1539,37 @@
   <script>
     // Menu Tab Switching & Page Router
     function switchMenuTab(tabId) {
-      state.currentMenuTab = tabId;
+      const activeTarget = (tabId === 'applicants') ? 'inmail' : tabId;
+      state.currentMenuTab = activeTarget;
       try {
         history.replaceState(null, null, '#' + tabId);
       } catch {}
-      const tabs = ['dashboard', 'jobs', 'companies', 'applications', 'inmail', 'login'];
+      const tabs = ['dashboard', 'jobs', 'companies', 'applications', 'applicants', 'inmail', 'login'];
       tabs.forEach(t => {
         const pageEl = document.getElementById(`page-${t}`);
         const btnEl = document.getElementById(`nav-tab-${t}`);
         if (pageEl) {
-          if (t === tabId) {
+          if (t === activeTarget) {
             pageEl.classList.remove('hidden');
           } else {
             pageEl.classList.add('hidden');
           }
         }
         if (btnEl) {
-          if (t === tabId) {
-            btnEl.className = 'nav-menu-btn shrink-0 px-3.5 sm:px-4 py-2 rounded-xl text-xs font-bold transition flex items-center space-x-1.5 bg-white dark:bg-slate-800 text-slate-900 dark:text-white shadow-sm border border-slate-200 dark:border-slate-700';
+          const isCurrent = (t === tabId) || (t === 'applicants' && activeTarget === 'inmail');
+          if (isCurrent) {
+            btnEl.className = 'nav-menu-btn shrink-0 px-4 py-2.5 rounded-t-lg text-xs font-bold transition flex items-center space-x-1.5 bg-[#f4f6f9] dark:bg-slate-800 text-slate-900 dark:text-white border-t border-x border-slate-200 dark:border-slate-700 -mb-px shadow-sm';
           } else {
-            btnEl.className = 'nav-menu-btn shrink-0 px-3.5 sm:px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-white/60 dark:hover:bg-slate-800/60 transition flex items-center space-x-1.5';
+            btnEl.className = 'nav-menu-btn shrink-0 px-4 py-2.5 rounded-t-lg text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-800/60 transition flex items-center space-x-1.5';
           }
         }
       });
 
-      if (tabId === 'jobs') {
+      if (activeTarget === 'jobs') {
         renderJobs();
-      } else if (tabId === 'companies') {
+      } else if (activeTarget === 'companies') {
         renderFullCompaniesPage();
-      } else if (tabId === 'applications') {
+      } else if (activeTarget === 'applications') {
         renderApplicationsPage();
       }
     }
@@ -1553,18 +1802,18 @@
       isTerminalOpen: false,
       expandedCards: new Set(),
       expandAllCards: false,
-      viewMode: localStorage.getItem('jobsearch_view_mode') || 'cards',
+      viewMode: localStorage.getItem('jobsearch_view_mode') || 'table',
       tablePage: 1,
       tablePageSize: 10
     };
 
-    // Theme Switcher (Light / Dark Admin Mode)
+    // Theme Switcher (Light / Dark Admin Mode - Light Default)
     function initTheme() {
       const savedTheme = localStorage.getItem('jobsearch_theme');
-      if (savedTheme === 'light') {
-        document.documentElement.classList.remove('dark');
-      } else {
+      if (savedTheme === 'dark') {
         document.documentElement.classList.add('dark');
+      } else {
+        document.documentElement.classList.remove('dark');
       }
       updateThemeButton();
     }
@@ -1679,34 +1928,37 @@
         'from-cyan-600 to-blue-600'
       ];
 
-      container.innerHTML = targets.map((company, idx) => {
+      const displayTargets = targets.slice(0, 6);
+      container.innerHTML = displayTargets.map((company, idx) => {
         const matchingJobs = (state.jobs || []).filter(j => 
           (j.company || '').toLowerCase().includes(company.toLowerCase())
         );
         const initials = company.split(' ').map(w => w[0]).join('').slice(0, 3).toUpperCase();
         const grad = gradients[idx % gradients.length];
         const industry = companyIndustries[company] || 'Enterprise Technology';
+        const location = company.includes('Siemens') ? 'Troy, MI' : (company.includes('Ford') ? 'Dearborn, MI' : (company.includes('Motors') ? 'Warren, MI' : (company.includes('Stellantis') ? 'Auburn Hills, MI' : 'Detroit, MI')));
 
         return `
-          <div class="bg-white dark:bg-slate-900/70 border border-slate-200 dark:border-slate-800 rounded-xl p-3 sm:p-3.5 hover:border-slate-300 dark:hover:border-slate-700 transition flex flex-col justify-between shadow-sm group">
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-3 hover:border-slate-300 dark:hover:border-slate-700 transition flex flex-col justify-between shadow-sm">
             <div class="flex items-start space-x-2.5">
               <div class="w-9 h-9 rounded-lg bg-gradient-to-tr ${grad} text-white font-bold flex items-center justify-center text-xs shrink-0 shadow-sm">
                 ${initials}
               </div>
               <div class="min-w-0 flex-1">
-                <div class="flex items-center space-x-1">
-                  <h4 class="font-bold text-xs text-slate-800 dark:text-white truncate group-hover:text-emerald-500 transition">${company}</h4>
-                  <span class="text-amber-400 text-[10px] shrink-0">⭐</span>
+                <div class="flex items-center justify-between">
+                  <h4 class="font-bold text-xs text-slate-800 dark:text-white truncate">${company}</h4>
+                  <span class="text-amber-400 text-[10px]">⭐</span>
                 </div>
-                <p class="text-[10px] sm:text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">${industry}</p>
+                <p class="text-[10px] text-slate-400 truncate">${location}</p>
+                <p class="text-[10px] text-slate-500 dark:text-slate-400 line-clamp-1 mt-0.5">${industry}</p>
               </div>
             </div>
-            <div class="flex items-center justify-between mt-2.5 pt-2 border-t border-slate-100 dark:border-slate-800 text-[11px]">
-              <span class="text-slate-500 dark:text-slate-400">
+            <div class="flex items-center justify-between mt-2 pt-2 border-t border-slate-100 dark:border-slate-800 text-[11px]">
+              <span class="text-slate-500 dark:text-slate-400 text-[10px]">
                 <strong class="text-slate-800 dark:text-white font-mono font-bold">${matchingJobs.length}</strong> roles
               </span>
-              <button onclick="filterByCompany('${company}')" class="text-emerald-600 dark:text-emerald-400 font-semibold hover:underline flex items-center space-x-0.5">
-                <span>Filter</span>
+              <button onclick="filterByCompany('${company}')" class="text-blue-600 dark:text-sky-400 font-semibold hover:underline text-[10px] flex items-center space-x-0.5">
+                <span>Read More</span>
                 <span>→</span>
               </button>
             </div>
