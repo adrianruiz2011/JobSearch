@@ -101,3 +101,66 @@ test("Sprint Orchestrator: startSprint defaults invalid or missing timeframe to 
   orchestrator.stopSprint();
 });
 
+test("Sprint Orchestrator: stopSprint immediately halts sprint execution and sets status to completed", async () => {
+  const mockAi = new AIService("http://127.0.0.1:9999", "dummy");
+  const mockLinkedin = new LinkedInMcpClient();
+  const mockTracker = new TrackerService();
+  const mockResume = new ResumeEngine(mockAi);
+
+  mockLinkedin.searchJobs = async () => [
+    {
+      id: "test-job-1",
+      title: "Senior MES Engineer",
+      company: "Automotive Co",
+      location: "Detroit, MI",
+      url: "https://linkedin.com/jobs/view/test-job-1",
+    },
+    {
+      id: "test-job-2",
+      title: "MES Consultant",
+      company: "Tech Co",
+      location: "Remote",
+      url: "https://linkedin.com/jobs/view/test-job-2",
+    },
+  ];
+
+  let detailsCalls = 0;
+  mockLinkedin.getJobDetails = async () => {
+    detailsCalls++;
+    await new Promise((r) => setTimeout(r, 100));
+    return {
+      description: "MES job description with Rockwell, Siemens, Kepware",
+    };
+  };
+
+  const orchestrator = new SprintOrchestrator(
+    mockAi,
+    mockLinkedin,
+    mockTracker,
+    mockResume
+  );
+
+  const sprint = await orchestrator.startSprint({
+    maxJobs: 10,
+    timeframeDays: 7,
+  });
+
+  assert.strictEqual(sprint.status, "running");
+  assert.strictEqual(orchestrator.isStopped(), false);
+
+  // Stop sprint shortly after starting
+  await new Promise((r) => setTimeout(r, 20));
+  orchestrator.stopSprint();
+
+  assert.strictEqual(orchestrator.isStopped(), true);
+  const progress = orchestrator.getProgress();
+  assert.strictEqual(progress.status, "completed");
+
+  // Wait a moment for sprint loop to conclude
+  await new Promise((r) => setTimeout(r, 200));
+
+  // Verify that it stopped and recorded stop message
+  assert.ok(progress.logs.some((l) => l.includes("Sprint stopped by user")));
+});
+
+

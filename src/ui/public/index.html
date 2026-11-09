@@ -1547,11 +1547,38 @@
     }
 
     async function stopSprint() {
+      const btnStop = document.getElementById('btn-stop-sprint');
+      const badge = document.getElementById('sprint-status-badge');
+      if (btnStop) {
+        btnStop.disabled = true;
+        btnStop.innerHTML = '<span>Stopping...</span>';
+        btnStop.classList.add('opacity-60', 'cursor-not-allowed');
+      }
+      if (badge) {
+        badge.textContent = '⏹️ Stopping...';
+        badge.className = 'text-xs px-2.5 py-0.5 rounded-full bg-amber-500/10 text-amber-400 border border-amber-500/30 animate-pulse';
+      }
+      if (typeof showToast === 'function') {
+        showToast('⏹️ Stopping sprint...', 'info', 2000);
+      }
       try {
         await fetch('/api/sprint/stop', { method: 'POST' });
-        fetchStatus();
+        if (typeof showToast === 'function') {
+          showToast('⏹️ Sprint stopped', 'success', 2500);
+        }
+        await fetchStatus();
       } catch (err) {
-        alert('Error: ' + err.message);
+        if (typeof showToast === 'function') {
+          showToast('Error stopping sprint: ' + err.message, 'error');
+        } else {
+          alert('Error: ' + err.message);
+        }
+      } finally {
+        if (btnStop) {
+          btnStop.disabled = false;
+          btnStop.innerHTML = 'Stop';
+          btnStop.classList.remove('opacity-60', 'cursor-not-allowed');
+        }
       }
     }
 

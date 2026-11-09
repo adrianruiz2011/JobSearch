@@ -62,6 +62,7 @@ export class SprintOrchestrator {
   private resumeEngine: ResumeEngine;
   private activeSprint: SprintProgress | null = null;
   private abortController: AbortController | null = null;
+  private isStopRequested: boolean = false;
 
   constructor(
     aiService = new AIService(),
@@ -73,6 +74,19 @@ export class SprintOrchestrator {
     this.linkedin = linkedin;
     this.tracker = tracker;
     this.resumeEngine = resumeEngine;
+  }
+
+  public isStopped(): boolean {
+    return this.isStopRequested || Boolean(this.abortController?.signal.aborted);
+  }
+
+  private async interruptibleSleep(ms: number): Promise<void> {
+    const step = 50;
+    let elapsed = 0;
+    while (elapsed < ms && !this.isStopped()) {
+      await new Promise((r) => setTimeout(r, Math.min(step, ms - elapsed)));
+      elapsed += step;
+    }
   }
 
   public getProgress(): SprintProgress {
@@ -142,6 +156,7 @@ export class SprintOrchestrator {
     const locations = options.locations || defaultLocations;
     const maxJobs = options.maxJobs || 15;
 
+    this.isStopRequested = false;
     this.abortController = new AbortController();
     
     // Reset logs for new sprint run
@@ -183,13 +198,18 @@ export class SprintOrchestrator {
   }
 
   public stopSprint(): void {
+    this.isStopRequested = true;
     if (this.abortController) {
-      this.abortController.abort();
-      this.abortController = null;
+      try {
+        this.abortController.abort();
+      } catch {
+        // ignore
+      }
     }
     if (this.activeSprint) {
       this.activeSprint.status = "completed";
       this.activeSprint.completed_at = new Date().toISOString();
+      this.activeSprint.current_keyword = undefined;
       this.log("⏹️ Sprint stopped by user.");
     }
   }
@@ -239,14 +259,14 @@ export class SprintOrchestrator {
     const sprintEvaluatedJobs: TrackedJob[] = [];
 
     for (const kw of keywords) {
-      if (this.abortController?.signal.aborted) break;
+      if (this.isStopped()) break;
       if (totalProcessed >= maxJobs) break;
 
       this.activeSprint!.current_keyword = kw;
       this.log(`🔍 Searching LinkedIn for "${kw}" (past ${timeframeDays} days)...`);
 
       for (const loc of locations) {
-        if (this.abortController?.signal.aborted) break;
+        if (this.isStopped()) break;
         if (totalProcessed >= maxJobs) break;
 
         try {
@@ -254,7 +274,7 @@ export class SprintOrchestrator {
           this.log(`📋 Found ${rawResults.length} postings for "${kw}" in "${loc}" (window: ${timeframeDays}d)`);
 
           for (const item of rawResults) {
-            if (this.abortController?.signal.aborted) break;
+            if (this.isStopped()) break;
             if (totalProcessed >= maxJobs) break;
 
             const jobId = String(item.job_id || item.id || item.urn || "");
@@ -326,6 +346,8 @@ export class SprintOrchestrator {
               this.log(`⭐ Identified Priority Target employer: "${companyName}"`);
             }
 
+            if (this.isStopped()) break;
+
             // Fetch full details
             this.log(`📄 Fetching full details for job ${jobId}...`);
             let details: JobDetails;
@@ -344,6 +366,8 @@ export class SprintOrchestrator {
                 easy_apply: Boolean(item.easy_apply),
               };
             }
+
+            if (this.isStopped()) break;
 
             // Strict Location Constraint Check: Must be 100% Remote OR in Michigan
             const locCheck = isLocationCompliant(details);
@@ -379,11 +403,15 @@ export class SprintOrchestrator {
               continue;
             }
 
+            if (this.isStopped()) break;
+
             // Score with AI Server (Fedora Qwen 3.5 Vulkan)
             this.log(`🧠 Scoring with Qwen 3.5 GPU AI: "${details.title}" at "${details.company}"...`);
             const evaluation = await this.aiService.evaluateJob(details, profile);
             totalProcessed++;
             this.activeSprint!.processed_count = totalProcessed;
+
+            if (this.isStopped()) break;
 
             // FR-TH-01: Match Score Gate: Threshold > 7.0 AND Location Compliant
             const score = evaluation.score;
@@ -398,6 +426,8 @@ export class SprintOrchestrator {
               this.log(`🌟 MATCH FOUND! Score: ${score}/10 > 7.0 threshold (${details.title} at ${details.company})`);
               this.log(`   Fit: ${evaluation.fit_summary}`);
 
+              if (this.isStopped()) break;
+
               // FR-TH-02: Pre-Submission Resume Tailoring
               try {
                 const missingTags = evaluation.missing_keywords || [];
@@ -410,6 +440,8 @@ export class SprintOrchestrator {
                 });
                 tailoredResumePath = tailoredResume.tailoredPdfPath;
                 this.log(`📄 Generated tailored ATS resume: ${tailoredResume.tailoredPdfFilename}`);
+
+                if (this.isStopped()) break;
 
                 this.log(`✍️ Pre-generating tailored cover letter & recruiter message...`);
                 tailored = await this.aiService.tailorApplication(details, profile, evaluation);
@@ -450,11 +482,15 @@ export class SprintOrchestrator {
             this.tracker.upsertJob(trackedJob);
             sprintEvaluatedJobs.push(trackedJob);
 
-            // Polite delay between requests to avoid rate limits
-            await new Promise((r) => setTimeout(r, 2000));
+            if (this.isStopped()) break;
+
+            // Polite delay between requests to avoid rate limits (interruptible)
+            await this.interruptibleSleep(2000);
           }
         } catch (err: any) {
-          this.log(`⚠️ Search error on "${kw}" in "${loc}": ${err.message}`);
+          if (!this.isStopped()) {
+            this.log(`⚠️ Search error on "${kw}" in "${loc}": ${err.message}`);
+          }
         }
       }
     }
@@ -465,7 +501,13 @@ export class SprintOrchestrator {
       this.activeSprint.analytics = analytics;
       this.activeSprint.status = "completed";
       this.activeSprint.completed_at = new Date().toISOString();
-      this.log(`🏁 Sprint complete! Processed ${totalProcessed} jobs, found ${totalSuitable} high-confidence matches (> 7.0), ${totalFiltered} filtered out.`);
+      this.activeSprint.current_keyword = undefined;
+
+      if (this.isStopped()) {
+        this.log(`⏹️ Sprint halted by user. Processed ${totalProcessed} jobs (${totalSuitable} matches, ${totalFiltered} filtered out).`);
+      } else {
+        this.log(`🏁 Sprint complete! Processed ${totalProcessed} jobs, found ${totalSuitable} high-confidence matches (> 7.0), ${totalFiltered} filtered out.`);
+      }
 
       if (analytics.top_missing_tags.length > 0) {
         this.log(`📊 [FR-TH-03] Post-Sprint Missing Tag Analytics:`);
