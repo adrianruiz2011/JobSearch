@@ -5,13 +5,24 @@ import { fileURLToPath } from "node:url";
 import { CONFIG, ROOT_DIR } from "../config.js";
 import { AIService } from "../services/ai.js";
 import { LinkedInMcpClient, extractLinkedInJobId } from "../services/linkedin.js";
-import { TrackerService } from "../services/tracker.js";
+import { TrackerService, getTrackerForProfile } from "../services/tracker.js";
 import { getCandidateProfile } from "../services/profile.js";
 import { SprintOrchestrator } from "../agent/orchestrator.js";
 import { getActiveUserProfile, loadMultiUserConfig, setActiveProfile, updateUserProfile, addTagsToProfile } from "../configLoader.js";
 import { extractResumeText } from "../services/resumeParser.js";
 import { ResumeEngine } from "../services/resumeEngine.js";
 import { JobDetails, JobEvaluation, TrackedJob } from "../types.js";
+import {
+  loginUser,
+  registerUser,
+  getSession,
+  deleteSession,
+  createInvitation,
+  loadInvitations,
+  revokeInvitation,
+  validateInvitation,
+  initializeAdminProfileIfNeeded,
+} from "../services/auth.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -19,6 +30,54 @@ const __dirname = path.dirname(__filename);
 const app = express();
 app.use(express.json({ limit: "50mb" }));
 app.use(express.urlencoded({ extended: true, limit: "50mb" }));
+
+// Initialize Admin Credentials on first run
+initializeAdminProfileIfNeeded();
+
+function parseCookies(cookieHeader?: string): Record<string, string> {
+  const list: Record<string, string> = {};
+  if (!cookieHeader) return list;
+  cookieHeader.split(";").forEach((cookie) => {
+    let [name, ...rest] = cookie.split("=");
+    name = name?.trim();
+    if (!name) return;
+    const value = rest.join("=").trim();
+    list[name] = decodeURIComponent(value);
+  });
+  return list;
+}
+
+function extractSessionToken(req: express.Request): string | undefined {
+  const cookies = parseCookies(req.headers.cookie);
+  if (cookies.jobsearch_session) return cookies.jobsearch_session;
+  const authHeader = req.headers.authorization;
+  if (authHeader && authHeader.startsWith("Bearer ")) {
+    return authHeader.slice(7).trim();
+  }
+  const customHeader = req.headers["x-session-token"];
+  if (typeof customHeader === "string") return customHeader.trim();
+  return undefined;
+}
+
+app.use((req: any, res, next) => {
+  const token = extractSessionToken(req);
+  const session = getSession(token);
+  if (session) {
+    req.userSession = session;
+    req.userProfileKey = session.profile_key;
+    req.userRole = session.role;
+  } else {
+    req.userSession = null;
+    req.userProfileKey = null;
+    req.userRole = null;
+  }
+  next();
+});
+
+function getTracker(req: express.Request): TrackerService {
+  const profileKey = (req as any).userProfileKey || "primary_user";
+  return getTrackerForProfile(profileKey);
+}
 
 const aiService = new AIService();
 const resumeEngine = new ResumeEngine(aiService);
@@ -34,7 +93,7 @@ if (!fs.existsSync(publicDir)) {
 app.use(express.static(publicDir));
 
 // System Status API
-app.get("/api/status", async (req, res) => {
+app.get("/api/status", async (req: any, res) => {
   const aiHealth = await aiService.checkHealth();
   let linkedinSession = { setup: "unknown", profile: false, cookies: false };
   try {
@@ -43,11 +102,12 @@ app.get("/api/status", async (req, res) => {
     linkedinSession = { setup: "error", error: err.message } as any;
   }
 
-  const trackerData = trackerService.getData();
+  const profileKey = req.userProfileKey || "primary_user";
+  const trackerData = getTracker(req).getData();
   const profile = getCandidateProfile();
   let activeProfileInfo: any = null;
   try {
-    activeProfileInfo = getActiveUserProfile();
+    activeProfileInfo = getActiveUserProfile(profileKey);
   } catch (err: any) {
     activeProfileInfo = { error: err.message };
   }
@@ -63,23 +123,37 @@ app.get("/api/status", async (req, res) => {
     linkedin: linkedinSession,
     tracker: trackerData.stats,
     candidate: {
-      name: profile.candidate.name,
+      name: activeProfileInfo?.user_metadata?.full_name || profile.candidate.name,
       title: profile.candidate.title,
-      location: profile.candidate.location,
-      daily_limit: profile.work_preferences.daily_application_limit,
+      location: activeProfileInfo?.user_metadata?.location || profile.candidate.location,
+      daily_limit: activeProfileInfo?.preferences?.daily_application_limit || profile.work_preferences.daily_application_limit,
     },
     active_profile: activeProfileInfo,
+    user: {
+      profile_key: profileKey,
+      role: req.userRole || (profileKey === "primary_user" ? "admin" : "user"),
+      authenticated: Boolean(req.userProfileKey),
+    },
     sprint: orchestrator.getProgress(),
   });
 });
 
 // Profiles API - List and switch active profiles
-app.get("/api/profiles", (req, res) => {
+app.get("/api/profiles", (req: any, res) => {
   try {
     const config = loadMultiUserConfig();
+    const isAdmin = req.userRole === "admin" || req.userProfileKey === "primary_user" || !req.userProfileKey;
+    const currentKey = req.userProfileKey || config.active_profile;
+
+    let availableKeys = Object.keys(config.profiles);
+    if (!isAdmin && req.userProfileKey) {
+      availableKeys = [req.userProfileKey];
+    }
+
     res.json({
-      active_profile: config.active_profile,
-      profiles: Object.keys(config.profiles).map((key) => {
+      active_profile: currentKey,
+      is_admin: isAdmin,
+      profiles: availableKeys.map((key) => {
         const p = config.profiles[key];
         return {
           key,
@@ -87,6 +161,7 @@ app.get("/api/profiles", (req, res) => {
           email: p.user_metadata?.email,
           tags: p.job_search_tags || [],
           resume_path: p.resume_path,
+          role: p.role || (key === "primary_user" ? "admin" : "user"),
         };
       }),
     });
@@ -95,11 +170,15 @@ app.get("/api/profiles", (req, res) => {
   }
 });
 
-app.post("/api/profiles/switch", (req, res) => {
+app.post("/api/profiles/switch", (req: any, res) => {
   try {
     const { profile_key } = req.body;
     if (!profile_key) {
       return res.status(400).json({ error: "Missing profile_key in request body." });
+    }
+    const isAdmin = req.userRole === "admin" || req.userProfileKey === "primary_user" || !req.userProfileKey;
+    if (!isAdmin && req.userProfileKey !== profile_key) {
+      return res.status(403).json({ error: "Access denied. You cannot switch to another user's profile." });
     }
     const updated = setActiveProfile(profile_key);
     res.json({
@@ -113,9 +192,13 @@ app.post("/api/profiles/switch", (req, res) => {
 });
 
 // Profile update API - configure preferences, tags, metadata
-app.post("/api/profiles/:key/update", (req, res) => {
+app.post("/api/profiles/:key/update", (req: any, res) => {
   try {
     const { key } = req.params;
+    const isAdmin = req.userRole === "admin" || req.userProfileKey === "primary_user" || !req.userProfileKey;
+    if (!isAdmin && req.userProfileKey !== key) {
+      return res.status(403).json({ error: "Access denied. You can only update your own profile." });
+    }
     const updates = req.body;
     const updated = updateUserProfile(key, updates);
     res.json({
@@ -125,6 +208,144 @@ app.post("/api/profiles/:key/update", (req, res) => {
     });
   } catch (err: any) {
     res.status(400).json({ error: err.message });
+  }
+});
+
+// ==========================================
+// Authentication & Invitation Routes
+// ==========================================
+
+app.post("/api/auth/login", (req, res) => {
+  try {
+    const { identifier, secret } = req.body || {};
+    const result = loginUser(identifier, secret);
+    if (!result.success || !result.token) {
+      return res.status(401).json({ error: result.error || "Login failed" });
+    }
+    res.cookie("jobsearch_session", result.token, {
+      httpOnly: true,
+      sameSite: "lax",
+      maxAge: 30 * 24 * 60 * 60 * 1000,
+    });
+    res.json({
+      success: true,
+      token: result.token,
+      profileKey: result.profileKey,
+      role: result.role,
+    });
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.post("/api/auth/register", (req, res) => {
+  try {
+    const { inviteCode, fullName, email, secret, targetCity, targetZip } = req.body || {};
+    const result = registerUser({ inviteCode, fullName, email, secret, targetCity, targetZip });
+    if (!result.success || !result.token) {
+      return res.status(400).json({ error: result.error || "Registration failed" });
+    }
+    res.cookie("jobsearch_session", result.token, {
+      httpOnly: true,
+      sameSite: "lax",
+      maxAge: 30 * 24 * 60 * 60 * 1000,
+    });
+    res.json({
+      success: true,
+      token: result.token,
+      profileKey: result.profileKey,
+    });
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.post("/api/auth/logout", (req: any, res) => {
+  try {
+    const token = extractSessionToken(req);
+    if (token) deleteSession(token);
+    res.clearCookie("jobsearch_session");
+    res.json({ success: true, message: "Logged out successfully" });
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.get("/api/auth/me", (req: any, res) => {
+  try {
+    if (!req.userProfileKey) {
+      return res.json({ authenticated: false });
+    }
+    const profile = getActiveUserProfile(req.userProfileKey);
+    res.json({
+      authenticated: true,
+      profileKey: req.userProfileKey,
+      role: req.userRole || (req.userProfileKey === "primary_user" ? "admin" : "user"),
+      user: {
+        name: profile.user_metadata?.full_name || req.userProfileKey,
+        email: profile.user_metadata?.email,
+        location: profile.user_metadata?.location,
+        resume_path: profile.resume_path,
+        tags: profile.job_search_tags || [],
+      },
+    });
+  } catch (err: any) {
+    res.json({ authenticated: false, error: err.message });
+  }
+});
+
+app.post("/api/auth/validate-invite", (req, res) => {
+  try {
+    const { code } = req.body || {};
+    const result = validateInvitation(code);
+    res.json(result);
+  } catch (err: any) {
+    res.status(500).json({ valid: false, reason: err.message });
+  }
+});
+
+app.get("/api/admin/invitations", (req: any, res) => {
+  try {
+    const isAdmin = req.userRole === "admin" || req.userProfileKey === "primary_user" || !req.userProfileKey;
+    if (!isAdmin) {
+      return res.status(403).json({ error: "Access denied. Admin role required." });
+    }
+    const invitations = loadInvitations();
+    res.json({ success: true, invitations });
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.post("/api/admin/invitations/create", (req: any, res) => {
+  try {
+    const isAdmin = req.userRole === "admin" || req.userProfileKey === "primary_user" || !req.userProfileKey;
+    if (!isAdmin) {
+      return res.status(403).json({ error: "Access denied. Admin role required." });
+    }
+    const { emailHint, note, expiresInDays } = req.body || {};
+    const invite = createInvitation(
+      req.userProfileKey || "primary_user",
+      emailHint,
+      note,
+      expiresInDays ? parseInt(String(expiresInDays), 10) : 7
+    );
+    res.json({ success: true, invitation: invite });
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.delete("/api/admin/invitations/:code", (req: any, res) => {
+  try {
+    const isAdmin = req.userRole === "admin" || req.userProfileKey === "primary_user" || !req.userProfileKey;
+    if (!isAdmin) {
+      return res.status(403).json({ error: "Access denied. Admin role required." });
+    }
+    const success = revokeInvitation(req.params.code);
+    res.json({ success });
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
   }
 });
 
@@ -388,7 +609,7 @@ app.get("/api/profile", (req, res) => {
 app.get("/api/jobs", (req, res) => {
   try {
     const { status, minScore } = req.query;
-    const data = trackerService.getData();
+    const data = getTracker(req).getData();
     let jobs = data.jobs;
 
     if (status && status !== "ALL") {
@@ -414,7 +635,7 @@ app.post("/api/jobs/:id/apply", (req, res) => {
   try {
     const { id } = req.params;
     const { notes } = req.body;
-    const success = trackerService.markApplied(id, notes);
+    const success = getTracker(req).markApplied(id, notes);
     res.json({ success, id });
   } catch (err: any) {
     res.status(500).json({ error: err.message });
@@ -425,13 +646,13 @@ app.post("/api/jobs/:id/apply", (req, res) => {
 app.post("/api/jobs/:id/unapply", (req, res) => {
   try {
     const { id } = req.params;
-    const data = trackerService.getData();
+    const data = getTracker(req).getData();
     const job = data.jobs.find((j) => j.job_id === id);
     if (!job) return res.status(404).json({ error: "Job not found" });
     job.status = "SUITABLE";
     job.applied_at = undefined;
     job.application_stage = undefined;
-    trackerService.saveData(data);
+    getTracker(req).saveData(data);
     res.json({ success: true, id });
   } catch (err: any) {
     res.status(500).json({ error: err.message });
@@ -446,7 +667,7 @@ app.post("/api/applications/log", (req, res) => {
       return res.status(400).json({ error: "Position title and company name are required" });
     }
     const targetId = job_id ? String(job_id).trim() : `manual-${Date.now()}`;
-    const existing = trackerService.getJob(targetId);
+    const existing = getTracker(req).getJob(targetId);
 
     const newJob: TrackedJob = {
       job_id: targetId,
@@ -478,10 +699,10 @@ app.post("/api/applications/log", (req, res) => {
       tailored: existing?.tailored,
       tailored_resume_path: existing?.tailored_resume_path,
     };
-    trackerService.upsertJob(newJob);
+    getTracker(req).upsertJob(newJob);
     const validStages = ["APPLIED", "SCREENING", "INTERVIEW", "OFFER", "REJECTED"] as const;
     const appStage = (stage && validStages.includes(stage as any)) ? (stage as typeof validStages[number]) : "APPLIED";
-    trackerService.markApplied(targetId, newJob.notes, appStage);
+    getTracker(req).markApplied(targetId, newJob.notes, appStage);
     res.json({ success: true, job: newJob });
   } catch (err: any) {
     res.status(500).json({ error: err.message });
@@ -503,7 +724,7 @@ app.post("/api/applications/process-linkedin", async (req, res) => {
       });
     }
 
-    const existing = trackerService.getJob(jobId);
+    const existing = getTracker(req).getJob(jobId);
     console.log(`[LinkedIn MCP Process] Fetching job ${jobId} via LinkedIn MCP...`);
     let details: JobDetails;
     try {
@@ -592,9 +813,9 @@ app.post("/api/applications/process-linkedin", async (req, res) => {
       tailored_resume_path: tailored?.tailored_resume_path,
     };
 
-    trackerService.upsertJob(trackedJob);
+    getTracker(req).upsertJob(trackedJob);
     if (autoSave) {
-      trackerService.markApplied(jobId, trackedJob.notes, appStage);
+      getTracker(req).markApplied(jobId, trackedJob.notes, appStage);
     }
 
     res.json({
@@ -616,7 +837,7 @@ app.post("/api/jobs/:id/skip", (req, res) => {
   try {
     const { id } = req.params;
     const { reason } = req.body;
-    const success = trackerService.markSkipped(id, reason);
+    const success = getTracker(req).markSkipped(id, reason);
     res.json({ success, id });
   } catch (err: any) {
     res.status(500).json({ error: err.message });
@@ -627,7 +848,7 @@ app.post("/api/jobs/:id/skip", (req, res) => {
 app.post("/api/jobs/:id/favorite", (req, res) => {
   try {
     const { id } = req.params;
-    const result = trackerService.toggleFavorite(id);
+    const result = getTracker(req).toggleFavorite(id);
     if (!result.success) {
       return res.status(404).json({ error: "Job not found" });
     }
@@ -645,7 +866,7 @@ app.post("/api/jobs/:id/tailor-resume", async (req, res) => {
     const { model, targetKeywords, custom_title } = req.body || {};
     const selectedModel = (typeof model === "string" && model.trim()) ? model.trim() : "gemma4:e4b";
 
-    let job = trackerService.getJob(id);
+    let job = getTracker(req).getJob(id);
     if (!job) {
       return res.status(404).json({ error: `Job with ID ${id} not found in tracking records.` });
     }
@@ -709,7 +930,7 @@ app.post("/api/jobs/:id/tailor-resume", async (req, res) => {
       };
     }
 
-    trackerService.upsertJob(job);
+    getTracker(req).upsertJob(job);
 
     res.json({
       success: true,
@@ -737,7 +958,7 @@ app.patch("/api/jobs/:id/tailored-title", (req, res) => {
     if (typeof tailored_title !== "string" || !tailored_title.trim()) {
       return res.status(400).json({ error: "tailored_title must be a non-empty string" });
     }
-    const job = trackerService.getJob(id);
+    const job = getTracker(req).getJob(id);
     if (!job) {
       return res.status(404).json({ error: `Job with ID ${id} not found.` });
     }
@@ -746,7 +967,7 @@ app.patch("/api/jobs/:id/tailored-title", (req, res) => {
     if (job.tailored) {
       job.tailored.tailored_title = cleanTitle;
     }
-    trackerService.upsertJob(job);
+    getTracker(req).upsertJob(job);
     res.json({ success: true, job_id: id, tailored_title: cleanTitle });
   } catch (err: any) {
     console.error("[PATCH /api/jobs/:id/tailored-title] Error:", err);
@@ -758,7 +979,7 @@ app.patch("/api/jobs/:id/tailored-title", (req, res) => {
 app.get("/api/jobs/:id/tailored-resume", (req, res) => {
   try {
     const { id } = req.params;
-    const job = trackerService.getJob(id);
+    const job = getTracker(req).getJob(id);
     const safeJobId = String(id).replace(/[^a-zA-Z0-9_-]/g, "_");
 
     let candidatePaths = [
@@ -786,7 +1007,7 @@ app.get("/api/jobs/:id/tailored-resume", (req, res) => {
 // Clear matched jobs API
 app.post("/api/jobs/clear-matched", (req, res) => {
   try {
-    const result = trackerService.clearMatchedJobs();
+    const result = getTracker(req).clearMatchedJobs();
     res.json({ success: true, ...result });
   } catch (err: any) {
     res.status(500).json({ error: err.message });
@@ -796,7 +1017,7 @@ app.post("/api/jobs/clear-matched", (req, res) => {
 // Clear all jobs API
 app.post("/api/jobs/clear-all", (req, res) => {
   try {
-    const result = trackerService.clearAllJobs();
+    const result = getTracker(req).clearAllJobs();
     res.json({ success: true, ...result });
   } catch (err: any) {
     res.status(500).json({ error: err.message });
@@ -894,14 +1115,14 @@ app.post("/api/jobs/:id/recruiter-reply", (req, res) => {
   try {
     const { id } = req.params;
     const { notes } = req.body || {};
-    const data = trackerService.getData();
+    const data = getTracker(req).getData();
     const job = data.jobs.find((j) => j.job_id === id);
     if (!job) {
       return res.status(404).json({ error: "Job not found" });
     }
     job.recruiter_reply_received = true;
     if (notes) job.notes = (job.notes ? job.notes + " | " : "") + notes;
-    trackerService.saveData(data);
+    getTracker(req).saveData(data);
     res.json({ success: true, id, recruiter_reply_received: true });
   } catch (err: any) {
     res.status(500).json({ error: err.message });
@@ -917,13 +1138,13 @@ app.post("/api/jobs/:id/stage", (req, res) => {
     if (!validStages.includes(stage)) {
       return res.status(400).json({ error: `Invalid stage. Must be one of: ${validStages.join(", ")}` });
     }
-    const data = trackerService.getData();
+    const data = getTracker(req).getData();
     const job = data.jobs.find((j) => j.job_id === id);
     if (!job) {
       return res.status(404).json({ error: "Job not found" });
     }
     job.application_stage = stage;
-    trackerService.saveData(data);
+    getTracker(req).saveData(data);
     res.json({ success: true, id, application_stage: stage });
   } catch (err: any) {
     res.status(500).json({ error: err.message });
@@ -935,7 +1156,7 @@ app.post("/api/jobs/:id/notes", (req, res) => {
   try {
     const { id } = req.params;
     const { notes, interview_date, recruiter_contact } = req.body || {};
-    const data = trackerService.getData();
+    const data = getTracker(req).getData();
     const job = data.jobs.find((j) => j.job_id === id);
     if (!job) {
       return res.status(404).json({ error: "Job not found" });
@@ -943,7 +1164,7 @@ app.post("/api/jobs/:id/notes", (req, res) => {
     if (notes !== undefined) job.notes = notes;
     if (interview_date !== undefined) job.interview_date = interview_date;
     if (recruiter_contact !== undefined) job.recruiter_contact = recruiter_contact;
-    trackerService.saveData(data);
+    getTracker(req).saveData(data);
     res.json({ success: true, id, job });
   } catch (err: any) {
     res.status(500).json({ error: err.message });

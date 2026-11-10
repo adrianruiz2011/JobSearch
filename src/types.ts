@@ -221,13 +221,42 @@ export interface ConversionFunnelStats {
   reply_rate_pct: number; // recruiter_replies / applied
 }
 
+export interface UserSecurityAuth {
+  pin_hash?: string;
+  password_hash?: string;
+  salt?: string;
+}
+
 export interface UserProfileConfig {
   user_metadata: UserMetadata;
-  linkedin_auth: LinkedInAuth;
+  linkedin_auth?: LinkedInAuth;
   resume_path: string;
   job_search_tags: string[];
   preferences: UserPreferences;
   ai_mode?: "recommend" | "autoupdate";
+  role?: "admin" | "user";
+  auth?: UserSecurityAuth;
+  created_at?: string;
+}
+
+export interface UserInvitation {
+  code: string;
+  created_by: string;
+  created_at: string;
+  expires_at: string;
+  used: boolean;
+  used_by?: string;
+  used_at?: string;
+  email_hint?: string;
+  note?: string;
+}
+
+export interface UserSession {
+  token: string;
+  profile_key: string;
+  role: "admin" | "user";
+  created_at: string;
+  expires_at: string;
 }
 
 export interface MultiUserProfileConfig {

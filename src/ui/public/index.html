@@ -75,7 +75,7 @@
             <div class="flex items-center space-x-1.5 sm:space-x-2">
               <span class="font-bold text-base sm:text-lg tracking-tight text-slate-900 dark:text-white truncate">JobSearch</span>
             </div>
-            <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 truncate">Jose Adrian Ruiz Diaz • Senior MES &amp; Integration Lead</p>
+            <p id="header-candidate-subtitle" class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 truncate">Jose Adrian Ruiz Diaz • Senior MES &amp; Integration Lead</p>
           </div>
         </div>
       </div>
@@ -109,10 +109,21 @@
           <span>💬</span>
           <span class="hidden sm:inline">InMail</span>
         </button>
-        <button onclick="openProfileModal()" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition flex items-center space-x-1 sm:space-x-1.5 shadow-sm" title="Jose Adrian Ruiz Diaz (JR)">
+
+        <!-- Admin Invitations Button (hidden for non-admins) -->
+        <button id="btn-admin-invites" onclick="openInvitationsModal()" class="hidden px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold text-purple-700 dark:text-purple-300 hover:text-purple-900 dark:hover:text-white bg-purple-50 dark:bg-purple-950/40 hover:bg-purple-100 dark:hover:bg-purple-900/60 border border-purple-200 dark:border-purple-500/30 transition flex items-center space-x-1 sm:space-x-1.5 shadow-sm" title="Manage Invitations & User Access">
+          <span>🎟️</span>
+          <span class="hidden sm:inline">Invites</span>
+        </button>
+
+        <button onclick="openProfileModal()" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-700 dark:text-slate-200 hover:text-slate-900 dark:hover:text-white bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 border border-slate-200 dark:border-slate-700 transition flex items-center space-x-1 sm:space-x-1.5 shadow-sm" title="User Profile & Settings">
           <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
           <span id="header-active-profile-name" class="font-bold">JR</span>
           <span class="text-slate-400 text-[11px]">⚙️</span>
+        </button>
+
+        <button onclick="logoutCurrentUser()" class="px-2 py-1.5 rounded-lg text-xs font-semibold text-slate-500 hover:text-red-500 dark:text-slate-400 dark:hover:text-red-400 bg-slate-100 dark:bg-slate-800 hover:bg-red-50 dark:hover:bg-red-950/40 border border-slate-200 dark:border-slate-700 transition flex items-center shadow-sm" title="Sign Out">
+          <span>🚪</span>
         </button>
       </div>
     </div>
@@ -1390,6 +1401,149 @@
       <!-- Modal Footer -->
       <div class="p-4 bg-slate-50 dark:bg-slate-950 border-t border-slate-200 dark:border-slate-800 flex justify-end">
         <button onclick="closeRecruiterTriageModal()" class="px-4 py-2 rounded-xl bg-white hover:bg-slate-100 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-medium border border-slate-300 dark:border-slate-700 transition shadow-sm">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Auth Modal (Login & Invitation Registration) -->
+  <div id="auth-modal" class="fixed inset-0 bg-slate-950/85 backdrop-blur-md z-[100] hidden flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full shadow-2xl overflow-hidden flex flex-col">
+      <!-- Tabs -->
+      <div class="p-4 border-b border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950/60 flex items-center justify-between">
+        <div class="flex space-x-1 bg-slate-200/70 dark:bg-slate-800 p-1 rounded-xl w-full">
+          <button id="auth-tab-btn-login" onclick="switchAuthTab('login')" class="flex-1 py-1.5 text-xs font-bold rounded-lg transition bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm">
+            Sign In
+          </button>
+          <button id="auth-tab-btn-register" onclick="switchAuthTab('register')" class="flex-1 py-1.5 text-xs font-semibold rounded-lg transition text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
+            🎟️ Register with Invite
+          </button>
+        </div>
+      </div>
+
+      <!-- Sign In Tab -->
+      <div id="auth-tab-login" class="p-6 space-y-4">
+        <div>
+          <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Email or Username</label>
+          <input type="text" id="login-identifier" placeholder="e.g. adrian_ruiz@hotmail.com or primary_user" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-xl px-3.5 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500">
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">PIN or Password</label>
+          <input type="password" id="login-secret" placeholder="Enter your PIN (e.g. 2026) or password" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-xl px-3.5 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500">
+          <p class="text-[11px] text-slate-400 mt-1">Default Admin PIN: <code class="font-mono bg-slate-100 dark:bg-slate-800 px-1 py-0.5 rounded">2026</code></p>
+        </div>
+        <div id="login-error-msg" class="hidden text-xs text-red-500 font-medium"></div>
+        <button onclick="handleLoginSubmit()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-lg shadow-emerald-500/20 transition flex items-center justify-center space-x-2">
+          <span>Sign In to Dashboard</span>
+          <span>→</span>
+        </button>
+      </div>
+
+      <!-- Register Tab -->
+      <div id="auth-tab-register" class="p-6 space-y-3.5 hidden">
+        <div class="p-2.5 rounded-xl bg-purple-50 dark:bg-purple-950/30 border border-purple-200 dark:border-purple-800/40 text-[11px] text-purple-700 dark:text-purple-300 flex items-center space-x-2">
+          <span>🔒</span>
+          <span>Private Access: A valid invitation code is required to create a separate user profile.</span>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Invitation Code *</label>
+          <div class="relative">
+            <input type="text" id="reg-invite-code" oninput="checkInviteCodeLive(this.value)" placeholder="INV-XXXX-XXXX" class="w-full uppercase font-mono bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-xl px-3.5 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-purple-500">
+            <span id="reg-invite-status" class="absolute right-3 top-2.5 text-xs"></span>
+          </div>
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Full Name *</label>
+          <input type="text" id="reg-name" placeholder="e.g. John Doe" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-xl px-3.5 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500">
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Email Address *</label>
+          <input type="email" id="reg-email" placeholder="e.g. john@example.com" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-xl px-3.5 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500">
+        </div>
+        <div>
+          <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Set PIN or Password (min 4 chars) *</label>
+          <input type="password" id="reg-secret" placeholder="Choose a secure PIN or password" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-xl px-3.5 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500">
+        </div>
+        <div class="grid grid-cols-2 gap-2">
+          <div>
+            <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Target City</label>
+            <input type="text" id="reg-city" placeholder="Detroit, MI" value="Detroit, MI" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-xl px-3 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500">
+          </div>
+          <div>
+            <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Target ZIP</label>
+            <input type="text" id="reg-zip" placeholder="48307" value="48307" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-xl px-3 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500">
+          </div>
+        </div>
+        <div id="reg-error-msg" class="hidden text-xs text-red-500 font-medium"></div>
+        <button onclick="handleRegisterSubmit()" class="w-full py-2.5 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs shadow-lg shadow-purple-500/20 transition flex items-center justify-center space-x-2">
+          <span>Create My Isolated Profile</span>
+          <span>→</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Invitations Management Modal -->
+  <div id="invitations-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-2xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
+      <!-- Header -->
+      <div class="p-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-white dark:bg-slate-900/90">
+        <div class="flex items-center space-x-3">
+          <div class="w-9 h-9 rounded-xl bg-purple-500/10 border border-purple-500/30 flex items-center justify-center text-purple-500 font-bold">
+            🎟️
+          </div>
+          <div>
+            <h3 class="text-base font-bold text-slate-900 dark:text-white">User Invitations &amp; Access Control</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Generate exclusive invitation codes to onboard new users into isolated profiles</p>
+          </div>
+        </div>
+        <button onclick="closeInvitationsModal()" class="text-slate-400 hover:text-slate-600 dark:hover:text-white transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+        </button>
+      </div>
+
+      <!-- Body -->
+      <div class="p-5 space-y-5 overflow-y-auto max-h-[65vh]">
+        <!-- Create New Invite Section -->
+        <div class="p-4 rounded-xl bg-slate-50 dark:bg-slate-950/60 border border-slate-200 dark:border-slate-800/80 space-y-3">
+          <h4 class="text-xs font-bold text-slate-800 dark:text-slate-200 uppercase tracking-wider flex items-center space-x-1.5">
+            <span>✨</span>
+            <span>Create New Invitation</span>
+          </h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Recipient Email (Optional)</label>
+              <input type="email" id="invite-create-email" placeholder="e.g. colleague@example.com" class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-purple-500">
+            </div>
+            <div>
+              <label class="block text-xs font-medium text-slate-600 dark:text-slate-400 mb-1">Internal Note (Optional)</label>
+              <input type="text" id="invite-create-note" placeholder="e.g. Lead Automation Engineer" class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-1.5 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-purple-500">
+            </div>
+          </div>
+          <div class="flex items-center justify-between pt-1">
+            <span id="invite-create-status" class="text-xs"></span>
+            <button onclick="handleCreateInvitation()" class="px-4 py-2 rounded-xl bg-purple-600 hover:bg-purple-500 text-white font-bold text-xs shadow-sm transition">
+              + Generate Invitation Code
+            </button>
+          </div>
+        </div>
+
+        <!-- Invitations List -->
+        <div>
+          <h4 class="text-xs font-bold text-slate-800 dark:text-slate-200 uppercase tracking-wider mb-2 flex items-center justify-between">
+            <span>Active &amp; Past Invitations</span>
+            <button onclick="fetchAdminInvitations()" class="text-[11px] font-normal text-purple-600 dark:text-purple-400 hover:underline">Refresh</button>
+          </h4>
+          <div id="invitations-list-container" class="space-y-2">
+            <!-- Dynamic Invite Cards -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer -->
+      <div class="p-4 bg-slate-50 dark:bg-slate-950 border-t border-slate-200 dark:border-slate-800 flex justify-end">
+        <button onclick="closeInvitationsModal()" class="px-4 py-2 rounded-xl bg-white hover:bg-slate-100 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-medium border border-slate-300 dark:border-slate-700 transition shadow-sm">
           Close
         </button>
       </div>
@@ -3908,10 +4062,17 @@
         // Active Profile & Resume status
         if (data.active_profile && !data.active_profile.error) {
           const p = data.active_profile;
+          const userName = data.candidate?.name || p.user_metadata?.full_name || p.profile_key || 'User';
+          const initials = userName.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase() || 'U';
           const headerProfile = document.getElementById('header-active-profile-name');
           if (headerProfile) {
-            headerProfile.textContent = 'JR';
-            headerProfile.title = `${data.candidate?.name || 'Jose Adrian Ruiz Diaz'} (${p.profile_key || 'primary_user'})`;
+            headerProfile.textContent = initials;
+            headerProfile.title = `${userName} (${p.profile_key || 'primary_user'})`;
+          }
+
+          const headerSub = document.getElementById('header-candidate-subtitle');
+          if (headerSub && data.candidate?.name) {
+            headerSub.textContent = `${data.candidate.name}${data.candidate.title ? ' • ' + data.candidate.title : ''}`;
           }
 
           const resumeFilename = p.resume_path ? p.resume_path.split('/').pop() : 'latest_resume.pdf';
@@ -5906,10 +6067,6 @@
       try {
         const res = await fetch('/api/profiles');
         const data = await res.json();
-        const headerProfile = document.getElementById('header-active-profile-name');
-        if (headerProfile) {
-          headerProfile.textContent = 'JR';
-        }
         const sel = document.getElementById('profile-select');
         if (sel && Array.isArray(data.profiles)) {
           sel.innerHTML = data.profiles.map(p => 
@@ -6038,9 +6195,321 @@
       }
     }
 
+    // -------------------------------------------------------------
+    // Multi-User Authentication & Invitation Client Controllers
+    // -------------------------------------------------------------
+    let currentUserSession = null;
+
+    async function checkAuthStatus() {
+      try {
+        const res = await fetch('/api/auth/me');
+        const data = await res.json();
+        if (data.authenticated) {
+          currentUserSession = data;
+          document.getElementById('auth-modal')?.classList.add('hidden');
+          
+          const name = data.user?.name || data.profileKey || 'User';
+          const initials = name.split(' ').map(n => n[0]).join('').substring(0, 2).toUpperCase() || 'U';
+          const headerAvatar = document.getElementById('header-active-profile-name');
+          if (headerAvatar) {
+            headerAvatar.textContent = initials;
+            headerAvatar.title = `${name} (${data.profileKey})`;
+          }
+
+          if (data.role === 'admin' || data.profileKey === 'primary_user') {
+            document.getElementById('btn-admin-invites')?.classList.remove('hidden');
+          } else {
+            document.getElementById('btn-admin-invites')?.classList.add('hidden');
+          }
+        } else {
+          currentUserSession = null;
+          const urlParams = new URLSearchParams(window.location.search);
+          const inviteParam = urlParams.get('invite');
+          if (inviteParam) {
+            switchAuthTab('register');
+            const inviteInput = document.getElementById('reg-invite-code');
+            if (inviteInput) {
+              inviteInput.value = inviteParam.toUpperCase();
+              checkInviteCodeLive(inviteParam);
+            }
+          } else {
+            switchAuthTab('login');
+          }
+          document.getElementById('auth-modal')?.classList.remove('hidden');
+        }
+      } catch (err) {
+        console.error('Failed to check auth status:', err);
+      }
+    }
+
+    function switchAuthTab(tab) {
+      const loginTab = document.getElementById('auth-tab-login');
+      const regTab = document.getElementById('auth-tab-register');
+      const btnLogin = document.getElementById('auth-tab-btn-login');
+      const btnReg = document.getElementById('auth-tab-btn-register');
+
+      if (tab === 'register') {
+        loginTab?.classList.add('hidden');
+        regTab?.classList.remove('hidden');
+        btnLogin.className = 'flex-1 py-1.5 text-xs font-semibold rounded-lg transition text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white';
+        btnReg.className = 'flex-1 py-1.5 text-xs font-bold rounded-lg transition bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm';
+      } else {
+        regTab?.classList.add('hidden');
+        loginTab?.classList.remove('hidden');
+        btnReg.className = 'flex-1 py-1.5 text-xs font-semibold rounded-lg transition text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white';
+        btnLogin.className = 'flex-1 py-1.5 text-xs font-bold rounded-lg transition bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm';
+      }
+    }
+
+    async function handleLoginSubmit() {
+      const identifier = document.getElementById('login-identifier')?.value.trim();
+      const secret = document.getElementById('login-secret')?.value.trim();
+      const errMsg = document.getElementById('login-error-msg');
+      if (errMsg) errMsg.classList.add('hidden');
+
+      if (!identifier || !secret) {
+        if (errMsg) {
+          errMsg.textContent = 'Please enter both your email/username and PIN/password.';
+          errMsg.classList.remove('hidden');
+        }
+        return;
+      }
+
+      try {
+        const res = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ identifier, secret })
+        });
+        const data = await res.json();
+        if (data.success) {
+          showToast('✓ Welcome back!', 'success', 2000);
+          document.getElementById('auth-modal')?.classList.add('hidden');
+          await checkAuthStatus();
+          await fetchStatus();
+          await fetchJobs();
+          await fetchProfiles();
+        } else {
+          if (errMsg) {
+            errMsg.textContent = data.error || 'Login failed. Please check credentials.';
+            errMsg.classList.remove('hidden');
+          }
+        }
+      } catch (err) {
+        if (errMsg) {
+          errMsg.textContent = 'Network error: ' + err.message;
+          errMsg.classList.remove('hidden');
+        }
+      }
+    }
+
+    let inviteCheckTimeout = null;
+    function checkInviteCodeLive(code) {
+      clearTimeout(inviteCheckTimeout);
+      const statusEl = document.getElementById('reg-invite-status');
+      if (!statusEl) return;
+      const clean = code.trim().toUpperCase();
+      if (clean.length < 5) {
+        statusEl.textContent = '';
+        return;
+      }
+      inviteCheckTimeout = setTimeout(async () => {
+        try {
+          const res = await fetch('/api/auth/validate-invite', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ code: clean })
+          });
+          const data = await res.json();
+          if (data.valid) {
+            statusEl.innerHTML = '<span class="text-emerald-500 font-bold">✓ Valid Invite</span>';
+          } else {
+            statusEl.innerHTML = `<span class="text-red-500 font-medium">${data.reason || 'Invalid'}</span>`;
+          }
+        } catch {
+          statusEl.textContent = '';
+        }
+      }, 400);
+    }
+
+    async function handleRegisterSubmit() {
+      const inviteCode = document.getElementById('reg-invite-code')?.value.trim();
+      const fullName = document.getElementById('reg-name')?.value.trim();
+      const email = document.getElementById('reg-email')?.value.trim();
+      const secret = document.getElementById('reg-secret')?.value.trim();
+      const targetCity = document.getElementById('reg-city')?.value.trim();
+      const targetZip = document.getElementById('reg-zip')?.value.trim();
+      const errMsg = document.getElementById('reg-error-msg');
+      if (errMsg) errMsg.classList.add('hidden');
+
+      if (!inviteCode || !fullName || !email || !secret) {
+        if (errMsg) {
+          errMsg.textContent = 'Please fill out all required fields marked with *.';
+          errMsg.classList.remove('hidden');
+        }
+        return;
+      }
+
+      try {
+        const res = await fetch('/api/auth/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ inviteCode, fullName, email, secret, targetCity, targetZip })
+        });
+        const data = await res.json();
+        if (data.success) {
+          showToast(`✓ Account created! Welcome, ${fullName}.`, 'success', 3000);
+          document.getElementById('auth-modal')?.classList.add('hidden');
+          // Clear query string from URL if any
+          if (window.history.replaceState) {
+            window.history.replaceState({}, document.title, window.location.pathname);
+          }
+          await checkAuthStatus();
+          await fetchStatus();
+          await fetchJobs();
+          await fetchProfiles();
+        } else {
+          if (errMsg) {
+            errMsg.textContent = data.error || 'Registration failed.';
+            errMsg.classList.remove('hidden');
+          }
+        }
+      } catch (err) {
+        if (errMsg) {
+          errMsg.textContent = 'Network error: ' + err.message;
+          errMsg.classList.remove('hidden');
+        }
+      }
+    }
+
+    async function logoutCurrentUser() {
+      try {
+        await fetch('/api/auth/logout', { method: 'POST' });
+        showToast('Signed out', 'warning', 1500);
+        switchAuthTab('login');
+        document.getElementById('auth-modal')?.classList.remove('hidden');
+        currentUserSession = null;
+      } catch (err) {
+        console.error('Logout error:', err);
+      }
+    }
+
+    // -------------------------------------------------------------
+    // Admin Invitations Modal Controllers
+    // -------------------------------------------------------------
+    function openInvitationsModal() {
+      document.getElementById('invitations-modal')?.classList.remove('hidden');
+      fetchAdminInvitations();
+    }
+
+    function closeInvitationsModal() {
+      document.getElementById('invitations-modal')?.classList.add('hidden');
+    }
+
+    async function fetchAdminInvitations() {
+      const container = document.getElementById('invitations-list-container');
+      if (!container) return;
+      container.innerHTML = '<div class="text-xs text-slate-400 py-3 text-center">Loading invitations...</div>';
+
+      try {
+        const res = await fetch('/api/admin/invitations');
+        const data = await res.json();
+        if (!data.success || !Array.isArray(data.invitations) || data.invitations.length === 0) {
+          container.innerHTML = '<div class="text-xs text-slate-500 py-4 text-center">No invitations generated yet. Create one above to onboard a colleague.</div>';
+          return;
+        }
+
+        container.innerHTML = data.invitations.map(inv => {
+          const isExpired = new Date(inv.expires_at) < new Date();
+          let statusBadge = '<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/10 text-emerald-500 border border-emerald-500/30">Active</span>';
+          if (inv.used) {
+            statusBadge = `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-blue-500/10 text-blue-500 border border-blue-500/30">Used by @${inv.used_by || 'user'}</span>`;
+          } else if (isExpired) {
+            statusBadge = '<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-500/10 text-slate-500 border border-slate-500/30">Expired</span>';
+          }
+
+          const inviteUrl = `${window.location.origin}/?invite=${inv.code}`;
+
+          return `
+            <div class="p-3 rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-2 shadow-sm">
+              <div class="space-y-1">
+                <div class="flex items-center space-x-2">
+                  <span class="font-mono font-bold text-xs text-slate-900 dark:text-white">${inv.code}</span>
+                  ${statusBadge}
+                </div>
+                <div class="text-[11px] text-slate-500 dark:text-slate-400">
+                  ${inv.email_hint ? `For: <span class="font-medium text-slate-700 dark:text-slate-300">${inv.email_hint}</span> • ` : ''}
+                  ${inv.note ? `Note: "${inv.note}" • ` : ''}
+                  Expires: ${new Date(inv.expires_at).toLocaleDateString()}
+                </div>
+              </div>
+              <div class="flex items-center space-x-2">
+                ${!inv.used && !isExpired ? `
+                  <button onclick="copyToClipboardText('${inviteUrl}', '✓ Invite link copied!')" class="px-2.5 py-1 text-xs font-semibold rounded-lg bg-purple-50 dark:bg-purple-950/40 text-purple-700 dark:text-purple-300 hover:bg-purple-100 dark:hover:bg-purple-900/60 border border-purple-200 dark:border-purple-800/40 transition">
+                    📋 Copy Link
+                  </button>
+                ` : ''}
+                <button onclick="revokeInvitationCode('${inv.code}')" class="px-2 py-1 text-xs text-slate-400 hover:text-red-500 transition" title="Revoke Invitation">
+                  🗑️
+                </button>
+              </div>
+            </div>
+          `;
+        }).join('');
+      } catch (err) {
+        container.innerHTML = `<div class="text-xs text-red-500 py-2">Error loading invitations: ${err.message}</div>`;
+      }
+    }
+
+    async function handleCreateInvitation() {
+      const emailHint = document.getElementById('invite-create-email')?.value.trim();
+      const note = document.getElementById('invite-create-note')?.value.trim();
+      const statusEl = document.getElementById('invite-create-status');
+
+      try {
+        const res = await fetch('/api/admin/invitations/create', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ emailHint, note, expiresInDays: 7 })
+        });
+        const data = await res.json();
+        if (data.success && data.invitation) {
+          if (statusEl) {
+            statusEl.innerHTML = `<span class="text-emerald-500 font-bold">✓ Created ${data.invitation.code}</span>`;
+          }
+          document.getElementById('invite-create-email').value = '';
+          document.getElementById('invite-create-note').value = '';
+          fetchAdminInvitations();
+          showToast(`Created invite code: ${data.invitation.code}`, 'success', 2500);
+        }
+      } catch (err) {
+        if (statusEl) statusEl.innerHTML = `<span class="text-red-500 font-medium">${err.message}</span>`;
+      }
+    }
+
+    async function revokeInvitationCode(code) {
+      if (!confirm(`Are you sure you want to revoke invite ${code}?`)) return;
+      try {
+        await fetch(`/api/admin/invitations/${code}`, { method: 'DELETE' });
+        fetchAdminInvitations();
+        showToast(`Revoked ${code}`, 'warning', 2000);
+      } catch (err) {
+        showToast(`Failed: ${err.message}`, 'error');
+      }
+    }
+
+    function copyToClipboardText(text, successMsg = '✓ Copied!') {
+      navigator.clipboard.writeText(text).then(() => {
+        showToast(successMsg, 'success', 2000);
+      }).catch(err => {
+        showToast('Failed to copy: ' + err.message, 'error');
+      });
+    }
+
     // Initial load and periodic polling
     initTheme();
     updateViewModeButtons();
+    checkAuthStatus();
     const initialHash = window.location.hash.replace('#', '') || 'dashboard';
     switchMenuTab(initialHash);
     loadAiModels();

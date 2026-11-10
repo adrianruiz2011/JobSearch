@@ -174,3 +174,38 @@ export class TrackerService {
   }
 }
 
+const trackerInstances = new Map<string, TrackerService>();
+
+export function getTrackerPathForProfile(profileKey: string = "primary_user"): string {
+  const baseDir = path.dirname(CONFIG.TRACKER_PATH);
+  const dir = path.resolve(baseDir, "trackers");
+  if (!fs.existsSync(dir)) {
+    fs.mkdirSync(dir, { recursive: true });
+  }
+
+  const profileTrackerPath = path.join(dir, `${profileKey}.json`);
+
+  // Migration: If primary_user tracker doesn't exist yet in trackers/ but legacy tracker.json exists, copy it
+  if (profileKey === "primary_user" && !fs.existsSync(profileTrackerPath) && fs.existsSync(CONFIG.TRACKER_PATH)) {
+    try {
+      fs.copyFileSync(CONFIG.TRACKER_PATH, profileTrackerPath);
+    } catch (err: any) {
+      console.warn(`[TrackerService] Failed to copy master tracker to ${profileTrackerPath}:`, err.message);
+    }
+  }
+
+  return profileTrackerPath;
+}
+
+export function getTrackerForProfile(profileKey: string = "primary_user"): TrackerService {
+  const cleanKey = String(profileKey || "primary_user").trim();
+  let instance = trackerInstances.get(cleanKey);
+  if (!instance) {
+    const filePath = getTrackerPathForProfile(cleanKey);
+    instance = new TrackerService(filePath);
+    trackerInstances.set(cleanKey, instance);
+  }
+  return instance;
+}
+
+
