@@ -11,7 +11,7 @@ import { SprintOrchestrator } from "../agent/orchestrator.js";
 import { getActiveUserProfile, loadMultiUserConfig, setActiveProfile, updateUserProfile, addTagsToProfile } from "../configLoader.js";
 import { extractResumeText } from "../services/resumeParser.js";
 import { ResumeEngine } from "../services/resumeEngine.js";
-import { JobDetails } from "../types.js";
+import { JobDetails, TrackedJob } from "../types.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -416,6 +416,66 @@ app.post("/api/jobs/:id/apply", (req, res) => {
     const { notes } = req.body;
     const success = trackerService.markApplied(id, notes);
     res.json({ success, id });
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Revert applied job back to suitable
+app.post("/api/jobs/:id/unapply", (req, res) => {
+  try {
+    const { id } = req.params;
+    const data = trackerService.getData();
+    const job = data.jobs.find((j) => j.job_id === id);
+    if (!job) return res.status(404).json({ error: "Job not found" });
+    job.status = "SUITABLE";
+    job.applied_at = undefined;
+    job.application_stage = undefined;
+    trackerService.saveData(data);
+    res.json({ success: true, id });
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Manually log direct application
+app.post("/api/applications/log", (req, res) => {
+  try {
+    const { title, company, location, workplace_type, apply_url, stage, notes, interview_date, recruiter_contact } = req.body || {};
+    if (!title || !company) {
+      return res.status(400).json({ error: "Position title and company name are required" });
+    }
+    const newId = `manual-${Date.now()}`;
+    const newJob: TrackedJob = {
+      job_id: newId,
+      title: String(title).trim(),
+      company: String(company).trim(),
+      location: String(location || "Detroit, MI").trim(),
+      workplace_type: workplace_type || "Remote",
+      apply_url: String(apply_url || "").trim(),
+      easy_apply: false,
+      discovered_at: new Date().toISOString(),
+      applied_at: new Date().toISOString(),
+      status: "APPLIED",
+      application_stage: stage || "APPLIED",
+      notes: notes || "Logged directly in Applications Tracker",
+      interview_date: interview_date || undefined,
+      recruiter_contact: recruiter_contact || undefined,
+      evaluation: {
+        score: 9.0,
+        matches_constraints: true,
+        fit_summary: "Direct submission tracked in Applications & Submissions dashboard.",
+        pros: ["Direct submission"],
+        cons: [],
+        missing_keywords: [],
+        pitch_angle: "Direct application submitted by candidate.",
+        status: "SUITABLE",
+        evaluated_at: new Date().toISOString(),
+      },
+    };
+    trackerService.upsertJob(newJob);
+    trackerService.markApplied(newId, notes || "Logged directly in Applications Tracker");
+    res.json({ success: true, job: newJob });
   } catch (err: any) {
     res.status(500).json({ error: err.message });
   }

@@ -193,3 +193,69 @@ test("Favorites & Clear Results: Starred jobs are protected from deletion; unsta
   }
 });
 
+test("Application Pipeline: Tracks submissions, stage progressions, unapply, and daily metrics", async () => {
+  const testTrackerPath = path.resolve(process.cwd(), "jobs", `test-pipeline-tracker-${Date.now()}.json`);
+  const tracker = new TrackerService(testTrackerPath);
+
+  try {
+    const job1: any = {
+      job_id: "pipe-job-1",
+      title: "Senior MES Integration Lead",
+      company: "General Motors",
+      location: "Warren, MI",
+      workplace_type: "Hybrid",
+      status: "SUITABLE",
+      easy_apply: false,
+      discovered_at: new Date().toISOString(),
+      evaluation: { score: 9.2, matches_constraints: true, fit_summary: "Direct fit" }
+    };
+    tracker.upsertJob(job1);
+
+    // Initial state: Suitable, not applied
+    assert.strictEqual(tracker.getJob("pipe-job-1")?.status, "SUITABLE");
+    assert.strictEqual(tracker.getData().stats.applied, 0);
+
+    // 1. Mark applied
+    tracker.markApplied("pipe-job-1", "Applied directly on GM portal");
+    const appliedJob = tracker.getJob("pipe-job-1");
+    assert.strictEqual(appliedJob?.status, "APPLIED");
+    assert.strictEqual(appliedJob?.notes, "Applied directly on GM portal");
+    assert.ok(appliedJob?.applied_at);
+    assert.strictEqual(tracker.getData().stats.applied, 1);
+    assert.strictEqual(tracker.getData().stats.today_applied_count, 1);
+
+    // 2. Progress through interview stages
+    const data = tracker.getData();
+    const j = data.jobs.find(x => x.job_id === "pipe-job-1")!;
+    j.application_stage = "SCREENING";
+    tracker.saveData(data);
+    assert.strictEqual(tracker.getJob("pipe-job-1")?.application_stage, "SCREENING");
+
+    j.application_stage = "INTERVIEW";
+    j.interview_date = "2026-11-20T14:00:00.000Z";
+    j.recruiter_contact = "Lead Recruiter - GM IT";
+    tracker.saveData(data);
+    const interviewJob = tracker.getJob("pipe-job-1");
+    assert.strictEqual(interviewJob?.application_stage, "INTERVIEW");
+    assert.strictEqual(interviewJob?.recruiter_contact, "Lead Recruiter - GM IT");
+
+    // 3. Revert/Unapply
+    const revertData = tracker.getData();
+    const rj = revertData.jobs.find(x => x.job_id === "pipe-job-1")!;
+    rj.status = "SUITABLE";
+    rj.applied_at = undefined;
+    rj.application_stage = undefined;
+    tracker.saveData(revertData);
+
+    const reverted = tracker.getJob("pipe-job-1");
+    assert.strictEqual(reverted?.status, "SUITABLE");
+    assert.strictEqual(reverted?.applied_at, undefined);
+    assert.strictEqual(tracker.getData().stats.applied, 0);
+    assert.strictEqual(tracker.getData().stats.today_applied_count, 0);
+  } finally {
+    if (fs.existsSync(testTrackerPath)) {
+      fs.unlinkSync(testTrackerPath);
+    }
+  }
+});
+

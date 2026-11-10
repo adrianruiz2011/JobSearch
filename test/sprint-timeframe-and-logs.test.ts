@@ -212,21 +212,24 @@ test("Sprint Orchestrator: Phase 2 Remote execution is NOT skipped when Phase 1 
   const mockAi = new AIService("http://127.0.0.1:9999", "dummy");
   const mockLinkedin = new LinkedInMcpClient();
   const mockTracker = new TrackerService();
+  mockTracker.getJob = () => undefined;
+  mockTracker.upsertJob = () => {};
   const mockResume = new ResumeEngine(mockAi);
 
   const phaseEvaluations: string[] = [];
+  const runTag = `test-${Date.now()}`;
 
   mockLinkedin.searchJobs = async (kw: string, loc: string) => {
     if (loc.toLowerCase().includes("detroit")) {
       return [
-        { id: "local-job-1", title: "MES Lead", company: "OEM Detroit", location: "Detroit, MI", workplace_type: "On-site" },
-        { id: "local-job-2", title: "MES Specialist", company: "Tier 1 Detroit", location: "Detroit, MI", workplace_type: "Hybrid" },
-        { id: "local-job-3", title: "MES Architect", company: "Plant Detroit", location: "Detroit, MI", workplace_type: "On-site" },
+        { id: `local-${runTag}-1`, title: "MES Lead", company: "OEM Detroit", location: "Detroit, MI", workplace_type: "On-site" },
+        { id: `local-${runTag}-2`, title: "MES Specialist", company: "Tier 1 Detroit", location: "Detroit, MI", workplace_type: "Hybrid" },
+        { id: `local-${runTag}-3`, title: "MES Architect", company: "Plant Detroit", location: "Detroit, MI", workplace_type: "On-site" },
       ];
     } else {
       return [
-        { id: "remote-job-1", title: "Remote MES Lead", company: "Cloud MES", location: "Remote", workplace_type: "Remote" },
-        { id: "remote-job-2", title: "Remote Senior MES", company: "Global Systems", location: "Remote", workplace_type: "Remote" },
+        { id: `remote-${runTag}-1`, title: "Remote MES Lead", company: "Cloud MES", location: "Remote", workplace_type: "Remote" },
+        { id: `remote-${runTag}-2`, title: "Remote Senior MES", company: "Global Systems", location: "Remote", workplace_type: "Remote" },
       ];
     }
   };

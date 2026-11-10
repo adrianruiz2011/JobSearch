@@ -593,19 +593,23 @@
       </div>
     </div>
 
-    <!-- ==================== PAGE 4: APPLICATIONS ==================== -->
+    <!-- ==================== PAGE 4: APPLICATIONS & SUBMISSIONS ==================== -->
     <div id="page-applications" class="hidden space-y-4">
       <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-5 shadow-sm space-y-4">
         <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
           <div>
             <h2 class="text-sm font-bold text-slate-800 dark:text-white uppercase tracking-wider flex items-center space-x-2">
               <span>📋</span>
-              <span>APPLICATIONS &amp; SUBMISSIONS</span>
+              <span>APPLICATIONS &amp; SUBMISSIONS WORKSPACE</span>
             </h2>
-            <p class="text-xs text-slate-500 dark:text-slate-400">Track applied opportunities and tailored pre-submission ATS resumes</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Track applied opportunities, interview pipeline stages, and pre-submission ATS queue</p>
           </div>
           <div class="flex items-center space-x-2">
-            <div class="flex items-center space-x-1 text-slate-400 text-xs">
+            <button onclick="openLogApplicationModal()" class="px-3.5 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs shadow-sm transition flex items-center space-x-1.5 shadow-blue-500/20">
+              <span class="font-bold">+</span>
+              <span>Log Submission</span>
+            </button>
+            <div class="flex items-center space-x-1 text-slate-400 text-xs ml-2">
               <span class="cursor-pointer hover:text-slate-600 dark:hover:text-slate-200 transition font-bold text-sm select-none" onclick="toggleCardMinimize(this)" title="Minimize / Expand">_</span>
               <span class="cursor-pointer hover:text-slate-600 dark:hover:text-slate-200 transition select-none" onclick="openSprintConfigModal()" title="Quota Settings">⚙️</span>
               <span class="cursor-pointer hover:text-slate-600 dark:hover:text-slate-200 transition select-none" onclick="closeCard(this)" title="Dismiss Card">✕</span>
@@ -620,16 +624,52 @@
             <span class="text-xl font-bold text-slate-900 dark:text-white font-mono" id="app-stat-today">0 / 20</span>
           </div>
           <div class="bg-slate-50 dark:bg-slate-950 p-3 rounded-lg border border-slate-200 dark:border-slate-800">
-            <span class="text-slate-400 uppercase text-[10px] font-bold block">TOTAL APPLIED</span>
+            <span class="text-slate-400 uppercase text-[10px] font-bold block">ACTIVE PIPELINE</span>
             <span class="text-xl font-bold text-blue-600 dark:text-sky-400 font-mono" id="app-stat-total">0</span>
           </div>
           <div class="bg-slate-50 dark:bg-slate-950 p-3 rounded-lg border border-slate-200 dark:border-slate-800">
             <span class="text-slate-400 uppercase text-[10px] font-bold block">TAILORED ATS RESUMES</span>
-            <span class="text-xl font-bold text-emerald-600 dark:text-emerald-400 font-mono" id="app-stat-resumes">Verified</span>
+            <span class="text-xl font-bold text-emerald-600 dark:text-emerald-400 font-mono" id="app-stat-resumes">0 Tailored</span>
           </div>
           <div class="bg-slate-50 dark:bg-slate-950 p-3 rounded-lg border border-slate-200 dark:border-slate-800">
-            <span class="text-slate-400 uppercase text-[10px] font-bold block">CONVERSION GOAL</span>
-            <span class="text-xl font-bold text-slate-900 dark:text-white font-mono">100% Strict</span>
+            <span class="text-slate-400 uppercase text-[10px] font-bold block">READY TO SUBMIT</span>
+            <span class="text-xl font-bold text-purple-600 dark:text-purple-400 font-mono" id="app-stat-ready">0 Roles</span>
+          </div>
+        </div>
+
+        <!-- Interactive Stage Pipeline Funnel Bar -->
+        <div id="app-pipeline-funnel" class="pt-2 border-t border-slate-100 dark:border-slate-800">
+          <!-- Dynamically populated in renderApplicationsPage() -->
+        </div>
+
+        <!-- Search & Filter Controls -->
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-2">
+          <div class="relative flex-1 max-w-md">
+            <input type="text" id="app-search-input" oninput="setApplicationsSearch(this.value)" placeholder="Search submissions by position, company, notes..." class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded px-3 py-1.5 text-xs text-slate-800 dark:text-slate-200 focus:outline-none focus:border-blue-500 shadow-sm">
+            <span class="absolute right-2.5 top-2 text-slate-400 text-xs">🔍</span>
+          </div>
+          <div class="flex items-center space-x-1.5 overflow-x-auto scrollbar-none shrink-0" id="app-filter-pills-bar">
+            <button onclick="setApplicationsStageFilter('ALL')" id="filter-app-all" class="app-stage-pill px-3 py-1 rounded-full text-xs font-semibold bg-slate-900 text-white dark:bg-white dark:text-slate-900 transition">
+              All (<span id="app-pill-count-all">0</span>)
+            </button>
+            <button onclick="setApplicationsStageFilter('READY')" id="filter-app-ready" class="app-stage-pill px-3 py-1 rounded-full text-xs font-semibold bg-purple-100 text-purple-700 dark:bg-purple-900/40 dark:text-purple-300 transition">
+              Ready to Submit (<span id="app-pill-count-ready">0</span>)
+            </button>
+            <button onclick="setApplicationsStageFilter('APPLIED')" id="filter-app-applied" class="app-stage-pill px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400 transition">
+              Applied (<span id="app-pill-count-applied">0</span>)
+            </button>
+            <button onclick="setApplicationsStageFilter('SCREENING')" id="filter-app-screening" class="app-stage-pill px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400 transition">
+              Screening (<span id="app-pill-count-screening">0</span>)
+            </button>
+            <button onclick="setApplicationsStageFilter('INTERVIEW')" id="filter-app-interview" class="app-stage-pill px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400 transition">
+              Interviewing (<span id="app-pill-count-interview">0</span>)
+            </button>
+            <button onclick="setApplicationsStageFilter('OFFER')" id="filter-app-offer" class="app-stage-pill px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400 transition">
+              Offers (<span id="app-pill-count-offer">0</span>)
+            </button>
+            <button onclick="setApplicationsStageFilter('REJECTED')" id="filter-app-rejected" class="app-stage-pill px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400 transition">
+              Archived (<span id="app-pill-count-rejected">0</span>)
+            </button>
           </div>
         </div>
       </div>
@@ -1843,6 +1883,85 @@
     </div>
   </div>
 
+  <!-- ==================== LOG MANUAL APPLICATION MODAL ==================== -->
+  <div id="log-application-modal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-lg w-full shadow-2xl overflow-hidden flex flex-col">
+      <div class="p-4 sm:p-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <div class="flex items-center space-x-3">
+          <div class="w-9 h-9 rounded-xl bg-blue-500/10 border border-blue-500/30 flex items-center justify-center text-blue-500 font-bold">
+            📋
+          </div>
+          <div>
+            <h3 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white">Log Application Submission</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Record direct application submitted on company portal or external board</p>
+          </div>
+        </div>
+        <button onclick="closeLogApplicationModal()" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-lg">✕</button>
+      </div>
+      <div class="p-5 space-y-3.5 text-xs max-h-[75vh] overflow-y-auto">
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Position Title *</label>
+            <input type="text" id="manual-app-title" placeholder="e.g. Senior MES Consultant" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2 text-slate-800 dark:text-slate-200 focus:outline-none focus:border-blue-500">
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Company Name *</label>
+            <input type="text" id="manual-app-company" placeholder="e.g. Siemens, General Motors, EY" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2 text-slate-800 dark:text-slate-200 focus:outline-none focus:border-blue-500">
+          </div>
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Location</label>
+            <input type="text" id="manual-app-location" placeholder="e.g. Detroit, MI or Remote" value="Detroit, MI" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2 text-slate-800 dark:text-slate-200 focus:outline-none focus:border-blue-500">
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Work Model</label>
+            <select id="manual-app-workplace" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg px-2.5 py-2 text-slate-800 dark:text-slate-200 focus:outline-none focus:border-blue-500">
+              <option value="Hybrid">Hybrid (Michigan)</option>
+              <option value="Remote">100% Remote</option>
+              <option value="On-site">On-site (Michigan)</option>
+            </select>
+          </div>
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Application / Job URL</label>
+          <input type="text" id="manual-app-url" placeholder="https://careers.company.com/job/12345" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2 text-slate-800 dark:text-slate-200 focus:outline-none focus:border-blue-500">
+        </div>
+        <div class="grid grid-cols-2 gap-3">
+          <div>
+            <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Initial Pipeline Stage</label>
+            <select id="manual-app-stage" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg px-2.5 py-2 text-slate-800 dark:text-slate-200 focus:outline-none focus:border-blue-500">
+              <option value="APPLIED">Applied ✓</option>
+              <option value="SCREENING">Screening 📞</option>
+              <option value="INTERVIEW">Interview Scheduled 📅</option>
+              <option value="OFFER">Offer Stage 🏆</option>
+            </select>
+          </div>
+          <div>
+            <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Recruiter / Contact</label>
+            <input type="text" id="manual-app-contact" placeholder="e.g. John Doe (Recruiter)" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2 text-slate-800 dark:text-slate-200 focus:outline-none focus:border-blue-500">
+          </div>
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Interview Date (if scheduled)</label>
+          <input type="datetime-local" id="manual-app-date" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2 text-slate-800 dark:text-slate-200 focus:outline-none focus:border-blue-500">
+        </div>
+        <div>
+          <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Notes / Submission Context</label>
+          <textarea id="manual-app-notes" rows="3" placeholder="Applied via company portal using tailored resume with Plex ERP and ISA-95 keywords..." class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg p-2.5 text-slate-800 dark:text-slate-200 focus:outline-none focus:border-blue-500"></textarea>
+        </div>
+      </div>
+      <div class="p-4 bg-slate-50 dark:bg-slate-950 border-t border-slate-200 dark:border-slate-800 flex justify-end space-x-2.5">
+        <button onclick="closeLogApplicationModal()" class="px-4 py-2 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-medium transition">
+          Cancel
+        </button>
+        <button onclick="submitManualApplication()" class="px-5 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs shadow-sm transition">
+          Save Application
+        </button>
+      </div>
+    </div>
+  </div>
+
   <!-- ==================== NEW POPUP 4: TERMS OF SERVICE & PRIVACY MODAL ==================== -->
   <div id="terms-modal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 sm:p-4">
     <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-lg w-full max-h-[85vh] flex flex-col shadow-2xl overflow-hidden">
@@ -2063,14 +2182,164 @@
       }).join('');
     }
 
+    function setApplicationsStageFilter(stage) {
+      state.applicationsTabFilter = stage;
+      renderApplicationsPage();
+    }
+
+    function setApplicationsSearch(query) {
+      state.applicationsSearchQuery = query;
+      renderApplicationsPage();
+    }
+
+    function openLogApplicationModal() {
+      const modal = document.getElementById('log-application-modal');
+      if (modal) {
+        modal.classList.remove('hidden');
+        document.getElementById('manual-app-title')?.focus();
+      }
+    }
+
+    function closeLogApplicationModal() {
+      const modal = document.getElementById('log-application-modal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    async function submitManualApplication() {
+      const title = document.getElementById('manual-app-title')?.value.trim();
+      const company = document.getElementById('manual-app-company')?.value.trim();
+      const location = document.getElementById('manual-app-location')?.value.trim() || 'Detroit, MI';
+      const workplace = document.getElementById('manual-app-workplace')?.value || 'Remote';
+      const url = document.getElementById('manual-app-url')?.value.trim() || '';
+      const stage = document.getElementById('manual-app-stage')?.value || 'APPLIED';
+      const contact = document.getElementById('manual-app-contact')?.value.trim() || '';
+      const date = document.getElementById('manual-app-date')?.value || '';
+      const notes = document.getElementById('manual-app-notes')?.value.trim() || '';
+
+      if (!title || !company) {
+        showToast('Please provide both Position Title and Company', 'warning');
+        return;
+      }
+
+      try {
+        const res = await fetch('/api/applications/log', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            title,
+            company,
+            location,
+            workplace_type: workplace,
+            apply_url: url,
+            stage,
+            recruiter_contact: contact,
+            interview_date: date,
+            notes: notes || 'Direct submission tracked in Applications'
+          })
+        });
+        const data = await res.json();
+        if (data.success && data.job) {
+          showToast(`✓ Submission for ${company} logged!`, 'success');
+          const existingIdx = (state.jobs || []).findIndex(j => j.job_id === data.job.job_id);
+          if (existingIdx >= 0) {
+            state.jobs[existingIdx] = data.job;
+          } else {
+            state.jobs.unshift(data.job);
+          }
+          if (state.status?.tracker) {
+            state.status.tracker.today_applied_count = (state.status.tracker.today_applied_count || 0) + 1;
+            state.status.tracker.applied = (state.status.tracker.applied || 0) + 1;
+          }
+          closeLogApplicationModal();
+          // Reset form fields
+          document.getElementById('manual-app-title').value = '';
+          document.getElementById('manual-app-company').value = '';
+          document.getElementById('manual-app-url').value = '';
+          document.getElementById('manual-app-contact').value = '';
+          document.getElementById('manual-app-date').value = '';
+          document.getElementById('manual-app-notes').value = '';
+
+          state.applicationsTabFilter = 'ALL';
+          renderApplicationsPage();
+          renderJobs();
+        } else {
+          throw new Error(data.error || 'Failed to save');
+        }
+      } catch (err) {
+        showToast('Error saving application: ' + err.message, 'error');
+      }
+    }
+
+    async function markAppliedFromApplications(jobId) {
+      try {
+        const res = await fetch(`/api/jobs/${jobId}/apply`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ notes: 'Applied via Applications Dashboard' })
+        });
+        const data = await res.json();
+        if (data.success) {
+          showToast('✓ Opportunity marked as Applied and added to active pipeline!', 'success');
+          const targetJob = (state.jobs || []).find(j => j.job_id === jobId);
+          if (targetJob) {
+            targetJob.status = 'APPLIED';
+            targetJob.applied_at = new Date().toISOString();
+            targetJob.application_stage = 'APPLIED';
+          }
+          if (state.status?.tracker) {
+            state.status.tracker.today_applied_count = (state.status.tracker.today_applied_count || 0) + 1;
+            state.status.tracker.applied = (state.status.tracker.applied || 0) + 1;
+            if (state.status.tracker.suitable > 0) state.status.tracker.suitable--;
+          }
+          renderApplicationsPage();
+          renderJobs();
+        }
+      } catch (err) {
+        showToast('Failed to mark applied: ' + err.message, 'error');
+      }
+    }
+
+    async function unapplyJob(jobId) {
+      if (!confirm('Move this submission back to the Pre-Submission Ready Queue?')) return;
+      try {
+        const res = await fetch(`/api/jobs/${jobId}/unapply`, { method: 'POST' });
+        const data = await res.json();
+        if (data.success) {
+          showToast('✓ Submission reverted to Pre-Submission Queue', 'info');
+          const targetJob = (state.jobs || []).find(j => j.job_id === jobId);
+          if (targetJob) {
+            targetJob.status = 'SUITABLE';
+            targetJob.applied_at = undefined;
+            targetJob.application_stage = undefined;
+          }
+          if (state.status?.tracker) {
+            if (state.status.tracker.today_applied_count > 0) state.status.tracker.today_applied_count--;
+            if (state.status.tracker.applied > 0) state.status.tracker.applied--;
+            state.status.tracker.suitable = (state.status.tracker.suitable || 0) + 1;
+          }
+          renderApplicationsPage();
+          renderJobs();
+        }
+      } catch (err) {
+        showToast('Failed to revert: ' + err.message, 'error');
+      }
+    }
+
     function renderApplicationsPage() {
       const container = document.getElementById('page-applications-container');
       if (!container) return;
-      const appliedJobs = (state.jobs || []).filter(j => j.status === 'APPLIED');
+
+      const allJobs = state.jobs || [];
+      const appliedJobs = allJobs.filter(j => j.status === 'APPLIED');
+      const readyJobs = allJobs.filter(j => (j.status === 'SUITABLE' || (j.evaluation && j.evaluation.score > 7.0)) && j.status !== 'APPLIED');
+
       const appliedCountEl = document.getElementById('nav-count-applied');
       if (appliedCountEl) appliedCountEl.textContent = appliedJobs.length;
 
-      const todayApplied = state.status?.tracker?.today_applied_count || 0;
+      const todayApplied = state.status?.tracker?.today_applied_count || appliedJobs.filter(j => {
+        const today = new Date().toISOString().slice(0, 10);
+        return j.applied_at && j.applied_at.startsWith(today);
+      }).length;
       const dailyLimit = state.status?.candidate?.daily_limit || 20;
 
       const appStatToday = document.getElementById('app-stat-today');
@@ -2081,103 +2350,367 @@
 
       const appStatResumes = document.getElementById('app-stat-resumes');
       if (appStatResumes) {
-        const tailoredCount = appliedJobs.filter(j => Boolean(j.tailored?.tailored_resume_filename || j.tailored_resume_path)).length;
+        const tailoredCount = allJobs.filter(j => Boolean(j.tailored?.tailored_resume_filename || j.tailored_resume_path)).length;
         appStatResumes.textContent = `${tailoredCount} Tailored`;
       }
 
-      if (appliedJobs.length === 0) {
-        const qualifiedCount = (state.jobs || []).filter(j => j.status === 'SUITABLE' || (j.evaluation && j.evaluation.score > 7.0)).length;
-        container.innerHTML = `
-          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-10 text-center space-y-4 shadow-sm">
-            <div class="w-12 h-12 mx-auto rounded-full bg-blue-50 dark:bg-blue-900/40 text-blue-600 dark:text-sky-400 flex items-center justify-center text-2xl">
-              📋
+      const appStatReady = document.getElementById('app-stat-ready');
+      if (appStatReady) appStatReady.textContent = `${readyJobs.length} Roles`;
+
+      // Pipeline counts
+      const counts = {
+        ALL: appliedJobs.length,
+        READY: readyJobs.length,
+        APPLIED: appliedJobs.filter(j => !j.application_stage || j.application_stage === 'APPLIED').length,
+        SCREENING: appliedJobs.filter(j => j.application_stage === 'SCREENING').length,
+        INTERVIEW: appliedJobs.filter(j => j.application_stage === 'INTERVIEW').length,
+        OFFER: appliedJobs.filter(j => j.application_stage === 'OFFER').length,
+        REJECTED: appliedJobs.filter(j => j.application_stage === 'REJECTED').length,
+      };
+
+      // Update pill counts in toolbar
+      const pillAll = document.getElementById('app-pill-count-all');
+      if (pillAll) pillAll.textContent = counts.ALL;
+      const pillReady = document.getElementById('app-pill-count-ready');
+      if (pillReady) pillReady.textContent = counts.READY;
+      const pillApplied = document.getElementById('app-pill-count-applied');
+      if (pillApplied) pillApplied.textContent = counts.APPLIED;
+      const pillScreening = document.getElementById('app-pill-count-screening');
+      if (pillScreening) pillScreening.textContent = counts.SCREENING;
+      const pillInterview = document.getElementById('app-pill-count-interview');
+      if (pillInterview) pillInterview.textContent = counts.INTERVIEW;
+      const pillOffer = document.getElementById('app-pill-count-offer');
+      if (pillOffer) pillOffer.textContent = counts.OFFER;
+      const pillRejected = document.getElementById('app-pill-count-rejected');
+      if (pillRejected) pillRejected.textContent = counts.REJECTED;
+
+      const activeFilter = state.applicationsTabFilter || (appliedJobs.length === 0 ? 'READY' : 'ALL');
+
+      // Update active pill styling
+      ['all', 'ready', 'applied', 'screening', 'interview', 'offer', 'rejected'].forEach(tab => {
+        const btn = document.getElementById(`filter-app-${tab}`);
+        if (!btn) return;
+        const isSelected = (tab.toUpperCase() === activeFilter);
+        if (isSelected) {
+          btn.className = 'app-stage-pill px-3 py-1 rounded-full text-xs font-bold bg-blue-600 text-white shadow-sm transition';
+        } else {
+          btn.className = 'app-stage-pill px-3 py-1 rounded-full text-xs font-semibold bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-400 hover:bg-slate-200 dark:hover:bg-slate-700 transition';
+        }
+      });
+
+      // Render Stage Funnel Visual
+      const funnelContainer = document.getElementById('app-pipeline-funnel');
+      if (funnelContainer) {
+        funnelContainer.innerHTML = `
+          <div class="grid grid-cols-2 sm:grid-cols-6 gap-2 text-xs">
+            <div onclick="setApplicationsStageFilter('READY')" class="cursor-pointer p-2 rounded-lg border transition ${activeFilter === 'READY' ? 'bg-purple-50 dark:bg-purple-950/40 border-purple-500 shadow-sm' : 'bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800 hover:border-slate-300'}">
+              <span class="text-slate-400 uppercase text-[9px] font-bold block">1. PRE-SUBMISSION</span>
+              <span class="text-sm font-bold text-purple-600 dark:text-purple-400 font-mono">${counts.READY}</span>
+              <span class="text-[10px] text-slate-500 block">Ready to Submit</span>
             </div>
-            <div class="space-y-1">
-              <h3 class="font-bold text-sm text-slate-800 dark:text-white uppercase tracking-wider">No Submitted Applications Yet</h3>
-              <p class="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto">
-                As you apply to opportunities, they will be tracked here in your submissions database. You currently have <strong class="text-blue-600 dark:text-sky-400 font-bold">${qualifiedCount} qualified roles</strong> ready to review.
-              </p>
+            <div onclick="setApplicationsStageFilter('APPLIED')" class="cursor-pointer p-2 rounded-lg border transition ${activeFilter === 'APPLIED' ? 'bg-blue-50 dark:bg-blue-950/40 border-blue-500 shadow-sm' : 'bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800 hover:border-slate-300'}">
+              <span class="text-slate-400 uppercase text-[9px] font-bold block">2. APPLIED</span>
+              <span class="text-sm font-bold text-blue-600 dark:text-sky-400 font-mono">${counts.APPLIED}</span>
+              <span class="text-[10px] text-slate-500 block">Under Review</span>
             </div>
-            <div class="pt-2 flex justify-center items-center space-x-3">
-              <button onclick="switchMenuTab('jobs'); filterStatus('SUITABLE');" class="px-4 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs shadow-sm transition flex items-center space-x-1.5">
-                <span>💼</span>
-                <span>Review Qualified Jobs (${qualifiedCount})</span>
-              </button>
-              <button onclick="startSprintFromAnywhere()" class="px-4 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs shadow-sm transition flex items-center space-x-1.5 shadow-emerald-600/20">
-                <span>⚡</span>
-                <span>Run Autonomous Sprint</span>
-              </button>
+            <div onclick="setApplicationsStageFilter('SCREENING')" class="cursor-pointer p-2 rounded-lg border transition ${activeFilter === 'SCREENING' ? 'bg-amber-50 dark:bg-amber-950/40 border-amber-500 shadow-sm' : 'bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800 hover:border-slate-300'}">
+              <span class="text-slate-400 uppercase text-[9px] font-bold block">3. SCREENING</span>
+              <span class="text-sm font-bold text-amber-600 dark:text-amber-400 font-mono">${counts.SCREENING}</span>
+              <span class="text-[10px] text-slate-500 block">Recruiter Contact</span>
+            </div>
+            <div onclick="setApplicationsStageFilter('INTERVIEW')" class="cursor-pointer p-2 rounded-lg border transition ${activeFilter === 'INTERVIEW' ? 'bg-emerald-50 dark:bg-emerald-950/40 border-emerald-500 shadow-sm' : 'bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800 hover:border-slate-300'}">
+              <span class="text-slate-400 uppercase text-[9px] font-bold block">4. INTERVIEW</span>
+              <span class="text-sm font-bold text-emerald-600 dark:text-emerald-400 font-mono">${counts.INTERVIEW}</span>
+              <span class="text-[10px] text-slate-500 block">Technical / Panel</span>
+            </div>
+            <div onclick="setApplicationsStageFilter('OFFER')" class="cursor-pointer p-2 rounded-lg border transition ${activeFilter === 'OFFER' ? 'bg-indigo-50 dark:bg-indigo-950/40 border-indigo-500 shadow-sm' : 'bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800 hover:border-slate-300'}">
+              <span class="text-slate-400 uppercase text-[9px] font-bold block">5. OFFER</span>
+              <span class="text-sm font-bold text-indigo-600 dark:text-indigo-400 font-mono">${counts.OFFER}</span>
+              <span class="text-[10px] text-slate-500 block">Compensation / Lead</span>
+            </div>
+            <div onclick="setApplicationsStageFilter('REJECTED')" class="cursor-pointer p-2 rounded-lg border transition ${activeFilter === 'REJECTED' ? 'bg-slate-200 dark:bg-slate-800 border-slate-400 shadow-sm' : 'bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800 hover:border-slate-300'}">
+              <span class="text-slate-400 uppercase text-[9px] font-bold block">ARCHIVED</span>
+              <span class="text-sm font-bold text-slate-500 font-mono">${counts.REJECTED}</span>
+              <span class="text-[10px] text-slate-500 block">Completed / Passed</span>
             </div>
           </div>
         `;
-        return;
       }
 
-      const tableRows = appliedJobs.map(job => {
-        const hasTailored = Boolean(job.tailored?.tailored_resume_filename || job.tailored_resume_path);
-        const score = job.evaluation?.score || 0;
-        const shortId = job.job_id.length > 12 ? job.job_id.slice(-8) : job.job_id;
+      // Filter query
+      const query = (state.applicationsSearchQuery || '').toLowerCase().trim();
 
-        return `
-          <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition border-b border-slate-100 dark:border-slate-800 text-xs">
-            <td class="py-3 px-3.5 font-mono text-slate-500 whitespace-nowrap">#${shortId}</td>
-            <td class="py-3 px-3.5 font-bold text-slate-900 dark:text-white min-w-[200px]">
-              <span class="cursor-pointer hover:text-blue-600" onclick="openPitchModal('${job.job_id}')">${job.title}</span>
-            </td>
-            <td class="py-3 px-3.5 text-slate-700 dark:text-slate-300 min-w-[140px]">${job.company}</td>
-            <td class="py-3 px-3.5 text-slate-500 whitespace-nowrap">📍 ${job.location || 'Remote'}</td>
-            <td class="py-3 px-3.5 whitespace-nowrap">
-              ${hasTailored ? '<span class="text-emerald-600 font-bold text-[11px] flex items-center space-x-1"><span>📄</span><span>Tailored ATS Resume</span></span>' : '<span class="text-slate-400">Default Resume</span>'}
-            </td>
-            <td class="py-3 px-3.5 font-mono font-bold text-emerald-600 whitespace-nowrap">${score.toFixed(1)} / 10</td>
-            <td class="py-3 px-3.5 whitespace-nowrap">
-              <select onchange="updateApplicationStage('${job.job_id}', this.value)" class="bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded px-2 py-1 text-[11px] font-semibold text-blue-700 dark:text-blue-300 focus:outline-none cursor-pointer">
-                <option value="APPLIED" ${(!job.application_stage || job.application_stage === 'APPLIED') ? 'selected' : ''}>Applied ✓</option>
-                <option value="SCREENING" ${job.application_stage === 'SCREENING' ? 'selected' : ''}>Screening</option>
-                <option value="INTERVIEW" ${job.application_stage === 'INTERVIEW' ? 'selected' : ''}>Interview Scheduled 📅</option>
-                <option value="OFFER" ${job.application_stage === 'OFFER' ? 'selected' : ''}>Offer Stage 🏆</option>
-                <option value="REJECTED" ${job.application_stage === 'REJECTED' ? 'selected' : ''}>Rejected</option>
-              </select>
-              ${job.interview_date ? `<span class="block text-[10px] text-emerald-600 dark:text-emerald-400 font-mono mt-0.5">📅 ${new Date(job.interview_date).toLocaleDateString()}</span>` : ''}
-            </td>
-            <td class="py-3 px-3.5 whitespace-nowrap text-right">
-              <div class="flex items-center justify-end space-x-1.5">
-                <button onclick="openApplicationNotesModal('${job.job_id}')" class="px-2.5 py-1 rounded bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-medium text-xs border border-slate-200 dark:border-slate-700 shadow-sm" title="Log Interview Notes &amp; Contact">📝 Notes</button>
-                <button onclick="openPitchModal('${job.job_id}')" class="px-2.5 py-1 rounded bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-700 dark:text-slate-300 font-medium text-xs border border-slate-200 dark:border-slate-700 shadow-sm">Package</button>
-                <a href="${job.apply_url || 'https://www.linkedin.com/jobs/view/' + job.job_id}" target="_blank" class="px-2.5 py-1 rounded bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-700 dark:text-slate-300 font-medium text-xs border border-slate-200 dark:border-slate-700 shadow-sm">↗</a>
+      // Section A: Pre-Submission Queue (if activeFilter is 'READY' or 'ALL')
+      const shouldShowReadyQueue = (activeFilter === 'READY') || (activeFilter === 'ALL');
+      const filteredReadyJobs = readyJobs.filter(j => {
+        if (!query) return true;
+        const text = `${j.title} ${j.company} ${j.location || ''} ${j.notes || ''}`.toLowerCase();
+        return text.includes(query);
+      });
+
+      // Section B: Applied Submissions List
+      let filteredAppliedJobs = appliedJobs.filter(j => {
+        if (activeFilter === 'APPLIED') return !j.application_stage || j.application_stage === 'APPLIED';
+        if (activeFilter === 'SCREENING') return j.application_stage === 'SCREENING';
+        if (activeFilter === 'INTERVIEW') return j.application_stage === 'INTERVIEW';
+        if (activeFilter === 'OFFER') return j.application_stage === 'OFFER';
+        if (activeFilter === 'REJECTED') return j.application_stage === 'REJECTED';
+        return true;
+      });
+
+      if (query) {
+        filteredAppliedJobs = filteredAppliedJobs.filter(j => {
+          const text = `${j.title} ${j.company} ${j.location || ''} ${j.notes || ''} ${j.recruiter_contact || ''}`.toLowerCase();
+          return text.includes(query);
+        });
+      }
+
+      let outputHtml = '';
+
+      // 1. If viewing Applied / Pipeline Stages (not purely READY)
+      if (activeFilter !== 'READY' && filteredAppliedJobs.length > 0) {
+        const tableRows = filteredAppliedJobs.map(job => {
+          const hasTailored = Boolean(job.tailored?.tailored_resume_filename || job.tailored_resume_path);
+          const score = job.evaluation?.score || 0;
+          const shortId = job.job_id.length > 12 ? job.job_id.slice(-8) : job.job_id;
+          const stage = job.application_stage || 'APPLIED';
+
+          return `
+            <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition border-b border-slate-100 dark:border-slate-800 text-xs">
+              <td class="py-3 px-3.5 font-mono text-slate-500 whitespace-nowrap">
+                <span class="text-[11px] font-bold">#${shortId}</span>
+                ${job.applied_at ? `<span class="block text-[10px] text-slate-400">${new Date(job.applied_at).toLocaleDateString()}</span>` : ''}
+              </td>
+              <td class="py-3 px-3.5 font-bold text-slate-900 dark:text-white min-w-[200px]">
+                <div class="flex items-center space-x-1.5">
+                  <span class="cursor-pointer hover:text-blue-600 transition" onclick="openPitchModal('${job.job_id}')">${job.title}</span>
+                  ${job.is_priority_target ? '<span class="text-[9px] px-1.5 py-0.2 rounded bg-amber-500/10 text-amber-500 border border-amber-500/30 font-bold shrink-0">Priority Target</span>' : ''}
+                </div>
+                ${job.notes ? `<p class="text-[11px] text-slate-500 dark:text-slate-400 font-normal truncate max-w-xs mt-0.5">${job.notes}</p>` : ''}
+              </td>
+              <td class="py-3 px-3.5 text-slate-700 dark:text-slate-300 font-semibold min-w-[130px]">${job.company}</td>
+              <td class="py-3 px-3.5 text-slate-500 whitespace-nowrap">
+                <span>📍 ${job.location || 'Remote'}</span>
+                <span class="block text-[10px] text-slate-400">${job.workplace_type || 'Remote'}</span>
+              </td>
+              <td class="py-3 px-3.5 whitespace-nowrap">
+                ${hasTailored ? `
+                  <div class="flex items-center space-x-1">
+                    <a href="/api/jobs/${job.job_id}/tailored-resume" target="_blank" class="px-2 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-700 text-[11px] font-bold flex items-center space-x-1 hover:bg-emerald-100 transition shadow-sm" title="View / Download Tailored Resume PDF">
+                      <span>📄</span><span>ATS PDF</span>
+                    </a>
+                    <button onclick="openTailorResumeModal('${job.job_id}')" class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 hover:text-slate-900 dark:text-slate-400 border border-slate-200 dark:border-slate-700 text-[10px]" title="Re-Tailor Resume with Gemma 4:E4B">⚙️</button>
+                  </div>
+                ` : `
+                  <button onclick="openTailorResumeModal('${job.job_id}')" class="px-2 py-0.5 rounded bg-purple-50 dark:bg-purple-950/40 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800 text-[11px] font-semibold hover:bg-purple-100 transition flex items-center space-x-1">
+                    <span>⚡</span><span>Tailor Resume</span>
+                  </button>
+                `}
+              </td>
+              <td class="py-3 px-3.5 font-mono font-bold whitespace-nowrap">
+                <span class="px-2 py-0.5 rounded-full ${score >= 8 ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400 border border-emerald-300 dark:border-emerald-800' : 'bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-sky-400 border border-blue-200 dark:border-blue-800'} text-[11px]">
+                  ${score.toFixed(1)} / 10
+                </span>
+              </td>
+              <td class="py-3 px-3.5 whitespace-nowrap">
+                <select onchange="updateApplicationStage('${job.job_id}', this.value)" class="bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded px-2 py-1 text-[11px] font-semibold text-blue-700 dark:text-blue-300 focus:outline-none cursor-pointer">
+                  <option value="APPLIED" ${stage === 'APPLIED' ? 'selected' : ''}>Applied ✓</option>
+                  <option value="SCREENING" ${stage === 'SCREENING' ? 'selected' : ''}>Screening 📞</option>
+                  <option value="INTERVIEW" ${stage === 'INTERVIEW' ? 'selected' : ''}>Interview Scheduled 📅</option>
+                  <option value="OFFER" ${stage === 'OFFER' ? 'selected' : ''}>Offer Stage 🏆</option>
+                  <option value="REJECTED" ${stage === 'REJECTED' ? 'selected' : ''}>Archived / Rejected</option>
+                </select>
+                ${job.interview_date ? `<span class="block text-[10px] text-emerald-600 dark:text-emerald-400 font-mono mt-0.5 font-semibold">📅 ${new Date(job.interview_date).toLocaleDateString()}</span>` : ''}
+                ${job.recruiter_contact ? `<span class="block text-[10px] text-slate-400 truncate max-w-[130px]">👤 ${job.recruiter_contact}</span>` : ''}
+              </td>
+              <td class="py-3 px-3.5 whitespace-nowrap text-right">
+                <div class="flex items-center justify-end space-x-1.5">
+                  <button onclick="openApplicationNotesModal('${job.job_id}')" class="px-2.5 py-1 rounded bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-medium text-xs border border-slate-200 dark:border-slate-700 shadow-sm" title="Log Interview Notes &amp; Contacts">📝 Notes</button>
+                  <button onclick="openPitchModal('${job.job_id}')" class="px-2.5 py-1 rounded bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-700 dark:text-slate-300 font-medium text-xs border border-slate-200 dark:border-slate-700 shadow-sm" title="Cover Letter &amp; Recruiter InMail Package">Package</button>
+                  ${job.apply_url ? `<a href="${job.apply_url}" target="_blank" class="px-2.5 py-1 rounded bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-700 dark:text-slate-300 font-medium text-xs border border-slate-200 dark:border-slate-700 shadow-sm" title="Open Job Application Link">↗</a>` : ''}
+                  <button onclick="unapplyJob('${job.job_id}')" class="px-2 py-1 rounded text-slate-400 hover:text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition text-xs" title="Undo / Move back to Ready Queue">↩</button>
+                </div>
+              </td>
+            </tr>
+          `;
+        }).join('');
+
+        outputHtml += `
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg shadow-sm overflow-hidden">
+            <div class="p-3.5 bg-slate-50 dark:bg-slate-950/80 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between text-xs">
+              <div class="flex items-center space-x-2">
+                <span class="font-bold text-slate-800 dark:text-white uppercase tracking-wider">Active Pipeline Submissions</span>
+                <span class="px-2 py-0.5 rounded-full bg-blue-100 dark:bg-blue-900/60 text-blue-700 dark:text-blue-300 font-bold font-mono text-[10px]">${filteredAppliedJobs.length}</span>
               </div>
-            </td>
-          </tr>
+              <button onclick="openLogApplicationModal()" class="text-blue-600 dark:text-sky-400 font-semibold hover:underline flex items-center space-x-1">
+                <span>+ Log Another Application</span>
+              </button>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse text-xs">
+                <thead>
+                  <tr class="bg-slate-50/50 dark:bg-slate-950/50 border-b border-slate-200 dark:border-slate-800 text-[10px] uppercase tracking-wider text-slate-500 font-semibold">
+                    <th class="py-2.5 px-3.5">Submission ID</th>
+                    <th class="py-2.5 px-3.5">Position &amp; Employer</th>
+                    <th class="py-2.5 px-3.5">Company</th>
+                    <th class="py-2.5 px-3.5">Location</th>
+                    <th class="py-2.5 px-3.5">Tailored Resume</th>
+                    <th class="py-2.5 px-3.5">Fit Score</th>
+                    <th class="py-2.5 px-3.5">Pipeline Stage</th>
+                    <th class="py-2.5 px-3.5 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+                  ${tableRows}
+                </tbody>
+              </table>
+            </div>
+          </div>
         `;
-      }).join('');
+      } else if (activeFilter !== 'READY' && activeFilter !== 'ALL' && filteredAppliedJobs.length === 0) {
+        outputHtml += `
+          <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-8 text-center space-y-3 shadow-sm">
+            <div class="w-10 h-10 mx-auto rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 flex items-center justify-center text-lg">
+              🔍
+            </div>
+            <p class="text-xs text-slate-500 dark:text-slate-400">No applications currently in <strong class="text-slate-800 dark:text-white font-semibold">${activeFilter}</strong> stage.</p>
+            <button onclick="setApplicationsStageFilter('ALL')" class="px-3 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs transition">
+              View All Pipeline Submissions
+            </button>
+          </div>
+        `;
+      }
 
-      container.innerHTML = `
-        <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg shadow-sm overflow-hidden">
-          <div class="overflow-x-auto">
-            <table class="w-full text-left border-collapse text-xs">
-              <thead>
-                <tr class="bg-slate-50 dark:bg-slate-950/80 border-b border-slate-200 dark:border-slate-800 text-[11px] uppercase tracking-wider text-slate-500 font-semibold">
-                  <th class="py-3 px-3.5">Submission ID</th>
-                  <th class="py-3 px-3.5">Position</th>
-                  <th class="py-3 px-3.5">Company</th>
-                  <th class="py-3 px-3.5">Location</th>
-                  <th class="py-3 px-3.5">Tailored Resume</th>
-                  <th class="py-3 px-3.5">Fit Score</th>
-                  <th class="py-3 px-3.5">Status</th>
-                  <th class="py-3 px-3.5 text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
-                ${tableRows}
-              </tbody>
-            </table>
-          </div>
-          <div class="p-3 bg-slate-50 dark:bg-slate-950/60 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between text-xs text-slate-500">
-            <span>Showing ${appliedJobs.length} applied submission(s)</span>
-            <button onclick="switchMenuTab('jobs')" class="text-blue-600 font-semibold hover:underline">Find More Jobs →</button>
-          </div>
-        </div>
-      `;
+      // 2. Section: Pre-Submission Queue (Qualified Roles Ready to Apply)
+      if (shouldShowReadyQueue) {
+        if (filteredReadyJobs.length === 0) {
+          if (appliedJobs.length === 0) {
+            outputHtml += `
+              <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-10 text-center space-y-4 shadow-sm">
+                <div class="w-12 h-12 mx-auto rounded-full bg-blue-50 dark:bg-blue-900/40 text-blue-600 dark:text-sky-400 flex items-center justify-center text-2xl">
+                  📋
+                </div>
+                <div class="space-y-1">
+                  <h3 class="font-bold text-sm text-slate-800 dark:text-white uppercase tracking-wider">No Submissions Tracked Yet</h3>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 max-w-md mx-auto">
+                    Start an Opportunity Sprint to discover and score MES &amp; engineering opportunities, or manually log an application using the button above.
+                  </p>
+                </div>
+                <div class="pt-2 flex justify-center items-center space-x-3">
+                  <button onclick="openLogApplicationModal()" class="px-4 py-2.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-semibold text-xs shadow-sm transition flex items-center space-x-1.5">
+                    <span>+</span>
+                    <span>Log Manual Application</span>
+                  </button>
+                  <button onclick="startSprintFromAnywhere()" class="px-4 py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs shadow-sm transition flex items-center space-x-1.5 shadow-emerald-600/20">
+                    <span>⚡</span>
+                    <span>Run Autonomous Sprint</span>
+                  </button>
+                </div>
+              </div>
+            `;
+          }
+        } else {
+          const readyRows = filteredReadyJobs.map(job => {
+            const hasTailored = Boolean(job.tailored?.tailored_resume_filename || job.tailored_resume_path);
+            const score = job.evaluation?.score || 0;
+            const shortId = job.job_id.length > 12 ? job.job_id.slice(-8) : job.job_id;
+
+            return `
+              <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition border-b border-slate-100 dark:border-slate-800 text-xs">
+                <td class="py-3 px-3.5 font-mono text-slate-500 whitespace-nowrap">
+                  <span class="text-[11px] font-bold">#${shortId}</span>
+                </td>
+                <td class="py-3 px-3.5 font-bold text-slate-900 dark:text-white min-w-[200px]">
+                  <div class="flex items-center space-x-1.5">
+                    <span class="cursor-pointer hover:text-blue-600 transition" onclick="openPitchModal('${job.job_id}')">${job.title}</span>
+                    ${job.is_priority_target ? '<span class="text-[9px] px-1.5 py-0.2 rounded bg-amber-500/10 text-amber-500 border border-amber-500/30 font-bold shrink-0">Priority Target</span>' : ''}
+                  </div>
+                  <p class="text-[11px] text-slate-500 dark:text-slate-400 font-normal truncate max-w-sm mt-0.5">
+                    ${job.evaluation?.fit_summary || 'Qualified MES Opportunity (> 7.0 Match)'}
+                  </p>
+                </td>
+                <td class="py-3 px-3.5 text-slate-700 dark:text-slate-300 font-semibold min-w-[130px]">${job.company}</td>
+                <td class="py-3 px-3.5 text-slate-500 whitespace-nowrap">
+                  <span>📍 ${job.location || 'Detroit, MI'}</span>
+                  <span class="block text-[10px] text-slate-400">${job.workplace_type || 'Hybrid'}</span>
+                </td>
+                <td class="py-3 px-3.5 whitespace-nowrap">
+                  ${hasTailored ? `
+                    <div class="flex items-center space-x-1">
+                      <a href="/api/jobs/${job.job_id}/tailored-resume" target="_blank" class="px-2 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-700 text-[11px] font-bold flex items-center space-x-1 hover:bg-emerald-100 transition shadow-sm" title="Download Tailored ATS Resume PDF">
+                        <span>📄</span><span>ATS PDF</span>
+                      </a>
+                      <button onclick="openTailorResumeModal('${job.job_id}')" class="px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 hover:text-slate-900 dark:text-slate-400 border border-slate-200 dark:border-slate-700 text-[10px]" title="Re-Tailor Resume with Gemma 4:E4B">⚙️</button>
+                    </div>
+                  ` : `
+                    <button onclick="openTailorResumeModal('${job.job_id}')" class="px-2.5 py-1 rounded bg-purple-50 dark:bg-purple-950/40 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-800 text-[11px] font-semibold hover:bg-purple-100 transition flex items-center space-x-1 shadow-sm">
+                      <span>⚡</span><span>Tailor ATS Resume</span>
+                    </button>
+                  `}
+                </td>
+                <td class="py-3 px-3.5 font-mono font-bold whitespace-nowrap">
+                  <span class="px-2 py-0.5 rounded-full ${score >= 8 ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-400 border border-emerald-300 dark:border-emerald-800' : 'bg-blue-50 text-blue-700 dark:bg-blue-950/60 dark:text-sky-400 border border-blue-200 dark:border-blue-800'} text-[11px]">
+                    ${score.toFixed(1)} / 10
+                  </span>
+                </td>
+                <td class="py-3 px-3.5 whitespace-nowrap text-right min-w-[270px]">
+                  <div class="flex items-center justify-end space-x-1.5">
+                    <button onclick="openPitchModal('${job.job_id}')" class="px-2.5 py-1 rounded bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-700 dark:text-slate-300 font-medium text-xs border border-slate-200 dark:border-slate-700 shadow-sm" title="View Application Package">Package</button>
+                    ${job.apply_url ? `<a href="${job.apply_url}" target="_blank" class="px-2.5 py-1 rounded bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-700 dark:text-slate-300 font-medium text-xs border border-slate-200 dark:border-slate-700 shadow-sm" title="Apply on Company Site or LinkedIn">↗ Apply</a>` : ''}
+                    <button onclick="markAppliedFromApplications('${job.job_id}')" class="px-3 py-1 rounded bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-sm transition flex items-center space-x-1">
+                      <span>✓</span><span>Mark Applied</span>
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            `;
+          }).join('');
+
+          outputHtml += `
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg shadow-sm overflow-hidden">
+              <div class="p-3.5 bg-purple-50/60 dark:bg-purple-950/30 border-b border-purple-100 dark:border-purple-900/40 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+                <div>
+                  <div class="flex items-center space-x-2">
+                    <span class="font-bold text-slate-900 dark:text-white uppercase tracking-wider flex items-center space-x-1.5">
+                      <span>🎯</span>
+                      <span>Pre-Submission Queue: Ready to Apply</span>
+                    </span>
+                    <span class="px-2 py-0.5 rounded-full bg-purple-100 dark:bg-purple-900/60 text-purple-700 dark:text-purple-300 font-bold font-mono text-[10px]">${filteredReadyJobs.length} Qualified Roles</span>
+                  </div>
+                  <p class="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                    Evaluated opportunities scoring &gt; 7.0. Review ATS materials, submit on employer portal, then click "Mark Applied".
+                  </p>
+                </div>
+                <div class="flex items-center space-x-2 shrink-0">
+                  <button onclick="switchMenuTab('jobs'); filterStatus('SUITABLE');" class="px-3 py-1.5 rounded bg-white dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 font-semibold text-xs shadow-sm hover:bg-slate-50 transition">
+                    Explore Jobs Table →
+                  </button>
+                </div>
+              </div>
+              <div class="overflow-x-auto">
+                <table class="w-full text-left border-collapse text-xs">
+                  <thead>
+                    <tr class="bg-slate-50/50 dark:bg-slate-950/50 border-b border-slate-200 dark:border-slate-800 text-[10px] uppercase tracking-wider text-slate-500 font-semibold">
+                      <th class="py-2.5 px-3.5">Job ID</th>
+                      <th class="py-2.5 px-3.5">Position &amp; Description</th>
+                      <th class="py-2.5 px-3.5">Company</th>
+                      <th class="py-2.5 px-3.5">Location</th>
+                      <th class="py-2.5 px-3.5">Tailored Resume</th>
+                      <th class="py-2.5 px-3.5">Fit Score</th>
+                      <th class="py-2.5 px-3.5 text-right min-w-[270px]">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody class="divide-y divide-slate-100 dark:divide-slate-800">
+                    ${readyRows}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          `;
+        }
+      }
+
+      container.innerHTML = outputHtml;
     }
 
     async function saveLoginCredentials() {
@@ -2265,6 +2798,8 @@
     let state = {
       jobs: [],
       currentFilter: 'SUITABLE',
+      applicationsTabFilter: 'ALL',
+      applicationsSearchQuery: '',
       status: {},
       isTerminalOpen: false,
       expandedCards: new Set(),
