@@ -146,6 +146,7 @@ ${job.description.slice(0, 4000)}
 EVALUATION CRITERIA:
 - score: Float from 1.0 to 10.0 representing technical and seniority match.
 - matches_constraints: Boolean. True ONLY if: 1) Job is 100% Remote, OR 2) Job is located in Michigan (Detroit metro, Rochester Hills, Auburn Hills, Troy, Southfield, etc.) AND title is not blacklisted ${sponsorshipCriteria}. If the position is on-site or hybrid in ANY OTHER STATE outside Michigan (e.g. OH, CA, FL, VT, TX, IL, WA, etc.) ${sponsorshipRequired ? "OR if the job explicitly denies visa sponsorship" : ""}, matches_constraints MUST be false, score MUST NOT exceed 3.0, and status MUST be "REJECTED".
+- salary: String or null. If salary, compensation, or hourly pay rate is mentioned in the job description (e.g. "$120,000 - $140,000 / yr", "$65 - $80 / hr", "$150k - $175k", "$130k+", "Competitive"), extract it concisely. If none is mentioned, return null.
 - fit_summary: 2-3 sentences explaining the assessment.
 - pros: List of 3-5 specific matching skills or experiences.
 - cons: List of any gaps, risks, or misalignment.
@@ -157,6 +158,7 @@ Respond ONLY with valid JSON inside a code fence or as raw JSON in this exact st
 {
   "score": 8.5,
   "matches_constraints": true,
+  "salary": "$120,000 - $140,000 / year",
   "fit_summary": "...",
   "pros": ["...", "..."],
   "cons": ["..."],
@@ -171,7 +173,11 @@ Respond ONLY with valid JSON inside a code fence or as raw JSON in this exact st
       { role: "user", content: prompt }
     ], 0.1);
 
-    return this.parseEvaluation(raw);
+    const evaluation = this.parseEvaluation(raw);
+    if (!evaluation.salary) {
+      evaluation.salary = this.extractSalaryFromText(job.description);
+    }
+    return evaluation;
   }
 
   async tailorApplication(job: JobDetails, profile: CandidateProfile, evaluation?: JobEvaluation): Promise<TailoredApplication> {
@@ -241,9 +247,14 @@ Respond ONLY with valid JSON in this exact structure:
         ? parsed.missing_keywords.map((k: any) => String(k).trim()).filter(Boolean)
         : [];
 
+      const salary = (typeof parsed.salary === "string" && parsed.salary.trim() && !/^(?:null|none|n\/a|not specified|not disclosed|unspecified)$/i.test(parsed.salary.trim()))
+        ? parsed.salary.trim()
+        : undefined;
+
       return {
         score,
         matches_constraints: matchesConstraints,
+        salary,
         fit_summary: parsed.fit_summary || "Automated evaluation completed.",
         pros: Array.isArray(parsed.pros) ? parsed.pros : [],
         cons: Array.isArray(parsed.cons) ? parsed.cons : [],
@@ -265,6 +276,35 @@ Respond ONLY with valid JSON in this exact structure:
         evaluated_at: new Date().toISOString(),
       };
     }
+  }
+
+  /**
+   * Helper to extract stated compensation or pay rates from job postings
+   * using standardized currency and rate range patterns.
+   */
+  public extractSalaryFromText(text?: string): string | undefined {
+    if (!text || typeof text !== "string") return undefined;
+
+    const patterns = [
+      // Pattern 1: With explicit time unit (e.g. $120,000 - $150,000 / yr, $65 - $80/hr, $120k - $150k a year)
+      /(?:(?:salary|compensation|pay|rate|base pay|pay range)[\s:–—-]*)?(?:(?:USD|\$)\s*\d{1,3}(?:,\d{3})*(?:\.\d{2})?|\$\d{2,3}[kK])\s*(?:-|–|—|to)\s*(?:(?:USD|\$)\s*\d{1,3}(?:,\d{3})*(?:\.\d{2})?|\$\d{2,3}[kK])\s*(?:\/(?:year|yr|hr|hour|annual|annum)|per\s*(?:year|yr|hour|hr|annum)|a\s*(?:year|hour))/i,
+      // Pattern 2: Typical annual range (e.g. $120,000 - $160,000 or $120k - $160k)
+      /(?:(?:salary|compensation|pay|rate|base pay|pay range)[\s:–—-]*)?(?:(?:USD|\$)\s*\d{2,3}(?:,\d{3})|\$\d{2,3}[kK])\s*(?:-|–|—|to)\s*(?:(?:USD|\$)\s*\d{2,3}(?:,\d{3})|\$\d{2,3}[kK])(?:\s*(?:USD|\$))?/i,
+      // Pattern 3: Hourly range (e.g. $50.00 - $85.00 / hr or $50 - $85/hr)
+      /(?:(?:salary|compensation|pay|rate|base pay|pay range)[\s:–—-]*)?(?:\$\s*\d{2,3}(?:\.\d{2})?)\s*(?:-|–|—|to)\s*(?:\$\s*\d{2,3}(?:\.\d{2})?)\s*(?:\/(?:hr|hour)|per\s*hour|an\s*hour)/i,
+      // Pattern 4: Single value with unit (e.g. $140,000/year or $75/hour or $135k/year)
+      /(?:(?:salary|compensation|pay|rate|base pay|pay range)[\s:–—-]*)?(?:(?:USD|\$)\s*\d{1,3}(?:,\d{3})*(?:\.\d{2})?|\$\d{2,3}[kK])\s*(?:\/(?:year|yr|hr|hour|annual|annum)|per\s*(?:year|yr|hour|hr|annum)|a\s*(?:year|hour))/i
+    ];
+
+    for (const pattern of patterns) {
+      const match = text.match(pattern);
+      if (match && match[0]) {
+        return match[0]
+          .replace(/^(?:salary|compensation|pay|rate|base pay|pay range)[\s:–—-]*/i, "")
+          .trim();
+      }
+    }
+    return undefined;
   }
 
   /**

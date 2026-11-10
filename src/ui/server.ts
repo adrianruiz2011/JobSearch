@@ -679,6 +679,7 @@ app.post("/api/applications/log", (req, res) => {
       company: String(company).trim(),
       location: String(location || existing?.location || "Detroit, MI").trim(),
       workplace_type: workplace_type || existing?.workplace_type || "Remote",
+      salary: String(req.body.salary || existing?.salary || "").trim() || aiService.extractSalaryFromText(notes || ""),
       apply_url: String(apply_url || existing?.apply_url || "").trim(),
       easy_apply: existing?.easy_apply ?? false,
       discovered_at: existing?.discovered_at || new Date().toISOString(),
@@ -797,6 +798,7 @@ app.post("/api/applications/process-linkedin", async (req, res) => {
     const appStage = (stage && validStages.includes(stage as any)) ? (stage as typeof validStages[number]) : "APPLIED";
 
     const initialStatus = autoSave ? "APPLIED" : (evaluation.score >= 7.0 ? "SUITABLE" : "EVALUATED");
+    const extractedSalary = evaluation.salary || details.salary || existing?.salary || aiService.extractSalaryFromText(details.description);
     const trackedJob: TrackedJob = {
       job_id: jobId,
       title: details.title,
@@ -804,6 +806,7 @@ app.post("/api/applications/process-linkedin", async (req, res) => {
       company: details.company,
       location: details.location,
       workplace_type: details.workplace_type || "Hybrid",
+      salary: extractedSalary,
       apply_url: details.apply_url || `https://www.linkedin.com/jobs/view/${jobId}`,
       easy_apply: Boolean(details.easy_apply),
       discovered_at: new Date().toISOString(),

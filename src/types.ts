@@ -53,6 +53,7 @@ export interface JobDetails {
   workplace_type?: "Remote" | "Hybrid" | "On-site" | string;
   posted_time?: string;
   description: string;
+  salary?: string;
   apply_url?: string;
   easy_apply?: boolean;
 }
@@ -60,6 +61,7 @@ export interface JobDetails {
 export interface JobEvaluation {
   score: number; // 1 to 10
   matches_constraints: boolean;
+  salary?: string;
   fit_summary: string;
   pros: string[];
   cons: string[];
@@ -89,6 +91,7 @@ export interface TrackedJob {
   company: string;
   location: string;
   workplace_type: string;
+  salary?: string;
   apply_url?: string;
   easy_apply: boolean;
   discovered_at: string;

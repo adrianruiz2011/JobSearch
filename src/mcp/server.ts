@@ -545,6 +545,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
         company: details.company,
         location: details.location,
         workplace_type: details.workplace_type || "Hybrid",
+        salary: evaluation.salary || details.salary || aiService.extractSalaryFromText(details.description),
         apply_url: details.apply_url || `https://www.linkedin.com/jobs/view/${jobId}`,
         easy_apply: Boolean(details.easy_apply),
         discovered_at: new Date().toISOString(),

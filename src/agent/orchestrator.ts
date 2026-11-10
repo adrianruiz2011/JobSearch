@@ -480,6 +480,7 @@ export class SprintOrchestrator {
                 company: details.company,
                 location: details.location,
                 workplace_type: details.workplace_type || "Unspecified",
+                salary: details.salary || this.aiService.extractSalaryFromText(details.description),
                 apply_url: details.apply_url,
                 easy_apply: Boolean(details.easy_apply),
                 discovered_at: new Date().toISOString(),
@@ -508,7 +509,8 @@ export class SprintOrchestrator {
 
             // Score with AI Server (Fedora Qwen 3.5 Vulkan)
             this.log(`🧠 Scoring with Qwen 3.5 GPU AI: "${details.title}" at "${details.company}"...`);
-            const evaluation = await this.aiService.evaluateJob(details, profile);
+            const evaluation = await this.aiService.evaluateJob(details, profile, activeUser?.preferences);
+            const extractedSalary = evaluation.salary || details.salary || this.aiService.extractSalaryFromText(details.description);
             totalProcessed++;
             phaseProcessed++;
             this.activeSprint!.processed_count = totalProcessed;
@@ -528,6 +530,9 @@ export class SprintOrchestrator {
               this.activeSprint!.suitable_count = totalSuitable;
               this.log(`🌟 MATCH FOUND! Score: ${score}/10 > 7.0 threshold (${details.title} at ${details.company})`);
               this.log(`   Fit: ${evaluation.fit_summary}`);
+              if (extractedSalary) {
+                this.log(`   💰 Stated Compensation: ${extractedSalary}`);
+              }
 
               if (this.isStopped()) break;
 
@@ -571,6 +576,7 @@ export class SprintOrchestrator {
               company: details.company,
               location: details.location,
               workplace_type: details.workplace_type || (phase.isRemoteOnly ? "Remote" : "Unspecified"),
+              salary: extractedSalary,
               apply_url: details.apply_url,
               easy_apply: details.easy_apply || false,
               discovered_at: new Date().toISOString(),

@@ -352,6 +352,7 @@ export class LinkedInMcpClient {
         workplace_type: rawObj.workplace_type || rawObj.work_type || summary?.workplace_type || "Remote",
         posted_time: rawObj.posted_time || rawObj.date_posted || "",
         description: rawObj.description || rawObj.job_description || JSON.stringify(rawObj),
+        salary: rawObj.salary || rawObj.compensation || rawObj.pay_range || summary?.salary,
         apply_url: rawObj.apply_url || `https://www.linkedin.com/jobs/view/${jobId}`,
         easy_apply: Boolean(rawObj.easy_apply),
       };
@@ -380,11 +381,13 @@ export class LinkedInMcpClient {
                         html.match(/<span class="topcard__flavor[^"]*">([\s\S]*?)<\/span>/);
       const locMatch = html.match(/<span class="topcard__flavor topcard__flavor--bullet">([\s\S]*?)<\/span>/);
       const descMatch = html.match(/<div class="show-more-less-html__markup[^"]*">([\s\S]*?)<\/div>/);
+      const salaryMatch = html.match(/class="[^"]*(?:salary|compensation)[^"]*">([\s\S]*?)<\/(?:div|span|p)>/i);
 
       const title = titleMatch ? titleMatch[1].replace(/<[^>]+>/g, "").trim() : (summary?.title || "Unknown Title");
       const company = compMatch ? compMatch[1].replace(/<[^>]+>/g, "").trim() : (summary?.company || "Unknown Company");
       const location = locMatch ? locMatch[1].replace(/<[^>]+>/g, "").trim() : (summary?.location || "Unspecified");
       const description = descMatch ? descMatch[1].replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim() : (summary?.description || "Full description on LinkedIn.");
+      const salary = salaryMatch ? salaryMatch[1].replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim() : summary?.salary;
 
       const locLower = location.toLowerCase().trim();
       const titleLower = title.toLowerCase();
@@ -413,6 +416,7 @@ export class LinkedInMcpClient {
         location,
         workplace_type,
         description,
+        salary,
         apply_url: `https://www.linkedin.com/jobs/view/${jobId}`,
         easy_apply: false,
       };

@@ -99,4 +99,31 @@ test("AIService rejects jobs that explicitly deny sponsorship when requires_spon
   assert.strictEqual(evaluationWithoutSponsorshipRequired.status, "SUITABLE");
 });
 
+test("AIService extracts payment / salary from job description if available", () => {
+  const ai = new AIService("http://10.0.0.226:11435", "qwen3.5:9b");
+
+  // Annual range with explicit unit
+  const sample1 = "Base Salary: $130,000 - $160,000 / year with comprehensive health benefits.";
+  const res1 = ai.extractSalaryFromText(sample1);
+  assert.ok(res1, "Should extract annual salary range");
+  assert.ok(res1?.includes("130,000") && res1?.includes("160,000"));
+
+  // Hourly range
+  const sample2 = "Pay Range: $65.00 - $85.00/hr based on MES experience.";
+  const res2 = ai.extractSalaryFromText(sample2);
+  assert.ok(res2, "Should extract hourly rate");
+  assert.ok(res2?.includes("65") && res2?.includes("85"));
+
+  // Compact k notation
+  const sample3 = "Compensation: $140k - $175k annual base.";
+  const res3 = ai.extractSalaryFromText(sample3);
+  assert.ok(res3, "Should extract compact notation salary");
+  assert.ok(res3?.toLowerCase().includes("140k") && res3?.toLowerCase().includes("175k"));
+
+  // No salary mentioned
+  const sample4 = "Great team culture with growth opportunities.";
+  const res4 = ai.extractSalaryFromText(sample4);
+  assert.strictEqual(res4, undefined);
+});
+
 
