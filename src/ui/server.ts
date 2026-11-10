@@ -159,11 +159,37 @@ app.get("/api/profiles", (req: any, res) => {
           key,
           name: p.user_metadata?.full_name || key,
           email: p.user_metadata?.email,
+          user_metadata: p.user_metadata,
+          preferences: p.preferences,
           tags: p.job_search_tags || [],
+          job_search_tags: p.job_search_tags || [],
           resume_path: p.resume_path,
           role: p.role || (key === "primary_user" ? "admin" : "user"),
         };
       }),
+    });
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Single Profile API - Fetch freshest profile configuration
+app.get("/api/profiles/:key", (req: any, res) => {
+  try {
+    const { key } = req.params;
+    const config = loadMultiUserConfig();
+    const profile = config.profiles[key];
+    if (!profile) {
+      return res.status(404).json({ error: `Profile "${key}" not found.` });
+    }
+    const isAdmin = req.userRole === "admin" || req.userProfileKey === "primary_user" || !req.userProfileKey;
+    if (!isAdmin && req.userProfileKey !== key) {
+      return res.status(403).json({ error: "Access denied." });
+    }
+    res.json({
+      success: true,
+      profile_key: key,
+      profile,
     });
   } catch (err: any) {
     res.status(500).json({ error: err.message });

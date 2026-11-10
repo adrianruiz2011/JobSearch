@@ -1675,7 +1675,10 @@
               <span>🏷️</span>
               <span>Job Search Tags (LinkedIn Keywords)</span>
             </h4>
-            <span class="text-[11px] text-slate-500 dark:text-slate-400">Passed to search query engine</span>
+            <div class="flex items-center space-x-2">
+              <button type="button" onclick="clearAllSearchTags()" class="text-[11px] text-rose-500 hover:text-rose-600 dark:text-rose-400 font-medium hover:underline transition">Clear All</button>
+              <span class="text-[11px] text-slate-400">• Passed to search query engine</span>
+            </div>
           </div>
 
           <div class="flex flex-wrap gap-1.5" id="modal-tags-list">
@@ -1683,8 +1686,8 @@
           </div>
 
           <div class="flex items-center space-x-2 pt-1">
-            <input type="text" id="modal-new-tag" onkeypress="if(event.key==='Enter') addSearchTag()" placeholder="Add new search tag (e.g. Automation Engineer)..." class="flex-1 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-1.5 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 text-xs focus:outline-none focus:border-sky-500 shadow-sm">
-            <button onclick="addSearchTag()" class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-medium text-xs transition shadow-sm">
+            <input type="text" id="modal-new-tag" onkeypress="if(event.key==='Enter') addSearchTag()" placeholder="Add tag or comma-separated tags (e.g. MES, Digital Implementation)..." class="flex-1 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-1.5 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 text-xs focus:outline-none focus:border-sky-500 shadow-sm">
+            <button type="button" onclick="addSearchTag()" class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-medium text-xs transition shadow-sm">
               + Add Tag
             </button>
           </div>
@@ -5406,21 +5409,29 @@
 
       // Fetch active profile or profile object from status
       try {
-        const statusRes = await fetch('/api/status');
-        const statusData = await statusRes.json();
-        
         let p = null;
-        if (statusData.active_profile && statusData.active_profile.profile_key === profileKey) {
-          p = statusData.active_profile;
-        } else {
-          // Find in allProfilesData or fallback to candidate
-          const match = (allProfilesData?.profiles || []).find(item => item.key === profileKey);
-          p = {
-            user_metadata: { full_name: match?.name || '', email: match?.email || '', phone: '', location: '' },
-            resume_path: match?.resume_path || './assets/resumes/latest_resume.pdf',
-            job_search_tags: match?.tags || [],
-            preferences: { remote_only: false, work_models: ['remote', 'hybrid'], target_zip: '48307', target_city_state: 'Detroit, MI', location_radius_miles: 30 }
-          };
+        try {
+          const profileRes = await fetch(`/api/profiles/${profileKey}`);
+          const profileData = await profileRes.json();
+          if (profileData.success && profileData.profile) {
+            p = profileData.profile;
+          }
+        } catch {}
+
+        if (!p) {
+          const statusRes = await fetch('/api/status');
+          const statusData = await statusRes.json();
+          if (statusData.active_profile && statusData.active_profile.profile_key === profileKey) {
+            p = statusData.active_profile;
+          } else {
+            const match = (allProfilesData?.profiles || []).find(item => item.key === profileKey);
+            p = match || {
+              user_metadata: { full_name: match?.name || '', email: match?.email || '', phone: '', location: '' },
+              resume_path: match?.resume_path || './assets/resumes/latest_resume.pdf',
+              job_search_tags: match?.job_search_tags || match?.tags || [],
+              preferences: match?.preferences || { remote_only: false, work_models: ['remote', 'hybrid'], target_zip: '48307', target_city_state: 'Detroit, MI', location_radius_miles: 30 }
+            };
+          }
         }
 
         // Populate Metadata
@@ -5506,14 +5517,23 @@
       `).join('');
     }
 
+    function clearAllSearchTags() {
+      modalTags = [];
+      renderModalTags();
+    }
+
     function addSearchTag() {
       const input = document.getElementById('modal-new-tag');
-      const val = input.value.trim();
-      if (val && !modalTags.includes(val)) {
-        modalTags.push(val);
-        renderModalTags();
-        input.value = '';
+      const raw = input ? input.value.trim() : '';
+      if (!raw) return;
+      const parts = raw.split(',').map(s => s.trim()).filter(Boolean);
+      for (const p of parts) {
+        if (!modalTags.includes(p)) {
+          modalTags.push(p);
+        }
       }
+      renderModalTags();
+      if (input) input.value = '';
     }
 
     function removeSearchTag(idx) {
