@@ -79,8 +79,10 @@ export function getCandidateProfile(): CandidateProfile {
           parsed.work_preferences.daily_application_limit = prefs.daily_application_limit;
         }
 
-        if (prefs.requires_sponsorship !== undefined) {
-          parsed.work_preferences.requires_sponsorship = Boolean(prefs.requires_sponsorship);
+        if (prefs.visa_sponsorship !== undefined || prefs.requires_sponsorship !== undefined) {
+          const val = Boolean(prefs.visa_sponsorship ?? prefs.requires_sponsorship);
+          parsed.work_preferences.requires_sponsorship = val;
+          parsed.work_preferences.visa_sponsorship = val;
         }
       }
     }

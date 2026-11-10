@@ -1459,9 +1459,9 @@
                   <input type="checkbox" id="pref-model-onsite" onchange="updateDynamicConstraintPreview()" class="rounded bg-white dark:bg-slate-800 border-slate-300 dark:border-slate-700 text-emerald-500 focus:ring-0">
                   <span class="text-slate-800 dark:text-slate-200 font-medium">On-Site</span>
                 </label>
-                <label class="flex items-center space-x-2 px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 cursor-pointer shadow-sm" title="Reject postings that explicitly state no visa sponsorship is provided">
+                <label class="flex items-center space-x-2 px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 cursor-pointer shadow-sm" title="Target jobs that can provide or support visa sponsorship (reject roles explicitly barring sponsorship)">
                   <input type="checkbox" id="pref-sponsorship" onchange="updateDynamicConstraintPreview()" class="rounded bg-white dark:bg-slate-800 border-slate-300 dark:border-slate-700 text-emerald-500 focus:ring-0">
-                  <span class="text-slate-800 dark:text-slate-200 font-medium">🛂 Requires Visa Sponsorship</span>
+                  <span class="text-slate-800 dark:text-slate-200 font-medium">🛂 Visa Sponsorship</span>
                 </label>
               </div>
               <label class="flex items-center space-x-2 mt-2 pt-1">
@@ -5236,7 +5236,7 @@
         document.getElementById('pref-model-remote').checked = models.includes('remote');
         document.getElementById('pref-model-hybrid').checked = models.includes('hybrid');
         document.getElementById('pref-model-onsite').checked = models.includes('on-site');
-        document.getElementById('pref-sponsorship').checked = Boolean(prefs.requires_sponsorship);
+        document.getElementById('pref-sponsorship').checked = Boolean(prefs.visa_sponsorship ?? prefs.requires_sponsorship);
         document.getElementById('pref-remote-only').checked = Boolean(prefs.remote_only);
 
         document.getElementById('pref-zip').value = prefs.target_zip || '48307';
@@ -5278,7 +5278,7 @@
       const ruleEl = document.getElementById('preview-strict-rule');
 
       const sponsorshipNote = requiresSponsorship
-        ? ' | 🛂 Visa Sponsorship Required: Reject postings barring sponsorship or mandating US Citizenship without sponsorship.'
+        ? ' | 🛂 Visa Sponsorship: Job can provide visa sponsorship (reject postings barring sponsorship or mandating US Citizenship without sponsorship).'
         : '';
 
       if (isRemoteOnly) {
@@ -5482,6 +5482,7 @@
           remote_only: document.getElementById('pref-remote-only').checked,
           work_models: workModels,
           requires_sponsorship: Boolean(document.getElementById('pref-sponsorship')?.checked),
+          visa_sponsorship: Boolean(document.getElementById('pref-sponsorship')?.checked),
           target_zip: document.getElementById('pref-zip').value.trim() || '48307',
           target_city_state: document.getElementById('pref-city').value.trim() || 'Detroit, MI',
           location_radius_miles: parseInt(document.getElementById('pref-radius').value, 10) || 30,

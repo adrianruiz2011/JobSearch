@@ -101,17 +101,18 @@ export class AIService {
     profile: CandidateProfile,
     preferences?: UserPreferences
   ): Promise<JobEvaluation> {
-    const requiresSponsorship = Boolean(
-      preferences?.requires_sponsorship !== undefined
-        ? preferences.requires_sponsorship
-        : profile.work_preferences?.requires_sponsorship
+    const sponsorshipRequired = Boolean(
+      (preferences?.visa_sponsorship !== undefined
+        ? preferences.visa_sponsorship
+        : preferences?.requires_sponsorship) ??
+      (profile.work_preferences?.visa_sponsorship ?? profile.work_preferences?.requires_sponsorship)
     );
 
     let sponsorshipConstraint = "";
     let sponsorshipCriteria = "";
-    if (requiresSponsorship) {
-      sponsorshipConstraint = `3. Visa Sponsorship: Candidate strictly REQUIRES visa sponsorship (e.g. H-1B, TN, Green Card sponsorship). If the job description explicitly prohibits or denies visa sponsorship (such as "Must be authorized to work in the United States without current or future sponsorship", "No visa sponsorship available", "We cannot sponsor", "No C2C or sponsorship", "US Citizens or Green Card holders only", "Must possess active security clearance with US citizenship required"), you MUST REJECT this position (matches_constraints MUST be false, score MUST NOT exceed 3.0, and status MUST be "REJECTED"). If the posting does not prohibit sponsorship or explicitly offers it, this constraint is satisfied.`;
-      sponsorshipCriteria = `AND 3) Candidate requires visa sponsorship: if the job description explicitly bars visa sponsorship or mandates US citizenship without sponsorship, matches_constraints MUST be false, score MUST NOT exceed 3.0, and status MUST be "REJECTED".`;
+    if (sponsorshipRequired) {
+      sponsorshipConstraint = `3. Visa Sponsorship: The job MUST be open to or able to provide visa sponsorship (e.g. H-1B, TN, Green Card sponsorship). If the job description explicitly prohibits or denies visa sponsorship (such as "Must be authorized to work in the United States without current or future sponsorship", "No visa sponsorship available", "We cannot sponsor", "No C2C or sponsorship", "US Citizens or Green Card holders only", "Must possess active security clearance with US citizenship required"), you MUST REJECT this position (matches_constraints MUST be false, score MUST NOT exceed 3.0, and status MUST be "REJECTED"). If the posting states visa sponsorship is provided/supported or does not prohibit it, this constraint is satisfied.`;
+      sponsorshipCriteria = `AND 3) Visa Sponsorship: Job can provide visa sponsorship (if the job description explicitly bars visa sponsorship or mandates US citizenship without sponsorship, matches_constraints MUST be false, score MUST NOT exceed 3.0, and status MUST be "REJECTED").`;
     } else {
       sponsorshipConstraint = `3. Visa Sponsorship: Not required. Candidate does not require visa sponsorship; do NOT reject or penalize this job based on visa sponsorship or citizenship requirements.`;
     }
@@ -144,7 +145,7 @@ ${job.description.slice(0, 4000)}
 
 EVALUATION CRITERIA:
 - score: Float from 1.0 to 10.0 representing technical and seniority match.
-- matches_constraints: Boolean. True ONLY if: 1) Job is 100% Remote, OR 2) Job is located in Michigan (Detroit metro, Rochester Hills, Auburn Hills, Troy, Southfield, etc.) AND title is not blacklisted ${sponsorshipCriteria}. If the position is on-site or hybrid in ANY OTHER STATE outside Michigan (e.g. OH, CA, FL, VT, TX, IL, WA, etc.) ${requiresSponsorship ? "OR if the job explicitly denies visa sponsorship" : ""}, matches_constraints MUST be false, score MUST NOT exceed 3.0, and status MUST be "REJECTED".
+- matches_constraints: Boolean. True ONLY if: 1) Job is 100% Remote, OR 2) Job is located in Michigan (Detroit metro, Rochester Hills, Auburn Hills, Troy, Southfield, etc.) AND title is not blacklisted ${sponsorshipCriteria}. If the position is on-site or hybrid in ANY OTHER STATE outside Michigan (e.g. OH, CA, FL, VT, TX, IL, WA, etc.) ${sponsorshipRequired ? "OR if the job explicitly denies visa sponsorship" : ""}, matches_constraints MUST be false, score MUST NOT exceed 3.0, and status MUST be "REJECTED".
 - fit_summary: 2-3 sentences explaining the assessment.
 - pros: List of 3-5 specific matching skills or experiences.
 - cons: List of any gaps, risks, or misalignment.
@@ -365,9 +366,9 @@ Respond ONLY with valid JSON in this exact structure:
     preferences?: UserPreferences,
     modelOverride?: string
   ): Promise<RecruiterTriageResult> {
-    const requiresSponsorship = Boolean(preferences?.requires_sponsorship);
-    const sponsorshipPrompt = requiresSponsorship
-      ? "3. Visa Sponsorship: Candidate strictly REQUIRES visa sponsorship (H-1B, TN, etc.). If the message states no sponsorship is offered or requires US citizenship without sponsorship, mark is_compliant = false."
+    const sponsorshipRequired = Boolean(preferences?.visa_sponsorship ?? preferences?.requires_sponsorship);
+    const sponsorshipPrompt = sponsorshipRequired
+      ? "3. Visa Sponsorship: The job must be able to provide or support visa sponsorship (H-1B, TN, etc.). If the message states no sponsorship is offered or requires US citizenship without sponsorship, mark is_compliant = false."
       : "";
 
     const prompt = `
