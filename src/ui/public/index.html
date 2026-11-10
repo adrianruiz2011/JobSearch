@@ -1572,7 +1572,7 @@
       <!-- Profile Selector Sub-Bar -->
       <div class="px-6 py-3 bg-slate-50 dark:bg-slate-950/70 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3 text-xs">
         <div class="flex items-center space-x-2">
-          <span class="text-slate-600 dark:text-slate-400 font-medium">Selected Profile:</span>
+          <span class="text-slate-600 dark:text-slate-400 font-medium">Profile:</span>
           <select id="modal-profile-selector" onchange="loadProfileToEdit(this.value)" class="bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs rounded-lg px-2.5 py-1.5 text-slate-800 dark:text-white font-medium focus:outline-none focus:border-emerald-500 shadow-sm">
             <!-- Dynamically populated -->
           </select>
@@ -5336,7 +5336,7 @@
         
         const selector = document.getElementById('modal-profile-selector');
         selector.innerHTML = (data.profiles || []).map(p => 
-          `<option value="${p.key}">${p.key} (${p.name})</option>`
+          `<option value="${p.key}">${p.name || p.key}</option>`
         ).join('');
 
         const keyToLoad = targetKey || data.active_profile || 'primary_user';
@@ -6070,7 +6070,7 @@
         const sel = document.getElementById('profile-select');
         if (sel && Array.isArray(data.profiles)) {
           sel.innerHTML = data.profiles.map(p => 
-            `<option value="${p.key}" ${p.key === data.active_profile ? 'selected' : ''}>${p.key} (${p.name})</option>`
+            `<option value="${p.key}" ${p.key === data.active_profile ? 'selected' : ''}>${p.name || p.key}</option>`
           ).join('');
         }
       } catch (err) {
