@@ -191,3 +191,4 @@ export const CANONICAL_ADRIAN_RESUME: CanonicalResumeData = {
     "ITIL Foundation Certification in IT Service Management",
   ],
 };
+

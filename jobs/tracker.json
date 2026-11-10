@@ -1,19 +1,171 @@
 {
   "version": "1.0",
-  "last_updated": "2026-11-09T03:56:45.321Z",
+  "last_updated": "2026-11-10T01:37:53.308Z",
   "stats": {
-    "total_discovered": 5,
-    "evaluated": 5,
-    "suitable": 5,
+    "total_discovered": 9,
+    "evaluated": 9,
+    "suitable": 9,
     "applied": 0,
     "rejected": 0,
     "filtered_out": 0,
     "skipped": 0,
     "favorites": 0,
     "today_applied_count": 0,
-    "today_date": "2026-11-09"
+    "today_date": "2026-11-10"
   },
   "jobs": [
+    {
+      "job_id": "remote-job-2",
+      "title": "Remote Senior MES",
+      "company": "Global Systems",
+      "location": "Remote",
+      "workplace_type": "Remote",
+      "apply_url": "https://linkedin.com/jobs/view/remote-job-2",
+      "easy_apply": false,
+      "discovered_at": "2026-11-10T01:37:53.307Z",
+      "status": "SUITABLE",
+      "evaluation": {
+        "score": 8.5,
+        "matches_constraints": true,
+        "fit_summary": "Strong fit",
+        "pros": [
+          "Rockwell",
+          "Siemens"
+        ],
+        "cons": [],
+        "missing_keywords": [],
+        "pitch_angle": "Highlight MES",
+        "status": "SUITABLE",
+        "evaluated_at": "2026-11-10T01:37:53.307Z"
+      },
+      "tailored": {
+        "cover_letter": "Test cover letter",
+        "recruiter_inmail": "Test inmail",
+        "connection_request_note": "Test note",
+        "tailored_resume_path": "test.pdf",
+        "tailored_resume_filename": "test.pdf",
+        "injected_keywords": [
+          "MES"
+        ]
+      },
+      "tailored_resume_path": "test.pdf",
+      "is_priority_target": false,
+      "recruiter_connection_note": "Test note"
+    },
+    {
+      "job_id": "remote-job-1",
+      "title": "Remote MES Lead",
+      "company": "Cloud MES",
+      "location": "Remote",
+      "workplace_type": "Remote",
+      "apply_url": "https://linkedin.com/jobs/view/remote-job-1",
+      "easy_apply": false,
+      "discovered_at": "2026-11-10T01:37:53.307Z",
+      "status": "SUITABLE",
+      "evaluation": {
+        "score": 8.5,
+        "matches_constraints": true,
+        "fit_summary": "Strong fit",
+        "pros": [
+          "Rockwell",
+          "Siemens"
+        ],
+        "cons": [],
+        "missing_keywords": [],
+        "pitch_angle": "Highlight MES",
+        "status": "SUITABLE",
+        "evaluated_at": "2026-11-10T01:37:53.307Z"
+      },
+      "tailored": {
+        "cover_letter": "Test cover letter",
+        "recruiter_inmail": "Test inmail",
+        "connection_request_note": "Test note",
+        "tailored_resume_path": "test.pdf",
+        "tailored_resume_filename": "test.pdf",
+        "injected_keywords": [
+          "MES"
+        ]
+      },
+      "tailored_resume_path": "test.pdf",
+      "is_priority_target": false,
+      "recruiter_connection_note": "Test note"
+    },
+    {
+      "job_id": "local-job-2",
+      "title": "MES Specialist",
+      "company": "Tier 1 Detroit",
+      "location": "Detroit, MI",
+      "workplace_type": "Hybrid",
+      "apply_url": "https://linkedin.com/jobs/view/local-job-2",
+      "easy_apply": false,
+      "discovered_at": "2026-11-10T01:37:53.306Z",
+      "status": "SUITABLE",
+      "evaluation": {
+        "score": 8.5,
+        "matches_constraints": true,
+        "fit_summary": "Strong fit",
+        "pros": [
+          "Rockwell",
+          "Siemens"
+        ],
+        "cons": [],
+        "missing_keywords": [],
+        "pitch_angle": "Highlight MES",
+        "status": "SUITABLE",
+        "evaluated_at": "2026-11-10T01:37:53.306Z"
+      },
+      "tailored": {
+        "cover_letter": "Test cover letter",
+        "recruiter_inmail": "Test inmail",
+        "connection_request_note": "Test note",
+        "tailored_resume_path": "test.pdf",
+        "tailored_resume_filename": "test.pdf",
+        "injected_keywords": [
+          "MES"
+        ]
+      },
+      "tailored_resume_path": "test.pdf",
+      "is_priority_target": false,
+      "recruiter_connection_note": "Test note"
+    },
+    {
+      "job_id": "local-job-1",
+      "title": "MES Lead",
+      "company": "OEM Detroit",
+      "location": "Detroit, MI",
+      "workplace_type": "On-site",
+      "apply_url": "https://linkedin.com/jobs/view/local-job-1",
+      "easy_apply": false,
+      "discovered_at": "2026-11-10T01:37:53.304Z",
+      "status": "SUITABLE",
+      "evaluation": {
+        "score": 8.5,
+        "matches_constraints": true,
+        "fit_summary": "Strong fit",
+        "pros": [
+          "Rockwell",
+          "Siemens"
+        ],
+        "cons": [],
+        "missing_keywords": [],
+        "pitch_angle": "Highlight MES",
+        "status": "SUITABLE",
+        "evaluated_at": "2026-11-10T01:37:53.304Z"
+      },
+      "tailored": {
+        "cover_letter": "Test cover letter",
+        "recruiter_inmail": "Test inmail",
+        "connection_request_note": "Test note",
+        "tailored_resume_path": "test.pdf",
+        "tailored_resume_filename": "test.pdf",
+        "injected_keywords": [
+          "MES"
+        ]
+      },
+      "tailored_resume_path": "test.pdf",
+      "is_priority_target": false,
+      "recruiter_connection_note": "Test note"
+    },
     {
       "job_id": "4444048733",
       "title": "MES Analyst",

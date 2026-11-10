@@ -207,3 +207,108 @@ test("Sprint Orchestrator: Multi-phase execution searches Local Michigan first, 
 
   orchestrator.stopSprint();
 });
+
+test("Sprint Orchestrator: Phase 2 Remote execution is NOT skipped when Phase 1 reaches its max jobs quota", async () => {
+  const mockAi = new AIService("http://127.0.0.1:9999", "dummy");
+  const mockLinkedin = new LinkedInMcpClient();
+  const mockTracker = new TrackerService();
+  const mockResume = new ResumeEngine(mockAi);
+
+  const phaseEvaluations: string[] = [];
+
+  mockLinkedin.searchJobs = async (kw: string, loc: string) => {
+    if (loc.toLowerCase().includes("detroit")) {
+      return [
+        { id: "local-job-1", title: "MES Lead", company: "OEM Detroit", location: "Detroit, MI", workplace_type: "On-site" },
+        { id: "local-job-2", title: "MES Specialist", company: "Tier 1 Detroit", location: "Detroit, MI", workplace_type: "Hybrid" },
+        { id: "local-job-3", title: "MES Architect", company: "Plant Detroit", location: "Detroit, MI", workplace_type: "On-site" },
+      ];
+    } else {
+      return [
+        { id: "remote-job-1", title: "Remote MES Lead", company: "Cloud MES", location: "Remote", workplace_type: "Remote" },
+        { id: "remote-job-2", title: "Remote Senior MES", company: "Global Systems", location: "Remote", workplace_type: "Remote" },
+      ];
+    }
+  };
+
+  mockLinkedin.getJobDetails = async (jobId: string, summary?: any) => {
+    return {
+      job_id: jobId,
+      title: summary?.title || "MES Engineer",
+      company: summary?.company || "Company",
+      location: summary?.location || "Detroit, MI",
+      workplace_type: summary?.workplace_type || "Hybrid",
+      description: "MES Rockwell Siemens Ignition MES Lead position.",
+      apply_url: `https://linkedin.com/jobs/view/${jobId}`,
+      easy_apply: false,
+    };
+  };
+
+  mockAi.evaluateJob = async (job: any) => {
+    phaseEvaluations.push(job.job_id);
+    return {
+      score: 8.5,
+      matches_constraints: true,
+      fit_summary: "Strong fit",
+      pros: ["Rockwell", "Siemens"],
+      cons: [],
+      missing_keywords: [],
+      pitch_angle: "Highlight MES",
+      status: "SUITABLE",
+      evaluated_at: new Date().toISOString(),
+    };
+  };
+
+  mockResume.tailorResumeForJob = async () => ({
+    tailoredPdfPath: "test.pdf",
+    tailoredPdfFilename: "test.pdf",
+    injectedKeywords: ["MES"],
+  });
+
+  mockAi.tailorApplication = async () => ({
+    cover_letter: "Test cover letter",
+    recruiter_inmail: "Test inmail",
+    connection_request_note: "Test note",
+  });
+
+  const orchestrator = new SprintOrchestrator(
+    mockAi,
+    mockLinkedin,
+    mockTracker,
+    mockResume
+  );
+  // Fast sleep in unit test
+  (orchestrator as any).interruptibleSleep = async () => {};
+
+  // Set maxJobs = 2 (quota per phase)
+  const sprint = await orchestrator.startSprint({
+    maxJobs: 2,
+    timeframeDays: 7,
+  });
+
+  // Wait for sprint loop to run through Phase 1 and Phase 2 to completion
+  let loops = 0;
+  while (orchestrator.getProgress().status === "running" && loops < 50) {
+    await new Promise((r) => setTimeout(r, 20));
+    loops++;
+  }
+
+  const progress = orchestrator.getProgress();
+  
+  // Phase 1 should have evaluated up to 2 local jobs
+  const localEvaluated = phaseEvaluations.filter((id) => id.startsWith("local-"));
+  assert.strictEqual(localEvaluated.length, 2, "Phase 1 should evaluate exactly 2 local jobs (quota)");
+
+  // Phase 2 MUST have run and evaluated remote jobs
+  const remoteEvaluated = phaseEvaluations.filter((id) => id.startsWith("remote-"));
+  assert.ok(remoteEvaluated.length >= 1, `Phase 2 Remote must execute and evaluate remote jobs! Found: ${remoteEvaluated.length}`);
+
+  // Total processed count should reflect both phases
+  assert.ok(progress.processed_count >= 3, `Total processed should include both phases, got: ${progress.processed_count}`);
+
+  // Verify phase progression in logs
+  assert.ok(progress.logs.some((l) => l.includes("Phase 1: Local Michigan")), "Logs must record Phase 1 execution");
+  assert.ok(progress.logs.some((l) => l.includes("Phase 2: Remote Only")), "Logs must record Phase 2 execution");
+
+  orchestrator.stopSprint();
+});

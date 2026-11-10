@@ -144,6 +144,8 @@ export interface SprintOptions {
   keywords?: string[];
   locations?: string[];
   maxJobs?: number;
+  maxJobsPerPhase?: number;
+  totalMaxJobs?: number;
   timeframeDays?: number; // 7 (default), 15, or 30 days
   clearLogs?: boolean;
 }

@@ -64,3 +64,4 @@ test("ResumeEngine: tailorFromTemplate defaults to gemma4:e4b and injects target
     fs.unlinkSync(testOutputPath);
   }
 });
+

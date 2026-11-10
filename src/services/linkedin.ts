@@ -308,12 +308,13 @@ export class LinkedInMcpClient {
         const rawCompany = match[3].replace(/<[^>]+>/g, "").trim();
         const rawLocation = match[4].replace(/<[^>]+>/g, "").trim();
 
+        const isRemoteRole = isRemoteSearch || rawLocation.toLowerCase().includes("remote") || rawTitle.toLowerCase().includes("remote");
         results.push({
           job_id: jobId,
           title: rawTitle,
           company: rawCompany,
           location: rawLocation,
-          workplace_type: rawLocation.toLowerCase().includes("remote") ? "Remote" : "Hybrid",
+          workplace_type: isRemoteRole ? "Remote" : "Hybrid",
           apply_url: `https://www.linkedin.com/jobs/view/${jobId}`,
           easy_apply: false,
         });
@@ -385,12 +386,18 @@ export class LinkedInMcpClient {
       const location = locMatch ? locMatch[1].replace(/<[^>]+>/g, "").trim() : (summary?.location || "Unspecified");
       const description = descMatch ? descMatch[1].replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim() : (summary?.description || "Full description on LinkedIn.");
 
+      const isRemoteDetail =
+        summary?.workplace_type === "Remote" ||
+        location.toLowerCase().includes("remote") ||
+        title.toLowerCase().includes("remote") ||
+        /\b(100% remote|fully remote|work from home)\b/i.test(description);
+
       return {
         job_id: jobId,
         title,
         company,
         location,
-        workplace_type: location.toLowerCase().includes("remote") ? "Remote" : "Hybrid",
+        workplace_type: isRemoteDetail ? "Remote" : (summary?.workplace_type || "Hybrid"),
         description,
         apply_url: `https://www.linkedin.com/jobs/view/${jobId}`,
         easy_apply: false,

@@ -209,6 +209,7 @@ export class SprintOrchestrator {
     }
 
     const maxJobs = options.maxJobs || 15;
+    const maxJobsPerPhase = options.maxJobsPerPhase || maxJobs;
 
     this.isStopRequested = false;
     this.abortController = new AbortController();
@@ -236,10 +237,10 @@ export class SprintOrchestrator {
       this.log(`⚙️ Search Preferences: ${prefSummary}`);
     }
     this.log(`🎯 Active Search Tags: ${keywords.join(" | ")}`);
-    this.log(`📍 Execution Order: ${phases.map((p) => p.name).join(" ➔ ")}`);
+    this.log(`📍 Execution Order: ${phases.map((p) => p.name).join(" ➔ ")} (Quota: up to ${maxJobsPerPhase} evaluated jobs per phase)`);
 
     // Run asynchronously
-    this.runSprintLoop(keywords, phases, maxJobs, timeframeDays, profile, activeUser).catch((err) => {
+    this.runSprintLoop(keywords, phases, maxJobsPerPhase, timeframeDays, profile, activeUser, options.totalMaxJobs).catch((err) => {
       this.log(`❌ Sprint encountered error: ${err.message}`);
       if (this.activeSprint) {
         this.activeSprint.status = "error";
@@ -306,10 +307,11 @@ export class SprintOrchestrator {
   private async runSprintLoop(
     keywords: string[],
     phases: Array<{ name: string; location: string; isRemoteOnly: boolean }>,
-    maxJobs: number,
+    maxJobsPerPhase: number,
     timeframeDays: number,
     profile: ReturnType<typeof getCandidateProfile>,
-    activeUser?: ActiveUserProfile | null
+    activeUser?: ActiveUserProfile | null,
+    totalMaxJobs?: number
   ) {
     const prefs = activeUser?.preferences;
     let totalProcessed = 0;
@@ -320,18 +322,27 @@ export class SprintOrchestrator {
     for (let phaseIdx = 0; phaseIdx < phases.length; phaseIdx++) {
       const phase = phases[phaseIdx];
       if (this.isStopped()) break;
-      if (totalProcessed >= maxJobs) break;
+      if (totalMaxJobs && totalProcessed >= totalMaxJobs) {
+        this.log(`🏁 Global limit of ${totalMaxJobs} evaluated jobs reached across all phases.`);
+        break;
+      }
 
       const phaseNum = phaseIdx + 1;
       const totalPhases = phases.length;
+      let phaseProcessed = 0;
+      let phaseSuitable = 0;
+      let phaseFiltered = 0;
+
       this.log(`\n============================================================`);
       this.log(`🚀 [${phase.name}] Starting Phase ${phaseNum}/${totalPhases}`);
       this.log(`📍 Location Target: "${phase.location}" | Filter Mode: ${phase.isRemoteOnly ? "Strictly 100% Remote" : "Michigan On-Site / Hybrid / Local"}`);
+      this.log(`🎯 Quota: up to ${maxJobsPerPhase} evaluated jobs for this phase`);
       this.log(`============================================================\n`);
 
       for (const kw of keywords) {
         if (this.isStopped()) break;
-        if (totalProcessed >= maxJobs) break;
+        if (phaseProcessed >= maxJobsPerPhase) break;
+        if (totalMaxJobs && totalProcessed >= totalMaxJobs) break;
 
         const phaseTag = phase.isRemoteOnly ? "Remote" : "Local MI";
         this.activeSprint!.current_keyword = `${kw} [${phaseTag}]`;
@@ -343,7 +354,8 @@ export class SprintOrchestrator {
 
           for (const item of rawResults) {
             if (this.isStopped()) break;
-            if (totalProcessed >= maxJobs) break;
+            if (phaseProcessed >= maxJobsPerPhase) break;
+            if (totalMaxJobs && totalProcessed >= totalMaxJobs) break;
 
             const jobId = String(item.job_id || item.id || item.urn || "");
             if (!jobId) continue;
@@ -356,18 +368,18 @@ export class SprintOrchestrator {
             }
 
             // Remote Phase Fast Pre-Filter:
-            // If in Remote-Only phase, skip roles whose raw metadata indicates on-site or hybrid outside Michigan
+            // If in Remote-Only phase, skip roles whose raw metadata is explicitly on-site outside Michigan
             if (phase.isRemoteOnly) {
               const rawWorkplace = (item.workplace_type || "").toLowerCase().trim();
               const rawLoc = (item.location || "").toLowerCase().trim();
-              const isNonRemoteMetadata =
-                (rawWorkplace === "on-site" || rawWorkplace === "hybrid") &&
+              const isStrictlyOnsite =
+                rawWorkplace === "on-site" &&
                 !rawLoc.includes("remote") &&
                 !rawLoc.includes("mi") &&
                 !rawLoc.includes("michigan");
 
-              if (isNonRemoteMetadata) {
-                this.log(`⏩ [Fast-Skip Remote] ${item.title || "Job"} at ${item.company || "Company"} (${item.location}, ${item.workplace_type}) is non-remote. Skipping detail fetch.`);
+              if (isStrictlyOnsite) {
+                this.log(`⏩ [Fast-Skip Remote] ${item.title || "Job"} at ${item.company || "Company"} (${item.location}) is on-site. Skipping detail fetch.`);
                 continue;
               }
             }
@@ -495,6 +507,7 @@ export class SprintOrchestrator {
             this.log(`🧠 Scoring with Qwen 3.5 GPU AI: "${details.title}" at "${details.company}"...`);
             const evaluation = await this.aiService.evaluateJob(details, profile);
             totalProcessed++;
+            phaseProcessed++;
             this.activeSprint!.processed_count = totalProcessed;
 
             if (this.isStopped()) break;
@@ -508,6 +521,7 @@ export class SprintOrchestrator {
 
             if (isMatch) {
               totalSuitable++;
+              phaseSuitable++;
               this.activeSprint!.suitable_count = totalSuitable;
               this.log(`🌟 MATCH FOUND! Score: ${score}/10 > 7.0 threshold (${details.title} at ${details.company})`);
               this.log(`   Fit: ${evaluation.fit_summary}`);
@@ -540,6 +554,7 @@ export class SprintOrchestrator {
               }
             } else {
               totalFiltered++;
+              phaseFiltered++;
               if (this.activeSprint) this.activeSprint.filtered_count = totalFiltered;
               const reason = !evaluation.matches_constraints
                 ? `Location/constraint mismatch (${evaluation.cons.join(", ")})`
@@ -552,7 +567,7 @@ export class SprintOrchestrator {
               title: details.title,
               company: details.company,
               location: details.location,
-              workplace_type: details.workplace_type || "Unspecified",
+              workplace_type: details.workplace_type || (phase.isRemoteOnly ? "Remote" : "Unspecified"),
               apply_url: details.apply_url,
               easy_apply: details.easy_apply || false,
               discovered_at: new Date().toISOString(),
@@ -569,6 +584,10 @@ export class SprintOrchestrator {
             sprintEvaluatedJobs.push(trackedJob);
 
             if (this.isStopped()) break;
+            if (phaseProcessed >= maxJobsPerPhase) {
+              this.log(`🎯 [${phase.name}] Reached phase quota of ${maxJobsPerPhase} evaluated jobs.`);
+              break;
+            }
 
             // Polite delay between requests to avoid rate limits (interruptible)
             await this.interruptibleSleep(2000);
@@ -580,8 +599,10 @@ export class SprintOrchestrator {
         }
       }
 
-      if (phaseIdx < phases.length - 1 && !this.isStopped() && totalProcessed < maxJobs) {
-        this.log(`\n✅ [${phase.name}] Completed. Advancing to next phase...\n`);
+      this.log(`\n✅ [${phase.name}] Completed: ${phaseProcessed} jobs evaluated in this phase (${phaseSuitable} suitable, ${phaseFiltered} filtered out).`);
+      if (phaseIdx < phases.length - 1 && !this.isStopped()) {
+        const nextPhase = phases[phaseIdx + 1];
+        this.log(`➡️ Seamlessly advancing to Phase ${phaseIdx + 2}/${totalPhases}: ${nextPhase.name}...\n`);
       }
     }
 
@@ -594,9 +615,9 @@ export class SprintOrchestrator {
       this.activeSprint.current_keyword = undefined;
 
       if (this.isStopped()) {
-        this.log(`⏹️ Sprint halted by user. Processed ${totalProcessed} jobs (${totalSuitable} matches, ${totalFiltered} filtered out).`);
+        this.log(`⏹️ Sprint halted by user. Processed ${totalProcessed} jobs across executed phases (${totalSuitable} matches, ${totalFiltered} filtered out).`);
       } else {
-        this.log(`🏁 Sprint complete! Processed ${totalProcessed} jobs, found ${totalSuitable} high-confidence matches (> 7.0), ${totalFiltered} filtered out.`);
+        this.log(`🏁 Sprint complete! Processed ${totalProcessed} jobs across all ${phases.length} phases, found ${totalSuitable} high-confidence matches (> 7.0), ${totalFiltered} filtered out.`);
       }
 
       if (analytics.top_missing_tags.length > 0) {
