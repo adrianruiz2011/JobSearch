@@ -1599,9 +1599,63 @@
                   </div>
                 </div>
               </div>
-              <div>
-                <label class="block text-slate-600 dark:text-slate-400 mb-1">Metro / City Target:</label>
-                <input type="text" id="pref-city" oninput="updateDynamicConstraintPreview()" placeholder="e.g. Detroit, MI" class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-1.5 text-slate-900 dark:text-white text-xs font-medium focus:outline-none focus:border-emerald-500 shadow-sm">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <div>
+                  <label class="block text-slate-600 dark:text-slate-400 mb-1">Metro / City Target:</label>
+                  <input type="text" id="pref-city" list="us-cities-list" oninput="updateDynamicConstraintPreview()" placeholder="e.g. Detroit, MI" class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-1.5 text-slate-900 dark:text-white text-xs font-medium focus:outline-none focus:border-emerald-500 shadow-sm">
+                  <datalist id="us-cities-list">
+                    <option value="Atlanta, GA">
+                    <option value="Austin, TX">
+                    <option value="Baltimore, MD">
+                    <option value="Boston, MA">
+                    <option value="Charlotte, NC">
+                    <option value="Chicago, IL">
+                    <option value="Cincinnati, OH">
+                    <option value="Cleveland, OH">
+                    <option value="Columbus, OH">
+                    <option value="Dallas, TX">
+                    <option value="Denver, CO">
+                    <option value="Detroit, MI">
+                    <option value="Fort Worth, TX">
+                    <option value="Houston, TX">
+                    <option value="Indianapolis, IN">
+                    <option value="Jacksonville, FL">
+                    <option value="Kansas City, MO">
+                    <option value="Las Vegas, NV">
+                    <option value="Los Angeles, CA">
+                    <option value="Miami, FL">
+                    <option value="Milwaukee, WI">
+                    <option value="Minneapolis, MN">
+                    <option value="Nashville, TN">
+                    <option value="New York, NY">
+                    <option value="Orlando, FL">
+                    <option value="Philadelphia, PA">
+                    <option value="Phoenix, AZ">
+                    <option value="Pittsburgh, PA">
+                    <option value="Portland, OR">
+                    <option value="Raleigh, NC">
+                    <option value="Richmond, VA">
+                    <option value="Sacramento, CA">
+                    <option value="Salt Lake City, UT">
+                    <option value="San Antonio, TX">
+                    <option value="San Diego, CA">
+                    <option value="San Francisco, CA">
+                    <option value="San Jose, CA">
+                    <option value="Seattle, WA">
+                    <option value="St. Louis, MO">
+                    <option value="Tampa, FL">
+                    <option value="Washington, DC">
+                  </datalist>
+                </div>
+                <div>
+                  <label class="block text-slate-600 dark:text-slate-400 mb-1">AI Reasoning Model:</label>
+                  <select id="pref-ai-model" class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-1.5 text-slate-900 dark:text-white text-xs font-medium focus:outline-none focus:border-emerald-500 shadow-sm">
+                    <option value="qwen3.5:9b">qwen3.5:9b (Default Reasoning)</option>
+                    <option value="gemma4:e4b">gemma4:e4b (ATS Resume Tailoring)</option>
+                    <option value="mimo-v2.6:latest">mimo-v2.6:latest (Fast Inference)</option>
+                    <option value="qwen2.5-coder:7b-instruct">qwen2.5-coder:7b-instruct (Code Analysis)</option>
+                  </select>
+                </div>
               </div>
             </div>
           </div>
@@ -5363,6 +5417,9 @@
         document.getElementById('pref-zip').value = prefs.target_zip || '48307';
         document.getElementById('pref-city').value = prefs.target_city_state || 'Detroit, MI';
         document.getElementById('pref-radius').value = prefs.location_radius_miles || 30;
+        if (document.getElementById('pref-ai-model')) {
+          document.getElementById('pref-ai-model').value = prefs.ai_model || 'qwen3.5:9b';
+        }
 
         // Tags
         modalTags = Array.isArray(p.job_search_tags) ? [...p.job_search_tags] : [];
@@ -5607,6 +5664,7 @@
           target_zip: document.getElementById('pref-zip').value.trim() || '48307',
           target_city_state: document.getElementById('pref-city').value.trim() || 'Detroit, MI',
           location_radius_miles: parseInt(document.getElementById('pref-radius').value, 10) || 30,
+          ai_model: document.getElementById('pref-ai-model')?.value || 'qwen3.5:9b',
         },
         job_search_tags: modalTags,
         resume_path: document.getElementById('pref-resume-path').value.trim(),

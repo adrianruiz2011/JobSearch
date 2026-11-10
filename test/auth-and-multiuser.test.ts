@@ -134,3 +134,4 @@ test("Tracker: Per-user job isolation prevents data leakage between users", () =
     fs.unlinkSync(getTrackerPathForProfile(userB));
   } catch {}
 });
+

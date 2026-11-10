@@ -195,6 +195,7 @@ export interface UserPreferences {
   company_blacklist?: string[];
   priority_targets?: string[];
   ai_mode?: "recommend" | "autoupdate";
+  ai_model?: string;
   [key: string]: any;
 }
 

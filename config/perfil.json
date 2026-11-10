@@ -54,6 +54,12 @@
           "Panasonic Energy",
           "North Point Technology"
         ]
+      },
+      "role": "admin",
+      "auth": {
+        "pin_hash": "8b853d6a017cfa3b4d0a1b77b8e9e2fbf47a1d05e21547369a1d0c8e202626dc5c939083832d6b504bf0f3f9ed45944b47f575783b0b785c7715f2f12603341c",
+        "password_hash": "8b853d6a017cfa3b4d0a1b77b8e9e2fbf47a1d05e21547369a1d0c8e202626dc5c939083832d6b504bf0f3f9ed45944b47f575783b0b785c7715f2f12603341c",
+        "salt": "7676b590c3da60174783336171381632"
       }
     },
     "secondary_user": {
@@ -73,6 +79,108 @@
       "preferences": {
         "remote_only": false
       }
+    },
+    "test_1794330700031": {
+      "user_metadata": {
+        "full_name": "Alice Wonder",
+        "email": "test_1794330700031@example.com",
+        "phone": "",
+        "location": "Troy, MI 48084"
+      },
+      "auth": {
+        "pin_hash": "cf3a49fc56167e945d71d5643e9643816996e5b19296a9a0380fc9f989b829796d51a59ac5f8edec282e88d5164ba7e3ccde71ef8e0c2eaf77dadea4e5d4c296",
+        "password_hash": "cf3a49fc56167e945d71d5643e9643816996e5b19296a9a0380fc9f989b829796d51a59ac5f8edec282e88d5164ba7e3ccde71ef8e0c2eaf77dadea4e5d4c296",
+        "salt": "baac3e70351c402cb4afb670193afef3"
+      },
+      "role": "user",
+      "resume_path": "./assets/resumes/default_resume.pdf",
+      "job_search_tags": [
+        "Manufacturing Services Specialist",
+        "MES Implementation",
+        "Automation Engineer"
+      ],
+      "preferences": {
+        "remote_only": false,
+        "work_models": [
+          "remote",
+          "hybrid"
+        ],
+        "visa_sponsorship": false,
+        "requires_sponsorship": false,
+        "target_zip": "48084",
+        "target_city_state": "Troy, MI",
+        "location_radius_miles": 30,
+        "daily_application_limit": 20
+      },
+      "created_at": "2026-11-10T17:11:40.061Z"
+    },
+    "test_1794330885612": {
+      "user_metadata": {
+        "full_name": "Alice Wonder",
+        "email": "test_1794330885612@example.com",
+        "phone": "",
+        "location": "Troy, MI 48084"
+      },
+      "auth": {
+        "pin_hash": "52922ac8f456b87c3b6f64c353c1b95717b92cb5013a5e5dd622b1e3f25dc493dd038b933fda0cd5400a3514f09b9a86b0063bc825e25e7b285d4daa2065bd3b",
+        "password_hash": "52922ac8f456b87c3b6f64c353c1b95717b92cb5013a5e5dd622b1e3f25dc493dd038b933fda0cd5400a3514f09b9a86b0063bc825e25e7b285d4daa2065bd3b",
+        "salt": "b25d993fce034903da57ec9fd4f9c235"
+      },
+      "role": "user",
+      "resume_path": "./assets/resumes/default_resume.pdf",
+      "job_search_tags": [
+        "Manufacturing Services Specialist",
+        "MES Implementation",
+        "Automation Engineer"
+      ],
+      "preferences": {
+        "remote_only": false,
+        "work_models": [
+          "remote",
+          "hybrid"
+        ],
+        "visa_sponsorship": false,
+        "requires_sponsorship": false,
+        "target_zip": "48084",
+        "target_city_state": "Troy, MI",
+        "location_radius_miles": 30,
+        "daily_application_limit": 20
+      },
+      "created_at": "2026-11-10T17:14:45.641Z"
+    },
+    "test_1794333653592": {
+      "user_metadata": {
+        "full_name": "Alice Wonder",
+        "email": "test_1794333653592@example.com",
+        "phone": "",
+        "location": "Troy, MI 48084"
+      },
+      "auth": {
+        "pin_hash": "ee2279f6d847cf4b2d4883213fef50726d2067573338e9fc45073c34a47ad70d14fb3fe4b1fc573706c222c4d11baa6e419b42a3dd59802f782d02866030c442",
+        "password_hash": "ee2279f6d847cf4b2d4883213fef50726d2067573338e9fc45073c34a47ad70d14fb3fe4b1fc573706c222c4d11baa6e419b42a3dd59802f782d02866030c442",
+        "salt": "02983625be2710d9b4e7c39a8ca885a2"
+      },
+      "role": "user",
+      "resume_path": "./assets/resumes/default_resume.pdf",
+      "job_search_tags": [
+        "Manufacturing Services Specialist",
+        "MES Implementation",
+        "Automation Engineer"
+      ],
+      "preferences": {
+        "remote_only": false,
+        "work_models": [
+          "remote",
+          "hybrid"
+        ],
+        "visa_sponsorship": false,
+        "requires_sponsorship": false,
+        "target_zip": "48084",
+        "target_city_state": "Troy, MI",
+        "location_radius_miles": 30,
+        "daily_application_limit": 20
+      },
+      "created_at": "2026-11-10T18:00:53.627Z"
     }
   }
 }

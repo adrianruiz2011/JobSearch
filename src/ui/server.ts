@@ -201,6 +201,9 @@ app.post("/api/profiles/:key/update", (req: any, res) => {
     }
     const updates = req.body;
     const updated = updateUserProfile(key, updates);
+    if (updates.preferences?.ai_model) {
+      aiService.setModel(updates.preferences.ai_model);
+    }
     res.json({
       success: true,
       active_profile: updated.active_profile,
