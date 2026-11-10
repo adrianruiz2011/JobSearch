@@ -4,14 +4,16 @@ import {
   CallToolRequestSchema,
   ListToolsRequestSchema,
 } from "@modelcontextprotocol/sdk/types.js";
-import { z } from "zod";
 import { AIService } from "../services/ai.js";
 import { getCandidateProfile } from "../services/profile.js";
 import { TrackerService } from "../services/tracker.js";
 import { LinkedInMcpClient } from "../services/linkedin.js";
-import { JobDetails } from "../types.js";
+import { SprintOrchestrator } from "../agent/orchestrator.js";
+import { ResumeEngine } from "../services/resumeEngine.js";
+import { getActiveUserProfile, setActiveProfile, loadMultiUserConfig } from "../configLoader.js";
+import { JobDetails, JobEvaluation } from "../types.js";
 
-const server = new Server(
+export const server = new Server(
   {
     name: "jobsearch-custom-mcp",
     version: "1.0.0",
@@ -26,6 +28,8 @@ const server = new Server(
 const aiService = new AIService();
 const trackerService = new TrackerService();
 const linkedinClient = new LinkedInMcpClient();
+const resumeEngine = new ResumeEngine(aiService);
+const orchestrator = new SprintOrchestrator(aiService, linkedinClient, trackerService, resumeEngine);
 
 // List available tools
 server.setRequestHandler(ListToolsRequestSchema, async () => {
@@ -33,21 +37,40 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
     tools: [
       {
         name: "get_candidate_profile",
-        description: "Get the full profile and strict search constraints for candidate Jose Adrian Ruiz Diaz (Senior MES Consultant).",
+        description: "Get the full profile, resume summary, and strict search constraints for the active candidate (e.g. Jose Adrian Ruiz Diaz, Senior MES Consultant).",
         inputSchema: {
           type: "object",
           properties: {},
         },
       },
       {
+        name: "get_active_profile",
+        description: "Get the currently active user profile key, resume file path status, target location, and search preferences.",
+        inputSchema: {
+          type: "object",
+          properties: {},
+        },
+      },
+      {
+        name: "switch_active_profile",
+        description: "Switch the active candidate profile (e.g. 'primary_user', 'alt_user').",
+        inputSchema: {
+          type: "object",
+          properties: {
+            profile_key: { type: "string", description: "Profile key name from config" },
+          },
+          required: ["profile_key"],
+        },
+      },
+      {
         name: "score_job",
-        description: "Evaluate a job description against Jose Adrian Ruiz Diaz's profile using the Fedora Vulkan GPU Qwen 3.5 model.",
+        description: "Evaluate a job posting against candidate constraints and skills using the local Qwen 3.5 9B GPU AI.",
         inputSchema: {
           type: "object",
           properties: {
             title: { type: "string", description: "Job Title" },
             company: { type: "string", description: "Company Name" },
-            location: { type: "string", description: "Job Location (e.g. Remote, Detroit MI, New York NY)" },
+            location: { type: "string", description: "Job Location (e.g. Detroit MI, Remote)" },
             workplace_type: { type: "string", description: "Remote, Hybrid, or On-site" },
             description: { type: "string", description: "Full Job Description text" },
           },
@@ -56,7 +79,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
       },
       {
         name: "tailor_application",
-        description: "Generate a bespoke cover letter and LinkedIn recruiter message tailored to a specific job description.",
+        description: "Generate a bespoke cover letter and LinkedIn recruiter connection note tailored to a specific job posting.",
         inputSchema: {
           type: "object",
           properties: {
@@ -70,8 +93,89 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
         },
       },
       {
+        name: "tailor_ats_resume",
+        description: "Generate a pre-submission tailored ATS PDF resume for a specific opportunity by injecting targeted keywords (e.g. MES, Rockwell, Siemens) into candidate profile sections.",
+        inputSchema: {
+          type: "object",
+          properties: {
+            title: { type: "string", description: "Job Title" },
+            company: { type: "string", description: "Company Name" },
+            description: { type: "string", description: "Full Job Description text" },
+            location: { type: "string", description: "Job Location (optional)" },
+            job_id: { type: "string", description: "LinkedIn Job ID (optional)" },
+            missing_keywords: {
+              type: "array",
+              items: { type: "string" },
+              description: "Target skill keywords to inject (e.g. ['Kepware', 'Siemens Opcenter', 'Ignition'])",
+            },
+          },
+          required: ["title", "company", "description"],
+        },
+      },
+      {
+        name: "start_autonomous_sprint",
+        description: "Start the autonomous Opportunity Sprint with two-stage execution: Phase 1 searches local Michigan (Detroit Metro / nearby OEMs), followed by Phase 2 for 100% remote roles. Evaluates jobs, checks geographic constraints, and tailors ATS resumes for matches (> 7.0).",
+        inputSchema: {
+          type: "object",
+          properties: {
+            max_jobs: { type: "number", description: "Maximum jobs to evaluate (default: 15)" },
+            timeframe_days: {
+              type: "number",
+              description: "Search timeframe window in days: 7 (default), 15 (extended), or 30 (expanded)",
+              enum: [7, 15, 30],
+            },
+            keywords: {
+              type: "array",
+              items: { type: "string" },
+              description: "Optional custom search keywords (defaults to candidate tags)",
+            },
+            locations: {
+              type: "array",
+              items: { type: "string" },
+              description: "Optional custom locations to override default multi-phase sequence",
+            },
+            clear_logs: {
+              type: "boolean",
+              description: "Whether to clear previous terminal logs before starting (default: true)",
+            },
+          },
+        },
+      },
+      {
+        name: "stop_sprint",
+        description: "Immediately halt the active autonomous opportunity sprint and cancel pending LinkedIn network requests.",
+        inputSchema: {
+          type: "object",
+          properties: {},
+        },
+      },
+      {
+        name: "get_sprint_status",
+        description: "Get live sprint progress, real-time terminal output logs, evaluated/suitable counts, and active keyword.",
+        inputSchema: {
+          type: "object",
+          properties: {},
+        },
+      },
+      {
+        name: "get_missing_tag_analytics",
+        description: "Get post-sprint analytics of missing skill tags across filtered or rejected job postings.",
+        inputSchema: {
+          type: "object",
+          properties: {},
+        },
+      },
+      {
+        name: "get_conversion_funnel",
+        description: "Get pipeline conversion funnel analytics (discovered, evaluated, suitable, applied, replies, and conversion rates).",
+        inputSchema: {
+          type: "object",
+          properties: {},
+        },
+      },
+      {
         name: "get_tracker_stats",
-        description: "Get current application stats, daily application limits, and count of suitable jobs.",
+        description: "Get current application tracker stats, daily application limits, and count of suitable jobs.",
         inputSchema: {
           type: "object",
           properties: {},
@@ -105,6 +209,50 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
           {
             type: "text",
             text: JSON.stringify(profile, null, 2),
+          },
+        ],
+      };
+    }
+
+    case "get_active_profile": {
+      const activeUser = getActiveUserProfile();
+      const config = loadMultiUserConfig();
+      return {
+        content: [
+          {
+            type: "text",
+            text: JSON.stringify(
+              {
+                active_profile: config.active_profile,
+                user: activeUser,
+              },
+              null,
+              2
+            ),
+          },
+        ],
+      };
+    }
+
+    case "switch_active_profile": {
+      const profileKey = String(args?.profile_key || "");
+      if (!profileKey) {
+        throw new Error("Missing 'profile_key' parameter.");
+      }
+      const updated = setActiveProfile(profileKey);
+      return {
+        content: [
+          {
+            type: "text",
+            text: JSON.stringify(
+              {
+                success: true,
+                message: `Active profile switched to ${updated.active_profile}`,
+                active_profile: updated.active_profile,
+              },
+              null,
+              2
+            ),
           },
         ],
       };
@@ -151,6 +299,142 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
       };
     }
 
+    case "tailor_ats_resume": {
+      const job: JobDetails = {
+        job_id: (args?.job_id as string) || "mcp-" + Date.now(),
+        title: (args?.title as string) || "MES Specialist",
+        company: (args?.company as string) || "Target Employer",
+        location: (args?.location as string) || "Remote",
+        workplace_type: (args?.workplace_type as string) || "Remote",
+        description: (args?.description as string) || "",
+      };
+
+      const activeUser = getActiveUserProfile();
+      const missingKeywords = Array.isArray(args?.missing_keywords)
+        ? (args.missing_keywords as string[])
+        : undefined;
+
+      const evaluation: JobEvaluation | undefined = missingKeywords
+        ? {
+            score: 8.5,
+            matches_constraints: true,
+            fit_summary: "Evaluated via MCP request",
+            pros: ["Matches candidate background"],
+            cons: [],
+            missing_keywords: missingKeywords,
+            pitch_angle: "Targeted MES fit",
+            status: "SUITABLE",
+            evaluated_at: new Date().toISOString(),
+          }
+        : undefined;
+
+      const tailored = await resumeEngine.tailorResumeForJob({
+        job,
+        candidate: profile,
+        evaluation,
+        sourceResumePath: activeUser?.resolved_resume_path,
+      });
+
+      return {
+        content: [
+          {
+            type: "text",
+            text: JSON.stringify(tailored, null, 2),
+          },
+        ],
+      };
+    }
+
+    case "start_autonomous_sprint": {
+      const maxJobs = typeof args?.max_jobs === "number" ? args.max_jobs : 15;
+      const timeframeDays = typeof args?.timeframe_days === "number" ? args.timeframe_days : 7;
+      const keywords = Array.isArray(args?.keywords) ? (args.keywords as string[]) : undefined;
+      const locations = Array.isArray(args?.locations) ? (args.locations as string[]) : undefined;
+      const clearLogs = args?.clear_logs !== false;
+
+      const sprint = await orchestrator.startSprint({
+        maxJobs,
+        timeframeDays,
+        keywords,
+        locations,
+        clearLogs,
+      });
+
+      return {
+        content: [
+          {
+            type: "text",
+            text: JSON.stringify(
+              {
+                success: true,
+                message: `Autonomous Opportunity Sprint started (Phase 1: Local Michigan ➔ Phase 2: Remote Follow-Up). Timeframe: past ${sprint.timeframe_days} days.`,
+                sprint,
+              },
+              null,
+              2
+            ),
+          },
+        ],
+      };
+    }
+
+    case "stop_sprint": {
+      orchestrator.stopSprint();
+      const progress = orchestrator.getProgress();
+      return {
+        content: [
+          {
+            type: "text",
+            text: JSON.stringify(
+              {
+                success: true,
+                message: "Sprint execution stopped by user.",
+                progress,
+              },
+              null,
+              2
+            ),
+          },
+        ],
+      };
+    }
+
+    case "get_sprint_status": {
+      const progress = orchestrator.getProgress();
+      return {
+        content: [
+          {
+            type: "text",
+            text: JSON.stringify(progress, null, 2),
+          },
+        ],
+      };
+    }
+
+    case "get_missing_tag_analytics": {
+      const analytics = orchestrator.getMissingTagAnalytics();
+      return {
+        content: [
+          {
+            type: "text",
+            text: JSON.stringify(analytics, null, 2),
+          },
+        ],
+      };
+    }
+
+    case "get_conversion_funnel": {
+      const funnel = orchestrator.getConversionFunnel();
+      return {
+        content: [
+          {
+            type: "text",
+            text: JSON.stringify(funnel, null, 2),
+          },
+        ],
+      };
+    }
+
     case "get_tracker_stats": {
       const data = trackerService.getData();
       return {
@@ -188,8 +472,10 @@ async function main() {
   console.error("JobSearch Custom MCP Server running on stdio");
 }
 
-main().catch((err) => {
-  console.error("Fatal error starting JobSearch MCP server:", err);
-  process.exit(1);
-});
-
+// Only auto-connect transport when executed directly via node or tsx
+if (process.argv[1] && (process.argv[1].endsWith("server.js") || process.argv[1].endsWith("server.ts"))) {
+  main().catch((err) => {
+    console.error("Fatal error starting JobSearch MCP server:", err);
+    process.exit(1);
+  });
+}

@@ -23,7 +23,7 @@ const aiService = new AIService();
 const resumeEngine = new ResumeEngine(aiService);
 const trackerService = new TrackerService();
 const linkedinClient = new LinkedInMcpClient();
-const orchestrator = new SprintOrchestrator(aiService, linkedinClient, trackerService);
+const orchestrator = new SprintOrchestrator(aiService, linkedinClient, trackerService, resumeEngine);
 
 // Serve static frontend files (check dist/ui/public and src/ui/public)
 let publicDir = path.resolve(__dirname, "public");
