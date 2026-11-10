@@ -70,9 +70,9 @@ export class AIService {
     }
   }
 
-  private async callChat(messages: ChatMessage[], temperature: number = 0.2): Promise<string> {
+  private async callChat(messages: ChatMessage[], temperature: number = 0.2, modelOverride?: string): Promise<string> {
     const payload = {
-      model: this.model,
+      model: modelOverride || this.model,
       messages,
       stream: false,
       think: false,
@@ -343,7 +343,8 @@ Respond ONLY with valid JSON in this exact structure:
   public async triageRecruiterMessage(
     messageText: string,
     profile: CandidateProfile,
-    preferences?: UserPreferences
+    preferences?: UserPreferences,
+    modelOverride?: string
   ): Promise<RecruiterTriageResult> {
     const prompt = `
 You are an executive talent agent evaluating an inbound recruiter message / InMail for candidate:
@@ -389,7 +390,7 @@ Respond ONLY with valid JSON in this exact structure:
     const raw = await this.callChat([
       { role: "system", content: "You are an expert executive talent triage specialist. Always respond with valid JSON." },
       { role: "user", content: prompt }
-    ], 0.2);
+    ], 0.2, modelOverride);
 
     try {
       const cleaned = raw.replace(/^```json\s*/m, "").replace(/\s*```$/m, "").trim();

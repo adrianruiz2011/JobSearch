@@ -684,18 +684,28 @@
     <!-- ==================== PAGE 5: INMAIL TRIAGE WORKBENCH ==================== -->
     <div id="page-inmail" class="hidden space-y-4">
       <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-5 shadow-sm space-y-4">
-        <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3 gap-3">
           <div>
             <h2 class="text-sm font-bold text-slate-800 dark:text-white uppercase tracking-wider flex items-center space-x-2">
               <span>💬</span>
               <span>RECRUITER INMAIL TRIAGE WORKBENCH</span>
             </h2>
-            <p class="text-xs text-slate-500 dark:text-slate-400">Evaluate recruiter outreach messages with Qwen 3.5 and generate guardrailed responses</p>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Evaluate recruiter outreach messages with local GPU AI and generate guardrailed responses</p>
           </div>
-          <div class="flex items-center space-x-2">
+          <!-- Model Selector & Window Controls -->
+          <div class="flex items-center space-x-2.5">
+            <div class="flex items-center space-x-1.5 bg-slate-50 dark:bg-slate-950 px-3 py-1.5 rounded-lg border border-slate-200 dark:border-slate-800 shadow-xs">
+              <span class="text-xs font-semibold text-slate-600 dark:text-slate-400">🧠 AI Model:</span>
+              <select id="inmail-model-selector" onchange="onInMailModelChange(this.value)" class="bg-transparent text-xs font-bold text-blue-600 dark:text-sky-400 focus:outline-none cursor-pointer">
+                <option value="qwen3.5:9b">Qwen 3.5 9B</option>
+                <option value="gemma4:e4b">Gemma 4</option>
+                <option value="mimo-v2.6:latest">Mimo v2.6</option>
+                <option value="qwen2.5-coder:7b-instruct">Qwen 2.5 Coder 7B</option>
+              </select>
+            </div>
             <div class="flex items-center space-x-1 text-slate-400 text-xs">
               <span class="cursor-pointer hover:text-slate-600 dark:hover:text-slate-200 transition font-bold text-sm select-none" onclick="toggleCardMinimize(this)" title="Minimize / Expand">_</span>
-              <span class="cursor-pointer hover:text-slate-600 dark:hover:text-slate-200 transition select-none" onclick="openSprintConfigModal()" title="Quota Settings">⚙️</span>
+              <span class="cursor-pointer hover:text-slate-600 dark:hover:text-slate-200 transition select-none" onclick="openProfileModal()" title="Preferences">⚙️</span>
               <span class="cursor-pointer hover:text-slate-600 dark:hover:text-slate-200 transition select-none" onclick="closeCard(this)" title="Dismiss Card">✕</span>
             </div>
           </div>
@@ -705,19 +715,19 @@
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
           <div class="bg-slate-50 dark:bg-slate-950 p-3 rounded-lg border border-slate-200 dark:border-slate-800">
             <span class="text-slate-400 uppercase text-[10px] font-bold block">AI REASONING MODEL</span>
-            <span class="text-xl font-bold text-blue-600 dark:text-sky-400 font-mono">Qwen 3.5 (9B)</span>
+            <span id="kpi-inmail-model" class="text-lg sm:text-xl font-bold text-blue-600 dark:text-sky-400 font-mono truncate block">Qwen 3.5 9B</span>
           </div>
           <div class="bg-slate-50 dark:bg-slate-950 p-3 rounded-lg border border-slate-200 dark:border-slate-800">
             <span class="text-slate-400 uppercase text-[10px] font-bold block">GPU HARDWARE</span>
-            <span class="text-xl font-bold text-emerald-600 dark:text-emerald-400 font-mono">Vulkan GPU</span>
+            <span class="text-lg sm:text-xl font-bold text-emerald-600 dark:text-emerald-400 font-mono">Vulkan GPU</span>
           </div>
           <div class="bg-slate-50 dark:bg-slate-950 p-3 rounded-lg border border-slate-200 dark:border-slate-800">
             <span class="text-slate-400 uppercase text-[10px] font-bold block">LOCATION GUARDRAILS</span>
-            <span class="text-xl font-bold text-slate-900 dark:text-white font-mono">Detroit / Remote</span>
+            <span class="text-lg sm:text-xl font-bold text-slate-900 dark:text-white font-mono">Detroit / Remote</span>
           </div>
           <div class="bg-slate-50 dark:bg-slate-950 p-3 rounded-lg border border-slate-200 dark:border-slate-800">
             <span class="text-slate-400 uppercase text-[10px] font-bold block">RESPONSE TIME</span>
-            <span class="text-xl font-bold text-purple-600 dark:text-purple-400 font-mono">&lt; 1.5s</span>
+            <span id="kpi-inmail-latency" class="text-lg sm:text-xl font-bold text-purple-600 dark:text-purple-400 font-mono">&lt; 1.5s</span>
           </div>
         </div>
       </div>
@@ -731,22 +741,27 @@
           </div>
 
           <div>
-            <textarea id="page-inmail-input" rows="6" placeholder="Hi Jose Adrian, I came across your profile and have a Senior MES Integration role in Detroit..." class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded p-3 text-xs text-slate-800 dark:text-slate-200 focus:outline-none focus:border-blue-500 resize-none font-sans"></textarea>
+            <textarea id="page-inmail-input" rows="7" placeholder="Hi Jose Adrian, I came across your profile and have a Senior MES Integration role in Detroit..." class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg p-3 text-xs text-slate-800 dark:text-slate-200 focus:outline-none focus:border-blue-500 resize-none font-sans leading-relaxed"></textarea>
           </div>
 
-          <!-- Quick Samples -->
+          <!-- Quick Samples & Actions -->
           <div class="space-y-1.5">
-            <span class="text-[11px] font-semibold text-slate-500 block">Quick Test Templates:</span>
+            <div class="flex items-center justify-between">
+              <span class="text-[11px] font-semibold text-slate-500">Quick Test Templates:</span>
+              <button onclick="document.getElementById('page-inmail-input').value = ''; document.getElementById('page-inmail-result').innerHTML = '<div class=\'text-center py-12 text-slate-400 text-xs\'><span>Paste a recruiter message on the left and click &quot;Analyze&quot; to inspect technical match and generate a tailored response.</span></div>';" class="text-[11px] text-slate-400 hover:text-slate-600 dark:hover:text-slate-200">Clear</button>
+            </div>
             <div class="flex flex-wrap gap-1.5">
-              <button onclick="fillInMailSample(1)" class="px-2 py-1 rounded bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-700 dark:text-slate-300 text-[11px] border border-slate-200 dark:border-slate-700">Detroit MES Role</button>
-              <button onclick="fillInMailSample(2)" class="px-2 py-1 rounded bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-700 dark:text-slate-300 text-[11px] border border-slate-200 dark:border-slate-700">Remote SCADA Lead</button>
-              <button onclick="fillInMailSample(3)" class="px-2 py-1 rounded bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-700 dark:text-slate-300 text-[11px] border border-slate-200 dark:border-slate-700">Out-of-State Onsite (Reject)</button>
+              <button onclick="fillInMailSample(1)" class="px-2.5 py-1 rounded bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-700 dark:text-slate-300 text-[11px] border border-slate-200 dark:border-slate-700 font-medium transition">Detroit MES Role</button>
+              <button onclick="fillInMailSample(2)" class="px-2.5 py-1 rounded bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-700 dark:text-slate-300 text-[11px] border border-slate-200 dark:border-slate-700 font-medium transition">Remote SCADA Lead</button>
+              <button onclick="fillInMailSample(3)" class="px-2.5 py-1 rounded bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 text-slate-700 dark:text-slate-300 text-[11px] border border-slate-200 dark:border-slate-700 font-medium transition">Out-of-State Onsite (Reject)</button>
             </div>
           </div>
 
-          <div class="pt-2 border-t border-slate-100 dark:border-slate-800 flex justify-end">
-            <button onclick="runInMailTriageFromPage()" class="px-5 py-2 rounded bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs shadow-sm transition flex items-center space-x-1.5">
-              <span>⚡ Analyze &amp; Draft Reply</span>
+          <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between">
+            <span class="text-[11px] text-slate-500 dark:text-slate-400">Strict Senior MES &amp; Detroit/Remote rules</span>
+            <button id="btn-inmail-analyze" onclick="runInMailTriageFromPage()" class="px-5 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs shadow-sm transition flex items-center space-x-1.5">
+              <span id="inmail-analyze-icon">⚡</span>
+              <span id="inmail-analyze-text">Analyze &amp; Draft Reply</span>
             </button>
           </div>
         </div>
@@ -755,7 +770,7 @@
         <div class="lg:col-span-6 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-5 shadow-sm space-y-4">
           <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2.5">
             <h3 class="text-xs font-bold text-slate-800 dark:text-white uppercase tracking-wider">AI EVALUATION &amp; GUARDRAILED DRAFT</h3>
-            <span class="text-[11px] text-emerald-600 font-bold">Qwen 3.5 Live</span>
+            <span id="inmail-output-model-badge" class="text-[11px] text-emerald-600 font-bold font-mono">Qwen 3.5 9B Active</span>
           </div>
 
           <div id="page-inmail-result" class="space-y-3">
@@ -1322,7 +1337,15 @@
         <div>
           <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1.5 flex items-center justify-between">
             <span>Paste Recruiter InMail / Message:</span>
-            <span class="text-[11px] text-slate-500 dark:text-slate-400">Evaluates against 16+ yr MES profile</span>
+            <div class="flex items-center space-x-1.5 text-[11px]">
+              <span class="text-slate-500 dark:text-slate-400">🧠 AI Model:</span>
+              <select id="modal-inmail-model-selector" onchange="onInMailModelChange(this.value)" class="bg-slate-100 dark:bg-slate-800 rounded px-2 py-0.5 text-blue-600 dark:text-sky-400 font-bold focus:outline-none border border-slate-200 dark:border-slate-700 text-xs cursor-pointer">
+                <option value="qwen3.5:9b">Qwen 3.5 9B</option>
+                <option value="gemma4:e4b">Gemma 4</option>
+                <option value="mimo-v2.6:latest">Mimo v2.6</option>
+                <option value="qwen2.5-coder:7b-instruct">Qwen 2.5 Coder 7B</option>
+              </select>
+            </div>
           </label>
           <textarea id="triage-input-msg" rows="5" placeholder="Paste incoming LinkedIn recruiter message here... (e.g. 'Hi Adrian, we are looking for a Senior MES Lead for an EV Battery project in Detroit Metro...')" class="w-full bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-xl p-3 text-slate-900 dark:text-slate-200 placeholder-slate-400 dark:placeholder-slate-600 focus:outline-none focus:border-sky-500 font-sans text-xs leading-relaxed shadow-sm"></textarea>
         </div>
@@ -3141,45 +3164,152 @@
       }
     }
 
+    function onInMailModelChange(modelName) {
+      state.inmailModel = modelName;
+      const cleanName = formatAiModelName(modelName);
+      const kpi = document.getElementById('kpi-inmail-model');
+      if (kpi) kpi.textContent = cleanName;
+      const badge = document.getElementById('inmail-output-model-badge');
+      if (badge) badge.textContent = `${cleanName} Active`;
+      const modalSel = document.getElementById('modal-inmail-model-selector');
+      if (modalSel) modalSel.value = modelName;
+    }
+
     async function runInMailTriageFromPage() {
       const input = document.getElementById('page-inmail-input');
       const resContainer = document.getElementById('page-inmail-result');
+      const latencyEl = document.getElementById('kpi-inmail-latency');
+      const btn = document.getElementById('btn-inmail-analyze');
+      const icon = document.getElementById('inmail-analyze-icon');
+      const text = document.getElementById('inmail-analyze-text');
+      const modelSelector = document.getElementById('inmail-model-selector');
+      const activeModel = modelSelector ? modelSelector.value : (state.inmailModel || 'qwen3.5:9b');
+      const cleanModelName = formatAiModelName(activeModel);
+
       if (!input || !input.value.trim()) {
         showToast('Please paste a recruiter message to evaluate', 'error');
         return;
       }
+      const rawText = input.value.trim();
+
+      if (btn) btn.disabled = true;
+      if (icon) icon.textContent = '⏳';
+      if (text) text.textContent = `Analyzing with ${cleanModelName}...`;
+
       try {
         if (resContainer) {
           resContainer.classList.remove('hidden');
-          resContainer.innerHTML = '<p class="text-xs text-slate-500 animate-pulse">Evaluating message with Qwen 3.5 AI...</p>';
-        }
-        const res = await fetch('/api/recruiter/triage', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ inmail_text: input.value.trim() })
-        });
-        const data = await res.json();
-        if (data.success && data.triage) {
-          const t = data.triage;
           resContainer.innerHTML = `
-            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-4 space-y-3 text-xs shadow-sm">
-              <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-2">
-                <span class="font-bold text-slate-900 dark:text-white">Recommendation: ${t.action}</span>
-                <span class="text-[11px] px-2 py-0.5 rounded-full ${t.fit_score >= 7 ? 'bg-emerald-50 text-emerald-700 border border-emerald-300' : 'bg-rose-50 text-rose-700 border border-rose-300'} font-bold font-mono">Fit Score: ${t.fit_score}/10</span>
-              </div>
-              <p class="text-slate-600 dark:text-slate-300 leading-relaxed">${t.analysis}</p>
-              <div class="pt-2 border-t border-slate-100 dark:border-slate-800 space-y-2">
-                <div class="flex justify-between items-center">
-                  <span class="font-bold text-blue-600 dark:text-sky-400">Generated Tailored Response:</span>
-                  <button onclick="navigator.clipboard.writeText(document.getElementById('page-reply-text').innerText); showToast('✓ Copied reply to clipboard', 'success');" class="px-2.5 py-1 rounded bg-blue-50 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 font-semibold border border-blue-200 dark:border-blue-700 text-[11px] shadow-sm hover:bg-blue-100 transition">📋 Copy Draft</button>
-                </div>
-                <div id="page-reply-text" class="p-3 rounded bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 whitespace-pre-wrap font-sans">${t.draft_reply}</div>
-              </div>
+            <div class="py-12 text-center space-y-3">
+              <div class="inline-block animate-spin rounded-full h-8 w-8 border-b-2 border-blue-600 dark:border-sky-400"></div>
+              <p class="text-xs font-semibold text-slate-700 dark:text-slate-300">Evaluating message with ${cleanModelName}...</p>
+              <p class="text-[11px] text-slate-400">Verifying MES Seniority, Detroit Metro radius, and 100% Remote fit</p>
             </div>
           `;
         }
+
+        const startTime = Date.now();
+        const res = await fetch('/api/recruiter/triage', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message: rawText, model: activeModel })
+        });
+        const durationSec = ((Date.now() - startTime) / 1000).toFixed(1);
+        if (latencyEl) latencyEl.textContent = `${durationSec}s`;
+
+        const data = await res.json();
+        if (data.success && data.triage) {
+          const t = data.triage;
+          const score = typeof t.intent_score === 'number' ? t.intent_score : (t.fit_score || 5);
+          const scoreColor = score >= 8 ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 border-emerald-300 dark:border-emerald-700' :
+                             (score >= 6 ? 'bg-amber-50 text-amber-700 dark:bg-amber-950/60 dark:text-amber-300 border-amber-300 dark:border-amber-700' :
+                             'bg-rose-50 text-rose-700 dark:bg-rose-950/60 dark:text-rose-300 border-rose-300 dark:border-rose-700');
+
+          const isCompliant = Boolean(t.is_compliant);
+          const draftText = t.draft_response || t.draft_reply || '';
+
+          resContainer.innerHTML = `
+            <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-5 space-y-4 text-xs shadow-sm">
+              <!-- Top Score and Intent Header -->
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-slate-100 dark:border-slate-800 gap-2">
+                <div>
+                  <span class="text-[10px] text-slate-400 uppercase font-bold tracking-wider block">Evaluation &amp; Recommendation</span>
+                  <div class="flex items-center space-x-2 mt-0.5">
+                    <span class="font-extrabold text-sm text-slate-900 dark:text-white">${t.intent_category || t.action || 'Recruiter Outreach'}</span>
+                  </div>
+                </div>
+                <div class="flex items-center space-x-2 shrink-0">
+                  <span class="text-xs px-2.5 py-1 rounded-full ${scoreColor} font-extrabold font-mono border">Fit Score: ${score}/10</span>
+                  ${isCompliant ? `
+                    <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-700">✓ Compliant</span>
+                  ` : `
+                    <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-rose-100 dark:bg-rose-950/60 text-rose-800 dark:text-rose-300 border border-rose-300 dark:border-rose-700">⚠️ Out of Scope</span>
+                  `}
+                </div>
+              </div>
+
+              <!-- Extracted Metadata Grid -->
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px]">
+                <div class="bg-slate-50 dark:bg-slate-950 p-2.5 rounded-lg border border-slate-100 dark:border-slate-800">
+                  <span class="text-slate-400 block text-[9px] uppercase font-bold">Role Title</span>
+                  <span class="font-semibold text-slate-800 dark:text-slate-200 truncate block mt-0.5" title="${t.extracted_role_title || 'N/A'}">${t.extracted_role_title || 'Senior MES Role'}</span>
+                </div>
+                <div class="bg-slate-50 dark:bg-slate-950 p-2.5 rounded-lg border border-slate-100 dark:border-slate-800">
+                  <span class="text-slate-400 block text-[9px] uppercase font-bold">Employer / Client</span>
+                  <span class="font-semibold text-slate-800 dark:text-slate-200 truncate block mt-0.5" title="${t.extracted_company || 'N/A'}">${t.extracted_company || 'Recruiter'}</span>
+                </div>
+                <div class="bg-slate-50 dark:bg-slate-950 p-2.5 rounded-lg border border-slate-100 dark:border-slate-800">
+                  <span class="text-slate-400 block text-[9px] uppercase font-bold">Location</span>
+                  <span class="font-semibold text-slate-800 dark:text-slate-200 truncate block mt-0.5" title="${t.extracted_location || 'Detroit / Remote'}">📍 ${t.extracted_location || 'Detroit / Remote'}</span>
+                </div>
+                <div class="bg-slate-50 dark:bg-slate-950 p-2.5 rounded-lg border border-slate-100 dark:border-slate-800">
+                  <span class="text-slate-400 block text-[9px] uppercase font-bold">Model Engine</span>
+                  <span class="font-semibold text-blue-600 dark:text-sky-400 truncate block mt-0.5 font-mono">${cleanModelName}</span>
+                </div>
+              </div>
+
+              <!-- Compliance Notes Checklist -->
+              ${t.compliance_notes && t.compliance_notes.length ? `
+                <div class="bg-slate-50 dark:bg-slate-950 p-3 rounded-lg border border-slate-100 dark:border-slate-800 space-y-1.5 text-[11px]">
+                  <strong class="text-slate-700 dark:text-slate-300 block text-[10px] uppercase font-bold tracking-wider">Candidate Constraints Check:</strong>
+                  <ul class="space-y-1 text-slate-600 dark:text-slate-400">
+                    ${t.compliance_notes.map(n => `
+                      <li class="flex items-start space-x-1.5">
+                        <span class="text-emerald-500 font-bold shrink-0 mt-0.5">✓</span>
+                        <span class="leading-relaxed">${n}</span>
+                      </li>
+                    `).join('')}
+                  </ul>
+                </div>
+              ` : ''}
+
+              <!-- Generated Tailored Response -->
+              <div class="pt-3 border-t border-slate-100 dark:border-slate-800 space-y-2">
+                <div class="flex justify-between items-center">
+                  <div class="flex items-center space-x-1.5">
+                    <span class="font-bold text-blue-600 dark:text-sky-400">Generated Tailored Response:</span>
+                    <span class="text-[10px] text-slate-400 font-mono">(${cleanModelName})</span>
+                  </div>
+                  <button onclick="navigator.clipboard.writeText(document.getElementById('page-reply-text').innerText); showToast('✓ Copied reply to clipboard', 'success');" class="px-3 py-1.5 rounded-lg bg-blue-50 dark:bg-blue-900/40 text-blue-700 dark:text-blue-300 font-bold border border-blue-200 dark:border-blue-700 text-xs shadow-sm hover:bg-blue-100 transition flex items-center space-x-1">
+                    <span>📋</span>
+                    <span>Copy Draft</span>
+                  </button>
+                </div>
+                <div id="page-reply-text" class="p-3.5 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 whitespace-pre-wrap font-sans text-xs leading-relaxed shadow-inner select-text">${draftText}</div>
+              </div>
+            </div>
+          `;
+        } else {
+          showToast(data.error || 'Failed to triage message', 'error');
+          if (resContainer) resContainer.innerHTML = `<p class="text-xs text-rose-500">Error: ${data.error || 'Unknown error'}</p>`;
+        }
       } catch (err) {
+        showToast('Error: ' + err.message, 'error');
         if (resContainer) resContainer.innerHTML = `<p class="text-xs text-rose-500">Error: ${err.message}</p>`;
+      } finally {
+        if (btn) btn.disabled = false;
+        if (icon) icon.textContent = '⚡';
+        if (text) text.textContent = 'Analyze & Draft Reply';
       }
     }
     let state = {
@@ -4956,22 +5086,26 @@
       const input = document.getElementById('triage-input-msg');
       const msg = input ? input.value.trim() : '';
       if (!msg) {
-        alert('Please paste a recruiter message to evaluate.');
+        showToast('Please paste a recruiter message to evaluate.', 'warning');
         return;
       }
+
+      const modalSel = document.getElementById('modal-inmail-model-selector');
+      const activeModel = modalSel ? modalSel.value : (state.inmailModel || 'qwen3.5:9b');
+      const cleanModelName = formatAiModelName(activeModel);
 
       const btn = document.getElementById('btn-run-triage');
       const icon = document.getElementById('triage-btn-icon');
       const text = document.getElementById('triage-btn-text');
       if (btn) btn.disabled = true;
       if (icon) icon.textContent = '⏳';
-      if (text) text.textContent = 'Scoring with Qwen 3.5...';
+      if (text) text.textContent = `Scoring with ${cleanModelName}...`;
 
       try {
         const res = await fetch('/api/recruiter/triage', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ message: msg })
+          body: JSON.stringify({ message: msg, model: activeModel })
         });
         const data = await res.json();
         if (data.success && data.triage) {
@@ -5836,6 +5970,28 @@
           const cleanName = formatAiModelName(m.name);
           return `<option value="${m.name}" class="bg-white dark:bg-slate-900 text-slate-800 dark:text-emerald-400 font-medium">${cleanName}</option>`;
         }).join('');
+
+        const inmailSelector = document.getElementById('inmail-model-selector');
+        const modalInmailSelector = document.getElementById('modal-inmail-model-selector');
+        if (inmailSelector) {
+          inmailSelector.innerHTML = html;
+          if (state.inmailModel) inmailSelector.value = state.inmailModel;
+          else if (data.current) inmailSelector.value = data.current;
+        }
+        if (modalInmailSelector) {
+          modalInmailSelector.innerHTML = html;
+          if (state.inmailModel) modalInmailSelector.value = state.inmailModel;
+          else if (data.current) modalInmailSelector.value = data.current;
+        }
+
+        const activeInMail = (inmailSelector ? inmailSelector.value : null) || state.inmailModel || data.current;
+        if (activeInMail) {
+          state.inmailModel = activeInMail;
+          const kpi = document.getElementById('kpi-inmail-model');
+          if (kpi) kpi.textContent = formatAiModelName(activeInMail);
+          const badge = document.getElementById('inmail-output-model-badge');
+          if (badge) badge.textContent = `${formatAiModelName(activeInMail)} Active`;
+        }
 
         if (selector) {
           selector.innerHTML = html;

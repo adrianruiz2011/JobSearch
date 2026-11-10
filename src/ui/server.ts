@@ -858,8 +858,9 @@ app.get("/api/pipeline/conversion", (req, res) => {
 // Recruiter InMail Triage & Sentiment Scoring API
 app.post("/api/recruiter/triage", async (req, res) => {
   try {
-    const { message } = req.body || {};
-    if (!message || typeof message !== "string" || !message.trim()) {
+    const rawMessage = req.body?.message || req.body?.inmail_text;
+    const modelOverride = req.body?.model;
+    if (!rawMessage || typeof rawMessage !== "string" || !rawMessage.trim()) {
       return res.status(400).json({ error: "Message text is required" });
     }
     const profile = getCandidateProfile();
@@ -868,8 +869,17 @@ app.post("/api/recruiter/triage", async (req, res) => {
       activeUser = getActiveUserProfile();
     } catch {}
 
-    const triage = await aiService.triageRecruiterMessage(message, profile, activeUser?.preferences);
-    res.json({ success: true, triage });
+    const triage = await aiService.triageRecruiterMessage(rawMessage.trim(), profile, activeUser?.preferences, modelOverride);
+    const modelUsed = modelOverride || aiService.getModel();
+    const enriched = {
+      ...triage,
+      model_used: modelUsed,
+      draft_reply: triage.draft_response,
+      fit_score: triage.intent_score,
+      action: triage.intent_category,
+      analysis: triage.compliance_notes.join(". ")
+    };
+    res.json({ success: true, triage: enriched });
   } catch (err: any) {
     res.status(500).json({ error: err.message });
   }
