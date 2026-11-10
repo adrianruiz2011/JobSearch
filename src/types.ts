@@ -199,6 +199,7 @@ export interface UserPreferences {
   daily_application_limit?: number;
   company_blacklist?: string[];
   priority_targets?: string[];
+  favorite_companies?: string[];
   ai_mode?: "recommend" | "autoupdate";
   ai_model?: string;
   [key: string]: any;

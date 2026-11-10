@@ -165,6 +165,35 @@ export class TrackerService {
     return { removed_count, remaining_count: data.jobs.length };
   }
 
+  public cleanCompanies(protectedCompanies: string[], preserveFavorites: boolean = true): { removed_jobs: number; removed_companies: number; remaining_jobs: number } {
+    const data = this.getData();
+    const protectedSet = new Set(protectedCompanies.map((c) => c.toLowerCase().trim()));
+    const beforeJobsCount = data.jobs.length;
+    const initialCompanies = new Set(data.jobs.map((j) => (j.company || "").toLowerCase().trim()).filter(Boolean));
+
+    data.jobs = data.jobs.filter((j) => {
+      const companyName = (j.company || "").toLowerCase().trim();
+      const isCompanyProtected = protectedSet.has(companyName) || Array.from(protectedSet).some((p) => (p && (companyName.includes(p) || p.includes(companyName))));
+
+      // 1. If company is in protected list (favorited), keep its jobs!
+      if (isCompanyProtected) return true;
+
+      // 2. If job itself is favorited, protect it
+      if (preserveFavorites && j.is_favorite) return true;
+
+      // 3. Keep applied jobs
+      if (j.status === "APPLIED") return true;
+
+      return false;
+    });
+
+    const remainingCompanies = new Set(data.jobs.map((j) => (j.company || "").toLowerCase().trim()).filter(Boolean));
+    const removed_jobs = beforeJobsCount - data.jobs.length;
+    const removed_companies = Math.max(0, initialCompanies.size - remainingCompanies.size);
+    this.saveData(data);
+    return { removed_jobs, removed_companies, remaining_jobs: data.jobs.length };
+  }
+
   public clearAllJobs(): { removed_count: number; remaining_count: number } {
     const data = this.getData();
     const removed_count = data.jobs.length;

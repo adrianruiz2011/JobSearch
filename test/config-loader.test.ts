@@ -11,6 +11,7 @@ import {
   addTagsToProfile,
 } from "../src/configLoader.js";
 import { getCandidateProfile } from "../src/services/profile.js";
+import { TrackerService } from "../src/services/tracker.js";
 
 test("loadMultiUserConfig loads and validates config/perfil.json", () => {
   const config = loadMultiUserConfig();
@@ -127,6 +128,62 @@ test("addTagsToProfile appends recommended tags without duplicating existing one
   } finally {
     if (fs.existsSync(tempConfigPath)) {
       fs.unlinkSync(tempConfigPath);
+    }
+  }
+});
+
+test("TrackerService: cleanCompanies protects favorite companies and favorited jobs", () => {
+  const tempTrackerPath = path.resolve("./jobs/trackers/test_clean_companies_temp.json");
+  const tracker = new TrackerService(tempTrackerPath);
+
+  try {
+    tracker.upsertJob({
+      job_id: "job-1",
+      title: "MES Lead",
+      company: "Deloitte",
+      location: "Detroit, MI",
+      workplace_type: "Hybrid",
+      easy_apply: false,
+      discovered_at: new Date().toISOString(),
+      status: "SUITABLE",
+    });
+
+    tracker.upsertJob({
+      job_id: "job-2",
+      title: "Solutions Architect",
+      company: "Some Random Agency",
+      location: "Troy, MI",
+      workplace_type: "On-site",
+      easy_apply: false,
+      discovered_at: new Date().toISOString(),
+      status: "SUITABLE",
+    });
+
+    tracker.upsertJob({
+      job_id: "job-3",
+      title: "Senior MES Engineer",
+      company: "Unfavorite Co",
+      location: "Remote",
+      workplace_type: "Remote",
+      easy_apply: true,
+      discovered_at: new Date().toISOString(),
+      status: "SUITABLE",
+      is_favorite: true, // favorited job, should be preserved
+    });
+
+    // Clean companies where only "Deloitte" is protected
+    const result = tracker.cleanCompanies(["Deloitte"], true);
+
+    // job-1 (Deloitte) and job-3 (is_favorite) are preserved; job-2 (Some Random Agency) is cleaned
+    assert.strictEqual(result.remaining_jobs, 2);
+    assert.strictEqual(result.removed_jobs, 1);
+    const remaining = tracker.getData().jobs;
+    assert.ok(remaining.some((j: any) => j.company === "Deloitte"));
+    assert.ok(remaining.some((j: any) => j.job_id === "job-3"));
+    assert.ok(!remaining.some((j: any) => j.company === "Some Random Agency"));
+  } finally {
+    if (fs.existsSync(tempTrackerPath)) {
+      fs.unlinkSync(tempTrackerPath);
     }
   }
 });

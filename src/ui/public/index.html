@@ -513,6 +513,10 @@
             <p class="text-xs text-slate-500 dark:text-slate-400">Curated target employers and all enterprise companies discovered across opportunities</p>
           </div>
           <div class="flex items-center space-x-2">
+            <button onclick="cleanCompanies()" class="px-3 py-1.5 rounded bg-rose-50 hover:bg-rose-100 dark:bg-rose-950/40 dark:hover:bg-rose-900/60 text-rose-700 dark:text-rose-300 border border-rose-300 dark:border-rose-700 text-xs font-bold transition flex items-center space-x-1.5 shadow-sm" title="Clean companies not marked as favorites (⭐ Favorites will not be deleted)">
+              <span>🗑️</span>
+              <span>Clean</span>
+            </button>
             <button onclick="openAddCompanyModal()" class="px-3 py-1.5 rounded bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition flex items-center space-x-1.5 shadow-sm">
               <span>+</span>
               <span>Add Target Company</span>
@@ -532,35 +536,40 @@
         <!-- 4 KPI Cards for Companies Page -->
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
           <div class="bg-slate-50 dark:bg-slate-950 p-3 rounded-lg border border-slate-200 dark:border-slate-800">
-            <span class="text-slate-400 uppercase text-[10px] font-bold block">PRIORITY TARGETS</span>
-            <span id="kpi-comp-tracked" class="text-xl font-bold text-slate-900 dark:text-white font-mono">11</span>
+            <span class="text-slate-400 uppercase text-[10px] font-bold block">ALL COMPANIES</span>
+            <span id="kpi-comp-total" class="text-xl font-bold text-slate-900 dark:text-white font-mono">0</span>
+          </div>
+          <div class="bg-slate-50 dark:bg-slate-950 p-3 rounded-lg border border-slate-200 dark:border-slate-800">
+            <span class="text-slate-400 uppercase text-[10px] font-bold block">⭐ FAVORITE COMPANIES</span>
+            <span id="kpi-comp-favs" class="text-xl font-bold text-amber-600 dark:text-amber-400 font-mono">0</span>
+          </div>
+          <div class="bg-slate-50 dark:bg-slate-950 p-3 rounded-lg border border-slate-200 dark:border-slate-800">
+            <span class="text-slate-400 uppercase text-[10px] font-bold block">🎯 PRIORITY TARGETS</span>
+            <span id="kpi-comp-tracked" class="text-xl font-bold text-blue-600 dark:text-sky-400 font-mono">11</span>
           </div>
           <div class="bg-slate-50 dark:bg-slate-950 p-3 rounded-lg border border-slate-200 dark:border-slate-800">
             <span class="text-slate-400 uppercase text-[10px] font-bold block">DISCOVERED IN JOBS</span>
             <span id="kpi-comp-discovered" class="text-xl font-bold text-emerald-600 dark:text-emerald-400 font-mono">0</span>
           </div>
-          <div class="bg-slate-50 dark:bg-slate-950 p-3 rounded-lg border border-slate-200 dark:border-slate-800">
-            <span class="text-slate-400 uppercase text-[10px] font-bold block">INDUSTRY FOCUS</span>
-            <span class="text-xl font-bold text-blue-600 dark:text-sky-400 font-mono">Automotive/MES</span>
-          </div>
-          <div class="bg-slate-50 dark:bg-slate-950 p-3 rounded-lg border border-slate-200 dark:border-slate-800">
-            <span class="text-slate-400 uppercase text-[10px] font-bold block">PRIMARY REGION</span>
-            <span class="text-xl font-bold text-slate-900 dark:text-white font-mono">Detroit / MI</span>
-          </div>
         </div>
 
-        <!-- Filter Controls: Priority Targets vs All Discovered Companies Toggle & Search -->
+        <!-- Filter Controls: All Companies vs Favorites vs Priority Targets & Search -->
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1 border-t border-slate-100 dark:border-slate-800">
-          <div class="flex items-center space-x-2 shrink-0">
-            <button type="button" id="btn-comp-targets" onclick="setCompanyViewFilter('targets')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center space-x-1.5 bg-blue-600 text-white shadow-sm">
-              <span>⭐</span>
-              <span>Priority Targets</span>
-              <span id="badge-comp-targets-count" class="ml-1 px-1.5 py-0.2 rounded-full text-[10px] bg-white/20 text-white font-mono">11</span>
-            </button>
-            <button type="button" id="btn-comp-all" onclick="setCompanyViewFilter('all')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center space-x-1.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
+          <div class="flex items-center space-x-2 shrink-0 overflow-x-auto">
+            <button type="button" id="btn-comp-all" onclick="setCompanyViewFilter('all')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center space-x-1.5 bg-blue-600 text-white shadow-sm">
               <span>🏢</span>
-              <span>All Discovered Companies</span>
-              <span id="badge-comp-all-count" class="ml-1 px-1.5 py-0.2 rounded-full text-[10px] bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300 font-mono">0</span>
+              <span>All Companies</span>
+              <span id="badge-comp-all-count" class="ml-1 px-1.5 py-0.2 rounded-full text-[10px] bg-white/20 text-white font-mono">0</span>
+            </button>
+            <button type="button" id="btn-comp-fav" onclick="setCompanyViewFilter('favorites')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center space-x-1.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
+              <span>⭐</span>
+              <span>Favorites</span>
+              <span id="badge-comp-fav-count" class="ml-1 px-1.5 py-0.2 rounded-full text-[10px] bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-300 font-mono">0</span>
+            </button>
+            <button type="button" id="btn-comp-targets" onclick="setCompanyViewFilter('targets')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center space-x-1.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
+              <span>🎯</span>
+              <span>Priority Targets</span>
+              <span id="badge-comp-targets-count" class="ml-1 px-1.5 py-0.2 rounded-full text-[10px] bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300 font-mono">11</span>
             </button>
           </div>
 
@@ -2399,26 +2408,96 @@
       }
     }
 
-    function setCompanyViewFilter(filter) {
-      state.companyViewFilter = filter;
-      const btnTargets = document.getElementById('btn-comp-targets');
-      const btnAll = document.getElementById('btn-comp-all');
-      
-      if (filter === 'targets') {
-        if (btnTargets) {
-          btnTargets.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center space-x-1.5 bg-blue-600 text-white shadow-sm';
+    function isCompanyFavorite(companyName) {
+      if (!companyName) return false;
+      const comp = companyName.toLowerCase().trim();
+      const prefs = state.status?.active_profile?.preferences || {};
+      if (Array.isArray(prefs.favorite_companies)) {
+        if (prefs.favorite_companies.some(f => f.toLowerCase().trim() === comp || comp.includes(f.toLowerCase().trim()) || f.toLowerCase().trim().includes(comp))) {
+          return true;
         }
-        if (btnAll) {
-          btnAll.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center space-x-1.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700';
-        }
-      } else {
-        if (btnTargets) {
-          btnTargets.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center space-x-1.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700';
-        }
-        if (btnAll) {
-          btnAll.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center space-x-1.5 bg-blue-600 text-white shadow-sm';
+      } else if (Array.isArray(prefs.priority_targets)) {
+        if (prefs.priority_targets.some(t => t.toLowerCase().trim() === comp || comp.includes(t.toLowerCase().trim()) || t.toLowerCase().trim().includes(comp))) {
+          return true;
         }
       }
+      return (state.jobs || []).some(j => {
+        const jComp = (j.company || '').toLowerCase().trim();
+        return (jComp === comp || jComp.includes(comp) || comp.includes(jComp)) && Boolean(j.is_favorite);
+      });
+    }
+
+    async function toggleFavoriteCompany(companyName, event) {
+      if (event) event.stopPropagation();
+      try {
+        const res = await fetch('/api/companies/favorite', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ company: companyName })
+        });
+        const data = await res.json();
+        if (data.success) {
+          if (!state.status) state.status = {};
+          if (!state.status.active_profile) state.status.active_profile = { preferences: {} };
+          if (!state.status.active_profile.preferences) state.status.active_profile.preferences = {};
+          state.status.active_profile.preferences.favorite_companies = data.favorite_companies;
+          state.status.active_profile.preferences.priority_targets = data.priority_targets;
+
+          // Update matching jobs in memory
+          (state.jobs || []).forEach(j => {
+            if ((j.company || '').toLowerCase().includes(companyName.toLowerCase()) || companyName.toLowerCase().includes((j.company || '').toLowerCase())) {
+              j.is_favorite = data.is_favorite;
+            }
+          });
+
+          renderFullCompaniesPage();
+          renderJobs();
+          renderTargetCompanies();
+          showToast(data.is_favorite ? `⭐ Added "${companyName}" to Favorites (Protected from Clean)` : `Removed "${companyName}" from Favorites`, 'info', 2500);
+        } else {
+          showToast(data.error || 'Failed to update company favorite', 'error');
+        }
+      } catch (err) {
+        showToast('Error: ' + err.message, 'error');
+      }
+    }
+
+    async function cleanCompanies() {
+      if (!confirm(`🧹 Clean Non-Favorite Companies?\n\n• Companies marked as Favorites (⭐) and jobs marked as favorites will be PRESERVED.\n• All non-favorite companies and their matching opportunities will be removed from your database.\n\nDo you want to proceed?`)) {
+        return;
+      }
+
+      try {
+        const res = await fetch('/api/companies/clean', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' }
+        });
+        const data = await res.json();
+        if (data.success) {
+          showToast(`🧹 Clean completed: Removed ${data.removed_companies} companies (${data.removed_jobs} jobs). Preserved ${data.protected_companies_count} favorite companies.`, 'success', 4000);
+          await fetchStatus();
+          await fetchJobs();
+        } else {
+          showToast(data.error || 'Failed to clean companies', 'error');
+        }
+      } catch (err) {
+        showToast('Error cleaning companies: ' + err.message, 'error');
+      }
+    }
+
+    function setCompanyViewFilter(filter) {
+      state.companyViewFilter = filter;
+      const btnAll = document.getElementById('btn-comp-all');
+      const btnFav = document.getElementById('btn-comp-fav');
+      const btnTargets = document.getElementById('btn-comp-targets');
+
+      const activeClass = 'px-3.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center space-x-1.5 bg-blue-600 text-white shadow-sm';
+      const inactiveClass = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center space-x-1.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700';
+
+      if (btnAll) btnAll.className = filter === 'all' ? activeClass : inactiveClass;
+      if (btnFav) btnFav.className = filter === 'favorites' ? activeClass : inactiveClass;
+      if (btnTargets) btnTargets.className = filter === 'targets' ? activeClass : inactiveClass;
+
       renderFullCompaniesPage();
     }
 
@@ -2443,22 +2522,6 @@
         allDiscoveredMap.get(lower).jobs.push(j);
       });
 
-      // Update KPI numbers & badge counts
-      const targetsCount = targets.length;
-      const discoveredCount = allDiscoveredMap.size;
-
-      const kpiTracked = document.getElementById('kpi-comp-tracked');
-      const kpiDiscovered = document.getElementById('kpi-comp-discovered');
-      const badgeTargets = document.getElementById('badge-comp-targets-count');
-      const badgeDiscovered = document.getElementById('badge-comp-all-count');
-      const navCompCount = document.getElementById('nav-count-companies');
-
-      if (kpiTracked) kpiTracked.textContent = targetsCount;
-      if (kpiDiscovered) kpiDiscovered.textContent = discoveredCount;
-      if (badgeTargets) badgeTargets.textContent = targetsCount;
-      if (badgeDiscovered) badgeDiscovered.textContent = discoveredCount;
-      if (navCompCount) navCompCount.textContent = targetsCount;
-
       const companyMeta = {
         "Rockwell Automation": { industry: "Industrial Automation & MES", hq: "Milwaukee, WI / Detroit MI", focus: "FactoryTalk ProductionCentre, Kepware, Logix" },
         "Siemens": { industry: "Opcenter / SIMATIC IT", hq: "Troy, MI / Global", focus: "Opcenter Execution, SIMATIC IT, SCADA" },
@@ -2482,80 +2545,97 @@
         'from-cyan-600 to-blue-600'
       ];
 
-      // Prepare list based on active view filter
-      let listToRender = [];
-      const currentFilter = state.companyViewFilter || 'targets';
+      // Build unified company list
+      const allCompaniesMap = new Map();
 
-      if (currentFilter === 'targets') {
-        listToRender = targets.map(name => {
-          const matchingJobs = (state.jobs || []).filter(j => 
-            (j.company || '').toLowerCase().includes(name.toLowerCase()) ||
-            name.toLowerCase().includes((j.company || '').toLowerCase())
-          );
-          const meta = companyMeta[name] || {
-            industry: "Target Employer",
-            hq: "Target Market",
-            focus: "Priority Architecture & MES Opportunities"
-          };
-          return {
-            name,
+      // 1. Add all discovered companies from jobs
+      allDiscoveredMap.forEach((val, lowerKey) => {
+        const isTarget = isPriorityTargetCompany(val.name);
+        const isFavorite = isCompanyFavorite(val.name);
+        const curatedMeta = companyMeta[val.name];
+        const locations = [...new Set(val.jobs.map(j => j.location).filter(Boolean))];
+        const titles = val.jobs.map(j => j.title).slice(0, 2);
+
+        allCompaniesMap.set(lowerKey, {
+          name: val.name,
+          isTarget,
+          isFavorite,
+          jobCount: val.jobs.length,
+          industry: curatedMeta?.industry || (isTarget ? "Target Employer" : "Discovered Employer"),
+          hq: curatedMeta?.hq || (locations.length ? locations.slice(0, 2).join(' • ') : "Remote / USA"),
+          focus: curatedMeta?.focus || (titles.length ? titles.join(' • ') : "Manufacturing & Automation Roles")
+        });
+      });
+
+      // 2. Add targets that might not have discovered jobs yet
+      targets.forEach(t => {
+        const lowerKey = t.toLowerCase();
+        if (!allCompaniesMap.has(lowerKey)) {
+          const curatedMeta = companyMeta[t];
+          allCompaniesMap.set(lowerKey, {
+            name: t,
             isTarget: true,
-            jobCount: matchingJobs.length,
-            industry: meta.industry,
-            hq: meta.hq,
-            focus: meta.focus
-          };
-        });
-      } else {
-        // 'all' view: show all discovered companies + any targets not yet discovered
-        const processed = new Set();
-        allDiscoveredMap.forEach((val, lowerKey) => {
-          processed.add(lowerKey);
-          const isTarget = isPriorityTargetCompany(val.name);
-          const curatedMeta = companyMeta[val.name];
-          const locations = [...new Set(val.jobs.map(j => j.location).filter(Boolean))];
-          const titles = val.jobs.map(j => j.title).slice(0, 2);
-          listToRender.push({
-            name: val.name,
-            isTarget,
-            jobCount: val.jobs.length,
-            industry: curatedMeta?.industry || (isTarget ? "Target Employer" : "Discovered Employer"),
-            hq: curatedMeta?.hq || (locations.length ? locations.slice(0, 2).join(' • ') : "Remote / USA"),
-            focus: curatedMeta?.focus || (titles.length ? titles.join(' • ') : "Manufacturing & Automation Roles")
+            isFavorite: isCompanyFavorite(t),
+            jobCount: 0,
+            industry: curatedMeta?.industry || "Target Employer",
+            hq: curatedMeta?.hq || "Target Market",
+            focus: curatedMeta?.focus || "Priority Architecture & MES Opportunities"
           });
-        });
+        } else {
+          allCompaniesMap.get(lowerKey).isTarget = true;
+        }
+      });
 
-        // Add any targets that have 0 jobs currently
-        targets.forEach(t => {
-          const lowerKey = t.toLowerCase();
-          if (!processed.has(lowerKey)) {
-            processed.add(lowerKey);
-            const curatedMeta = companyMeta[t];
-            listToRender.push({
-              name: t,
-              isTarget: true,
-              jobCount: 0,
-              industry: curatedMeta?.industry || "Target Employer",
-              hq: curatedMeta?.hq || "Target Market",
-              focus: curatedMeta?.focus || "Priority Architecture & MES Opportunities"
-            });
-          }
-        });
+      const fullList = Array.from(allCompaniesMap.values());
+      const totalCount = fullList.length;
+      const favCount = fullList.filter(c => c.isFavorite).length;
+      const targetsCount = fullList.filter(c => c.isTarget).length;
+      const discoveredCount = allDiscoveredMap.size;
 
-        // Sort: target status first, then highest job count, then name
-        listToRender.sort((a, b) => {
-          if (a.isTarget !== b.isTarget) return a.isTarget ? -1 : 1;
-          if (b.jobCount !== a.jobCount) return b.jobCount - a.jobCount;
-          return a.name.localeCompare(b.name);
-        });
+      // Update KPI numbers & badge counts
+      const kpiTotal = document.getElementById('kpi-comp-total');
+      const kpiFavs = document.getElementById('kpi-comp-favs');
+      const kpiTracked = document.getElementById('kpi-comp-tracked');
+      const kpiDiscovered = document.getElementById('kpi-comp-discovered');
+      const badgeAll = document.getElementById('badge-comp-all-count');
+      const badgeFav = document.getElementById('badge-comp-fav-count');
+      const badgeTargets = document.getElementById('badge-comp-targets-count');
+      const navCompCount = document.getElementById('nav-count-companies');
+      const statKpiCompanies = document.getElementById('stat-kpi-companies');
+
+      if (kpiTotal) kpiTotal.textContent = totalCount;
+      if (kpiFavs) kpiFavs.textContent = favCount;
+      if (kpiTracked) kpiTracked.textContent = targetsCount;
+      if (kpiDiscovered) kpiDiscovered.textContent = discoveredCount;
+      if (badgeAll) badgeAll.textContent = totalCount;
+      if (badgeFav) badgeFav.textContent = favCount;
+      if (badgeTargets) badgeTargets.textContent = targetsCount;
+      if (navCompCount) navCompCount.textContent = totalCount;
+      if (statKpiCompanies) statKpiCompanies.textContent = totalCount;
+
+      // Filter list based on active view filter (default: 'all')
+      const currentFilter = state.companyViewFilter || 'all';
+      let listToRender = fullList;
+      if (currentFilter === 'favorites') {
+        listToRender = fullList.filter(c => c.isFavorite);
+      } else if (currentFilter === 'targets') {
+        listToRender = fullList.filter(c => c.isTarget);
       }
+
+      // Sort: Favorites first, then Priority Targets, then job count descending, then alphabetical
+      listToRender.sort((a, b) => {
+        if (a.isFavorite !== b.isFavorite) return a.isFavorite ? -1 : 1;
+        if (a.isTarget !== b.isTarget) return a.isTarget ? -1 : 1;
+        if (b.jobCount !== a.jobCount) return b.jobCount - a.jobCount;
+        return a.name.localeCompare(b.name);
+      });
 
       if (listToRender.length === 0) {
         container.innerHTML = `
           <div class="col-span-full py-12 text-center bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-800 p-8">
-            <span class="text-4xl block mb-2">🏢</span>
-            <h3 class="font-bold text-sm text-slate-800 dark:text-white">No Companies Found</h3>
-            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Run an autonomous sprint to discover companies or add target employers manually.</p>
+            <span class="text-4xl block mb-2">${currentFilter === 'favorites' ? '⭐' : '🏢'}</span>
+            <h3 class="font-bold text-sm text-slate-800 dark:text-white">${currentFilter === 'favorites' ? 'No Favorite Companies Selected' : 'No Companies Found'}</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">${currentFilter === 'favorites' ? 'Click the ⭐ Favorite button on any company card to save it as a favorite.' : 'Run an autonomous sprint to discover companies or add target employers manually.'}</p>
           </div>
         `;
         return;
@@ -2567,25 +2647,23 @@
         const safeName = c.name.replace(/'/g, "\\'");
 
         return `
-          <div class="company-card bg-white dark:bg-slate-900 border ${c.isTarget ? 'border-amber-200 dark:border-amber-900/50' : 'border-slate-200 dark:border-slate-800'} rounded-lg p-5 shadow-sm hover:shadow-md transition flex flex-col justify-between space-y-4 group">
+          <div class="company-card bg-white dark:bg-slate-900 border ${c.isFavorite ? 'border-amber-300 dark:border-amber-600/70 ring-1 ring-amber-400/30' : (c.isTarget ? 'border-blue-200 dark:border-blue-900/50' : 'border-slate-200 dark:border-slate-800')} rounded-lg p-5 shadow-sm hover:shadow-md transition flex flex-col justify-between space-y-4 group">
             <div class="space-y-3">
               <div class="flex items-start space-x-3">
                 <div class="w-12 h-12 rounded-xl bg-gradient-to-tr ${grad} text-white font-bold flex items-center justify-center text-sm shrink-0 shadow-md">
                   ${initials}
                 </div>
                 <div class="min-w-0 flex-1">
-                  <div class="flex items-center justify-between gap-1">
+                  <div class="flex items-center justify-between gap-1.5">
                     <div class="flex items-center space-x-1.5 min-w-0">
                       <h3 class="font-bold text-sm text-slate-900 dark:text-white truncate group-hover:text-blue-600 transition" title="${c.name}">${c.name}</h3>
-                      ${c.isTarget ? '<span class="text-amber-400 text-xs shrink-0" title="Priority Target">⭐</span>' : ''}
+                      ${c.isFavorite ? '<span class="text-amber-500 text-xs shrink-0" title="Favorite Company (Protected from clean)">⭐</span>' : (c.isTarget ? '<span class="text-blue-500 text-xs shrink-0" title="Priority Target">🎯</span>' : '')}
                     </div>
-                    ${c.isTarget ? `
-                      <button onclick="deleteTargetCompany('${safeName}')" class="text-slate-300 dark:text-slate-600 hover:text-rose-500 dark:hover:text-rose-400 text-xs px-1.5 py-0.5 rounded transition shrink-0" title="Remove target company">✕</button>
-                    ` : `
-                      <button onclick="quickAddTargetCompany('${encodeURIComponent(c.name)}', event)" class="px-2 py-0.5 rounded bg-amber-50 dark:bg-amber-950/40 hover:bg-amber-100 dark:hover:bg-amber-900/60 text-amber-700 dark:text-amber-300 border border-amber-300 dark:border-amber-600 text-[10px] font-bold transition flex items-center space-x-1 shrink-0 shadow-xs" title="Add ${c.name} to Target Employers">
-                        <span>⭐ Add</span>
-                      </button>
-                    `}
+                    <!-- Favorite Toggle Button -->
+                    <button onclick="toggleFavoriteCompany('${safeName}', event)" class="px-2 py-0.5 rounded-md text-[11px] font-bold transition flex items-center space-x-1 shrink-0 ${c.isFavorite ? 'bg-amber-100 dark:bg-amber-950/70 text-amber-700 dark:text-amber-300 border border-amber-400 dark:border-amber-500 shadow-xs' : 'bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-amber-600 dark:text-slate-400 dark:hover:text-amber-400 border border-slate-200 dark:border-slate-700 hover:border-amber-300'}" title="${c.isFavorite ? '⭐ Favorite (Won\'t delete on Clean). Click to un-favorite.' : '☆ Click to mark as Favorite (Protects from Clean)'}">
+                      <span>${c.isFavorite ? '⭐' : '☆'}</span>
+                      <span>${c.isFavorite ? 'Favorite' : 'Favorite'}</span>
+                    </button>
                   </div>
                   <p class="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">${c.industry}</p>
                   <p class="text-[11px] text-slate-400 dark:text-slate-500 truncate">📍 ${c.hq}</p>
@@ -2607,6 +2685,14 @@
                   <span>View Roles</span>
                   <span>→</span>
                 </button>
+              ` : `
+                <span class="text-[11px] text-slate-400 dark:text-slate-500 italic">No active roles in DB</span>
+              `}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
               ` : `
                 <span class="text-[11px] text-slate-400 dark:text-slate-500 italic">No active roles in DB</span>
               `}
@@ -3936,8 +4022,17 @@
         "Siemens", "General Motors", "Ford", "Stellantis", "Panasonic Energy", "North Point Technology"
       ];
 
+      // Calculate total unique companies (targets + jobs)
+      const allCompaniesSet = new Set(targets.map(t => t.toLowerCase().trim()));
+      (state.jobs || []).forEach(j => {
+        if (j.company) allCompaniesSet.add(j.company.toLowerCase().trim());
+      });
+      const totalCompaniesCount = allCompaniesSet.size || targets.length;
+
       const kpiComp = document.getElementById('stat-kpi-companies');
-      if (kpiComp) kpiComp.textContent = targets.length;
+      if (kpiComp) kpiComp.textContent = totalCompaniesCount;
+      const navCompCount = document.getElementById('nav-count-companies');
+      if (navCompCount) navCompCount.textContent = totalCompaniesCount;
 
       const companyIndustries = {
         "Rockwell Automation": "Industrial Automation & MES",
@@ -4177,7 +4272,11 @@
       const todayCount = t.today_applied_count || 0;
       const limit = c.daily_limit || 20;
       const targetsList = (p.preferences && p.preferences.priority_targets) || [];
-      const targetsCount = targetsList.length || 11;
+      const allCompaniesSet = new Set(targetsList.map(item => item.toLowerCase().trim()));
+      jobs.forEach(j => {
+        if (j.company) allCompaniesSet.add(j.company.toLowerCase().trim());
+      });
+      const targetsCount = allCompaniesSet.size || targetsList.length || 11;
       const interviews = jobs.filter(j => j.application_stage === 'Interview' || (j.notes && j.notes.toLowerCase().includes('interview'))).length;
 
       const quotaPct = Math.min(100, Math.round((todayCount / limit) * 100));

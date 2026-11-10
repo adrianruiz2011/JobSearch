@@ -1253,6 +1253,118 @@ app.post("/api/companies/delete", (req, res) => {
   }
 });
 
+// Toggle company favorite status
+app.post("/api/companies/favorite", (req: any, res) => {
+  try {
+    const { company } = req.body || {};
+    if (!company || typeof company !== "string" || !company.trim()) {
+      return res.status(400).json({ error: "Company name is required" });
+    }
+    const cleanCompany = company.trim();
+    const profileKey = req.userProfileKey || "primary_user";
+    const active = getActiveUserProfile(profileKey);
+    const currentFavs: string[] = (active.preferences?.favorite_companies as string[]) || (active.preferences?.priority_targets as string[]) || [];
+    const isCurrentlyFav = currentFavs.some((c) => c.toLowerCase() === cleanCompany.toLowerCase());
+
+    let updatedFavs: string[];
+    let is_favorite: boolean;
+    if (isCurrentlyFav) {
+      updatedFavs = currentFavs.filter((c) => c.toLowerCase() !== cleanCompany.toLowerCase());
+      is_favorite = false;
+    } else {
+      updatedFavs = [...currentFavs, cleanCompany];
+      is_favorite = true;
+    }
+
+    // Keep priority_targets in sync as well
+    const currentTargets = (active.preferences?.priority_targets as string[]) || [];
+    let updatedTargets = currentTargets;
+    if (is_favorite && !currentTargets.some((c) => c.toLowerCase() === cleanCompany.toLowerCase())) {
+      updatedTargets = [...currentTargets, cleanCompany];
+    }
+
+    updateUserProfile(profileKey, {
+      preferences: {
+        ...active.preferences,
+        favorite_companies: updatedFavs,
+        priority_targets: updatedTargets,
+      },
+    });
+
+    // Also update tracker jobs for this company
+    const tracker = getTracker(req);
+    const data = tracker.getData();
+    let jobsUpdated = 0;
+    for (const job of data.jobs) {
+      if ((job.company || "").toLowerCase().includes(cleanCompany.toLowerCase()) || cleanCompany.toLowerCase().includes((job.company || "").toLowerCase())) {
+        job.is_favorite = is_favorite;
+        jobsUpdated++;
+      }
+    }
+    if (jobsUpdated > 0) {
+      tracker.saveData(data);
+    }
+
+    res.json({
+      success: true,
+      company: cleanCompany,
+      is_favorite,
+      favorite_companies: updatedFavs,
+      priority_targets: updatedTargets,
+      jobs_updated: jobsUpdated,
+    });
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Clean non-favorite companies from tracker and candidate preferences
+app.post("/api/companies/clean", (req: any, res) => {
+  try {
+    const profileKey = req.userProfileKey || "primary_user";
+    const active = getActiveUserProfile(profileKey);
+    const currentFavs: string[] = (active.preferences?.favorite_companies as string[]) || (active.preferences?.priority_targets as string[]) || [];
+
+    // Also protect companies that have favorited jobs or applied jobs in tracker
+    const tracker = getTracker(req);
+    const data = tracker.getData();
+    const favJobCompanies = data.jobs.filter((j) => j.is_favorite || j.status === "APPLIED").map((j) => j.company).filter(Boolean);
+    const protectedCompanies = Array.from(new Set([...currentFavs, ...favJobCompanies]));
+
+    // Clean from tracker
+    const result = tracker.cleanCompanies(protectedCompanies, true);
+
+    // Also update priority_targets to only keep protected ones
+    const currentTargets = (active.preferences?.priority_targets as string[]) || [];
+    const updatedTargets = currentTargets.filter((c) =>
+      protectedCompanies.some((p) => p.toLowerCase() === c.toLowerCase() || c.toLowerCase().includes(p.toLowerCase()) || p.toLowerCase().includes(c.toLowerCase()))
+    );
+    if (updatedTargets.length !== currentTargets.length) {
+      updateUserProfile(profileKey, {
+        preferences: {
+          ...active.preferences,
+          priority_targets: updatedTargets,
+          favorite_companies: currentFavs.filter((f) => protectedCompanies.some((p) => p.toLowerCase() === f.toLowerCase())),
+        },
+      });
+    }
+
+    const updatedData = tracker.getData();
+    const remainingCompanies = Array.from(new Set(updatedData.jobs.map((j) => j.company).filter(Boolean)));
+
+    res.json({
+      success: true,
+      removed_jobs: result.removed_jobs,
+      removed_companies: result.removed_companies,
+      remaining_jobs: result.remaining_jobs,
+      remaining_companies_count: remainingCompanies.length,
+      protected_companies_count: protectedCompanies.length,
+    });
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 // Authenticate session / login
 app.post("/api/auth/login", (req, res) => {
   try {
