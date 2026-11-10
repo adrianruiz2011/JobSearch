@@ -259,3 +259,72 @@ test("Application Pipeline: Tracks submissions, stage progressions, unapply, and
   }
 });
 
+test("Application Pipeline: LinkedIn URL processing via LinkedIn MCP extracts details and auto-evaluates", async () => {
+  const { extractLinkedInJobId } = await import("../src/services/linkedin.js");
+  const testTrackerPath = path.resolve(process.cwd(), "jobs", `test-linkedin-mcp-${Date.now()}.json`);
+  const tracker = new TrackerService(testTrackerPath);
+
+  try {
+    const rawUrl = "https://www.linkedin.com/jobs/view/4988776655/?trackingId=abc123xyz";
+    const jobId = extractLinkedInJobId(rawUrl);
+    assert.strictEqual(jobId, "4988776655", "Job ID must be extracted from URL");
+
+    // Simulate LinkedIn MCP fetching job details
+    const mockDetails = {
+      job_id: jobId!,
+      title: "Senior MES Automation Specialist",
+      company: "Stellantis Detroit",
+      location: "Auburn Hills, MI",
+      workplace_type: "Hybrid",
+      description: "Leading Siemens SIMATIC IT and Rockwell FactoryTalk MES plant floor deployment.",
+      apply_url: `https://www.linkedin.com/jobs/view/${jobId}`,
+      easy_apply: false,
+    };
+
+    // Simulate AI scoring
+    const mockEvaluation = {
+      score: 9.2,
+      matches_constraints: true,
+      fit_summary: "Exceptional technical match in Michigan.",
+      pros: ["16 years MES", "Siemens SIMATIC IT"],
+      cons: [],
+      missing_keywords: ["Ignition SCADA"],
+      pitch_angle: "Focus on EV battery gigafactory experience.",
+      status: "SUITABLE" as const,
+      evaluated_at: new Date().toISOString(),
+    };
+
+    // Save evaluated job
+    tracker.upsertJob({
+      job_id: jobId!,
+      title: mockDetails.title,
+      company: mockDetails.company,
+      location: mockDetails.location,
+      workplace_type: mockDetails.workplace_type,
+      apply_url: mockDetails.apply_url,
+      easy_apply: mockDetails.easy_apply,
+      discovered_at: new Date().toISOString(),
+      status: "SUITABLE",
+      notes: `[Score: ${mockEvaluation.score}/10] ${mockEvaluation.fit_summary}`,
+      evaluation: mockEvaluation,
+    });
+
+    const saved = tracker.getJob("4988776655");
+    assert.ok(saved);
+    assert.strictEqual(saved?.title, "Senior MES Automation Specialist");
+    assert.strictEqual(saved?.company, "Stellantis Detroit");
+    assert.strictEqual(saved?.evaluation?.score, 9.2);
+
+    // Now candidate marks as applied with initial stage
+    tracker.markApplied("4988776655", "Submitted with tailored ATS resume", "SCREENING");
+    const applied = tracker.getJob("4988776655");
+    assert.strictEqual(applied?.status, "APPLIED");
+    assert.strictEqual(applied?.application_stage, "SCREENING");
+    assert.strictEqual(tracker.getData().stats.applied, 1);
+  } finally {
+    if (fs.existsSync(testTrackerPath)) {
+      fs.unlinkSync(testTrackerPath);
+    }
+  }
+});
+

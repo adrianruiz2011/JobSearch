@@ -1899,6 +1899,31 @@
         <button onclick="closeLogApplicationModal()" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-lg">✕</button>
       </div>
       <div class="p-5 space-y-3.5 text-xs max-h-[75vh] overflow-y-auto">
+        <!-- LinkedIn URL Auto-Fetch & Process via MCP Card -->
+        <div class="p-3.5 bg-blue-50/70 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-900/50 rounded-xl space-y-2.5">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center space-x-1.5">
+              <span class="text-sm">⚡</span>
+              <span class="font-bold text-slate-800 dark:text-blue-300 text-xs">Import from LinkedIn URL</span>
+            </div>
+            <span class="text-[10px] text-blue-600 dark:text-blue-400 font-mono font-semibold bg-blue-100 dark:bg-blue-900/60 px-2 py-0.5 rounded-full">LinkedIn MCP + GPU AI</span>
+          </div>
+          <div class="flex items-center space-x-2">
+            <input type="text" id="manual-app-linkedin-url" placeholder="Paste LinkedIn URL: https://www.linkedin.com/jobs/view/..." class="flex-1 bg-white dark:bg-slate-900 border border-blue-200 dark:border-blue-800 rounded-lg px-3 py-2 text-xs text-slate-800 dark:text-slate-200 focus:outline-none focus:border-blue-500 shadow-sm" onkeydown="if(event.key==='Enter'){event.preventDefault();fetchAndProcessLinkedInUrl();}">
+            <button type="button" id="btn-fetch-linkedin-mcp" onclick="fetchAndProcessLinkedInUrl()" class="px-3.5 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs shadow-sm transition shrink-0 flex items-center space-x-1.5">
+              <span id="fetch-linkedin-icon">⚡</span>
+              <span id="fetch-linkedin-text">Fetch &amp; Process</span>
+            </button>
+          </div>
+          <div id="manual-app-linkedin-status" class="hidden text-xs"></div>
+        </div>
+
+        <div class="flex items-center my-1">
+          <div class="flex-grow border-t border-slate-200 dark:border-slate-800"></div>
+          <span class="px-2 text-[10px] text-slate-400 uppercase tracking-wider font-semibold">Or Review &amp; Edit Details</span>
+          <div class="flex-grow border-t border-slate-200 dark:border-slate-800"></div>
+        </div>
+
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Position Title *</label>
@@ -2193,16 +2218,148 @@
     }
 
     function openLogApplicationModal() {
+      state.currentProcessedJobId = null;
       const modal = document.getElementById('log-application-modal');
       if (modal) {
         modal.classList.remove('hidden');
-        document.getElementById('manual-app-title')?.focus();
+        const urlInput = document.getElementById('manual-app-linkedin-url');
+        const statusEl = document.getElementById('manual-app-linkedin-status');
+        if (urlInput) urlInput.value = '';
+        if (statusEl) {
+          statusEl.className = 'hidden text-xs';
+          statusEl.innerHTML = '';
+        }
+        urlInput?.focus();
       }
     }
 
     function closeLogApplicationModal() {
       const modal = document.getElementById('log-application-modal');
       if (modal) modal.classList.add('hidden');
+    }
+
+    async function fetchAndProcessLinkedInUrl() {
+      const urlInput = document.getElementById('manual-app-linkedin-url');
+      const statusEl = document.getElementById('manual-app-linkedin-status');
+      const fetchBtn = document.getElementById('btn-fetch-linkedin-mcp');
+      const fetchIcon = document.getElementById('fetch-linkedin-icon');
+      const fetchText = document.getElementById('fetch-linkedin-text');
+
+      const rawUrl = urlInput ? urlInput.value.trim() : '';
+      if (!rawUrl) {
+        showToast('Please paste a LinkedIn job URL or Job ID', 'warning');
+        urlInput?.focus();
+        return;
+      }
+
+      // UI loading state
+      if (fetchBtn) fetchBtn.disabled = true;
+      if (fetchIcon) fetchIcon.innerHTML = '⏳';
+      if (fetchText) fetchText.textContent = 'Processing MCP...';
+      if (statusEl) {
+        statusEl.className = 'text-xs block bg-blue-50 dark:bg-blue-950/60 border border-blue-200 dark:border-blue-900 text-blue-700 dark:text-blue-300 p-3 rounded-lg animate-pulse';
+        statusEl.innerHTML = `
+          <div class="flex items-center space-x-2">
+            <span class="animate-spin text-sm">🔄</span>
+            <div>
+              <p class="font-bold">Contacting LinkedIn MCP &amp; Local GPU AI...</p>
+              <p class="text-[11px] text-blue-600/80 dark:text-blue-400">Fetching description, checking Michigan/Remote constraints, scoring fit &amp; generating tailored ATS resume.</p>
+            </div>
+          </div>
+        `;
+      }
+
+      try {
+        const res = await fetch('/api/applications/process-linkedin', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ url: rawUrl, autoSave: false })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          throw new Error(data.error || 'Failed to process LinkedIn job');
+        }
+
+        const { job, evaluation, tailored } = data;
+        state.currentProcessedJobId = job.job_id;
+
+        // Autofill form inputs
+        const titleInput = document.getElementById('manual-app-title');
+        if (titleInput && job.title) titleInput.value = job.title;
+
+        const companyInput = document.getElementById('manual-app-company');
+        if (companyInput && job.company) companyInput.value = job.company;
+
+        const locationInput = document.getElementById('manual-app-location');
+        if (locationInput && job.location) locationInput.value = job.location;
+
+        const workplaceInput = document.getElementById('manual-app-workplace');
+        if (workplaceInput && job.workplace_type) workplaceInput.value = job.workplace_type;
+
+        const urlField = document.getElementById('manual-app-url');
+        if (urlField && job.apply_url) urlField.value = job.apply_url;
+
+        const notesField = document.getElementById('manual-app-notes');
+        if (notesField) {
+          const score = evaluation?.score || 0;
+          const summary = evaluation?.fit_summary || '';
+          const pitch = evaluation?.pitch_angle || '';
+          notesField.value = `[Score: ${score}/10] ${summary}\n\nPitch Angle: ${pitch}`;
+        }
+
+        // Render success card in modal
+        if (statusEl) {
+          const score = evaluation?.score || 0;
+          const isHigh = score >= 8.0;
+          const scoreColor = isHigh ? 'text-emerald-700 bg-emerald-100 dark:bg-emerald-950 dark:text-emerald-300' : 'text-blue-700 bg-blue-100 dark:bg-blue-950 dark:text-sky-300';
+
+          statusEl.className = 'text-xs block bg-emerald-50/80 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 p-3 rounded-lg space-y-2';
+          statusEl.innerHTML = `
+            <div class="flex items-center justify-between">
+              <span class="font-bold text-emerald-800 dark:text-emerald-300 flex items-center space-x-1.5">
+                <span>✓</span>
+                <span>Job Verified via LinkedIn MCP</span>
+              </span>
+              <span class="px-2 py-0.5 rounded-full font-mono font-bold text-[11px] ${scoreColor}">
+                Match Score: ${score.toFixed(1)} / 10
+              </span>
+            </div>
+            <p class="text-[11px] text-slate-600 dark:text-slate-300">${evaluation?.fit_summary || 'Evaluated against candidate constraints.'}</p>
+            <div class="flex flex-wrap items-center gap-2 pt-1">
+              ${tailored ? `
+                <a href="/api/jobs/${job.job_id}/tailored-resume" target="_blank" class="px-2.5 py-1 rounded bg-white dark:bg-slate-900 border border-emerald-300 dark:border-emerald-700 text-emerald-700 dark:text-emerald-300 font-bold text-[11px] flex items-center space-x-1 shadow-sm hover:bg-emerald-50">
+                  <span>📄</span>
+                  <span>Preview Tailored ATS Resume (PDF)</span>
+                </a>
+              ` : ''}
+              <button type="button" onclick="openPitchModal('${job.job_id}')" class="px-2.5 py-1 rounded bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 font-medium text-[11px] shadow-sm">
+                ✉️ View Package
+              </button>
+            </div>
+          `;
+        }
+
+        showToast(`✓ Fetched "${job.title}" at "${job.company}" (Score: ${evaluation?.score || 0}/10)`, 'success', 3500);
+
+        // Prepend to local state.jobs so table reflects it
+        const existingIdx = (state.jobs || []).findIndex(j => j.job_id === job.job_id);
+        if (existingIdx >= 0) {
+          state.jobs[existingIdx] = job;
+        } else {
+          state.jobs.unshift(job);
+        }
+        renderApplicationsPage();
+      } catch (err) {
+        if (statusEl) {
+          statusEl.className = 'text-xs block bg-rose-50 dark:bg-rose-950/60 border border-rose-200 dark:border-rose-900 text-rose-700 dark:text-rose-300 p-3 rounded-lg';
+          statusEl.innerHTML = `<span class="font-bold">Error:</span> ${err.message}`;
+        }
+        showToast(err.message, 'error', 4000);
+      } finally {
+        if (fetchBtn) fetchBtn.disabled = false;
+        if (fetchIcon) fetchIcon.innerHTML = '⚡';
+        if (fetchText) fetchText.textContent = 'Fetch & Process';
+      }
     }
 
     async function submitManualApplication() {
@@ -2226,6 +2383,7 @@
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
+            job_id: state.currentProcessedJobId || undefined,
             title,
             company,
             location,
@@ -2258,15 +2416,13 @@
           document.getElementById('manual-app-contact').value = '';
           document.getElementById('manual-app-date').value = '';
           document.getElementById('manual-app-notes').value = '';
-
-          state.applicationsTabFilter = 'ALL';
+          state.currentProcessedJobId = null;
           renderApplicationsPage();
-          renderJobs();
         } else {
-          throw new Error(data.error || 'Failed to save');
+          throw new Error(data.error || 'Failed to log application');
         }
       } catch (err) {
-        showToast('Error saving application: ' + err.message, 'error');
+        showToast(err.message, 'error');
       }
     }
 

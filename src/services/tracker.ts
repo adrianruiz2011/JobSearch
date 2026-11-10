@@ -70,13 +70,18 @@ export class TrackerService {
     this.saveData(data);
   }
 
-  public markApplied(jobId: string, notes?: string): boolean {
+  public markApplied(
+    jobId: string,
+    notes?: string,
+    stage?: "APPLIED" | "SCREENING" | "INTERVIEW" | "OFFER" | "REJECTED"
+  ): boolean {
     const data = this.getData();
     const job = data.jobs.find((j) => j.job_id === jobId);
     if (!job) return false;
 
     job.status = "APPLIED";
     job.applied_at = new Date().toISOString();
+    job.application_stage = stage || job.application_stage || "APPLIED";
     if (notes) job.notes = notes;
     this.saveData(data);
     return true;

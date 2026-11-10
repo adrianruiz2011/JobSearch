@@ -1,10 +1,22 @@
 import test from "node:test";
 import assert from "node:assert";
 import { server } from "../src/mcp/server.js";
+import { extractLinkedInJobId } from "../src/services/linkedin.js";
 import {
   CallToolRequestSchema,
   ListToolsRequestSchema,
 } from "@modelcontextprotocol/sdk/types.js";
+
+test("extractLinkedInJobId correctly extracts job IDs across various URL schemes", () => {
+  assert.strictEqual(extractLinkedInJobId("https://www.linkedin.com/jobs/view/4444048733"), "4444048733");
+  assert.strictEqual(extractLinkedInJobId("https://www.linkedin.com/jobs/view/4444048733/"), "4444048733");
+  assert.strictEqual(extractLinkedInJobId("https://www.linkedin.com/jobs/view/4444048733?refId=abc&trackingId=123"), "4444048733");
+  assert.strictEqual(extractLinkedInJobId("https://www.linkedin.com/jobs/search/?currentJobId=4444048733&keywords=MES"), "4444048733");
+  assert.strictEqual(extractLinkedInJobId("https://www.linkedin.com/jobs/collections/recommended/?currentJobId=4444048733"), "4444048733");
+  assert.strictEqual(extractLinkedInJobId("4444048733"), "4444048733");
+  assert.strictEqual(extractLinkedInJobId("https://google.com/jobs/1234"), null);
+  assert.strictEqual(extractLinkedInJobId(""), null);
+});
 
 test("JobSearch MCP Server: ListTools returns comprehensive tool definitions including sprint and resume tailoring", async () => {
   // Test ListTools handler directly via server
@@ -33,6 +45,7 @@ test("JobSearch MCP Server: ListTools returns comprehensive tool definitions inc
     "get_conversion_funnel",
     "get_tracker_stats",
     "mark_job_applied",
+    "process_linkedin_job_url",
   ];
 
   for (const tool of requiredTools) {

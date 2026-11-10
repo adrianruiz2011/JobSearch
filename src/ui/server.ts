@@ -4,7 +4,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { CONFIG, ROOT_DIR } from "../config.js";
 import { AIService } from "../services/ai.js";
-import { LinkedInMcpClient } from "../services/linkedin.js";
+import { LinkedInMcpClient, extractLinkedInJobId } from "../services/linkedin.js";
 import { TrackerService } from "../services/tracker.js";
 import { getCandidateProfile } from "../services/profile.js";
 import { SprintOrchestrator } from "../agent/orchestrator.js";
@@ -441,27 +441,29 @@ app.post("/api/jobs/:id/unapply", (req, res) => {
 // Manually log direct application
 app.post("/api/applications/log", (req, res) => {
   try {
-    const { title, company, location, workplace_type, apply_url, stage, notes, interview_date, recruiter_contact } = req.body || {};
+    const { job_id, title, company, location, workplace_type, apply_url, stage, notes, interview_date, recruiter_contact } = req.body || {};
     if (!title || !company) {
       return res.status(400).json({ error: "Position title and company name are required" });
     }
-    const newId = `manual-${Date.now()}`;
+    const targetId = job_id ? String(job_id).trim() : `manual-${Date.now()}`;
+    const existing = trackerService.getJob(targetId);
+
     const newJob: TrackedJob = {
-      job_id: newId,
+      job_id: targetId,
       title: String(title).trim(),
       company: String(company).trim(),
-      location: String(location || "Detroit, MI").trim(),
-      workplace_type: workplace_type || "Remote",
-      apply_url: String(apply_url || "").trim(),
-      easy_apply: false,
-      discovered_at: new Date().toISOString(),
+      location: String(location || existing?.location || "Detroit, MI").trim(),
+      workplace_type: workplace_type || existing?.workplace_type || "Remote",
+      apply_url: String(apply_url || existing?.apply_url || "").trim(),
+      easy_apply: existing?.easy_apply ?? false,
+      discovered_at: existing?.discovered_at || new Date().toISOString(),
       applied_at: new Date().toISOString(),
       status: "APPLIED",
       application_stage: stage || "APPLIED",
-      notes: notes || "Logged directly in Applications Tracker",
-      interview_date: interview_date || undefined,
-      recruiter_contact: recruiter_contact || undefined,
-      evaluation: {
+      notes: notes || existing?.notes || "Logged directly in Applications Tracker",
+      interview_date: interview_date || existing?.interview_date,
+      recruiter_contact: recruiter_contact || existing?.recruiter_contact,
+      evaluation: existing?.evaluation || {
         score: 9.0,
         matches_constraints: true,
         fit_summary: "Direct submission tracked in Applications & Submissions dashboard.",
@@ -472,11 +474,118 @@ app.post("/api/applications/log", (req, res) => {
         status: "SUITABLE",
         evaluated_at: new Date().toISOString(),
       },
+      tailored: existing?.tailored,
+      tailored_resume_path: existing?.tailored_resume_path,
     };
     trackerService.upsertJob(newJob);
-    trackerService.markApplied(newId, notes || "Logged directly in Applications Tracker");
+    const validStages = ["APPLIED", "SCREENING", "INTERVIEW", "OFFER", "REJECTED"] as const;
+    const appStage = (stage && validStages.includes(stage as any)) ? (stage as typeof validStages[number]) : "APPLIED";
+    trackerService.markApplied(targetId, newJob.notes, appStage);
     res.json({ success: true, job: newJob });
   } catch (err: any) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Fetch and process LinkedIn job URL via LinkedIn MCP + GPU AI
+app.post("/api/applications/process-linkedin", async (req, res) => {
+  try {
+    const { url, model, autoSave, stage, notes } = req.body || {};
+    if (!url) {
+      return res.status(400).json({ error: "LinkedIn job URL or Job ID is required" });
+    }
+
+    const jobId = extractLinkedInJobId(String(url));
+    if (!jobId) {
+      return res.status(400).json({
+        error: "Could not extract a valid LinkedIn Job ID from the provided URL. Expected format: https://www.linkedin.com/jobs/view/<job_id>",
+      });
+    }
+
+    const existing = trackerService.getJob(jobId);
+    console.log(`[LinkedIn MCP Process] Fetching job ${jobId} via LinkedIn MCP...`);
+    let details: JobDetails;
+    try {
+      details = await linkedinClient.getJobDetails(jobId, existing as any);
+    } catch (fetchErr: any) {
+      if (existing && existing.title) {
+        details = {
+          job_id: jobId,
+          title: existing.title,
+          company: existing.company,
+          location: existing.location,
+          workplace_type: existing.workplace_type || "Hybrid",
+          description: existing.evaluation?.fit_summary || existing.notes || "Job details from tracker database.",
+          apply_url: existing.apply_url || `https://www.linkedin.com/jobs/view/${jobId}`,
+          easy_apply: existing.easy_apply,
+        };
+      } else {
+        throw fetchErr;
+      }
+    }
+
+    console.log(`[LinkedIn MCP Process] Scoring job "${details.title}" at "${details.company}"...`);
+    const profile = getCandidateProfile();
+    const evaluation = existing?.evaluation || await aiService.evaluateJob(details, profile);
+
+    const tailoredModel = model || "gemma4:e4b";
+    let tailored = undefined;
+    try {
+      console.log(`[LinkedIn MCP Process] Generating tailored ATS resume with ${tailoredModel}...`);
+      const targetKeywords = evaluation.missing_keywords || [];
+      const tailoredResult = await resumeEngine.tailorFromTemplate({
+        job: details,
+        targetKeywords,
+        model: tailoredModel,
+      });
+      const appPackage = await aiService.tailorApplication(details, profile, evaluation);
+      tailored = {
+        ...appPackage,
+        tailored_resume_path: tailoredResult.tailoredPdfPath,
+        tailored_resume_filename: tailoredResult.tailoredPdfFilename,
+        injected_keywords: tailoredResult.injectedKeywords,
+      };
+    } catch (tailorErr: any) {
+      console.warn(`[LinkedIn MCP Process] Resume tailoring warning: ${tailorErr.message}`);
+    }
+
+    const validStages = ["APPLIED", "SCREENING", "INTERVIEW", "OFFER", "REJECTED"] as const;
+    const appStage = (stage && validStages.includes(stage as any)) ? (stage as typeof validStages[number]) : "APPLIED";
+
+    const initialStatus = autoSave ? "APPLIED" : (evaluation.score >= 7.0 ? "SUITABLE" : "EVALUATED");
+    const trackedJob: TrackedJob = {
+      job_id: jobId,
+      title: details.title,
+      company: details.company,
+      location: details.location,
+      workplace_type: details.workplace_type || "Hybrid",
+      apply_url: details.apply_url || `https://www.linkedin.com/jobs/view/${jobId}`,
+      easy_apply: Boolean(details.easy_apply),
+      discovered_at: new Date().toISOString(),
+      status: initialStatus,
+      application_stage: autoSave ? appStage : undefined,
+      applied_at: autoSave ? new Date().toISOString() : undefined,
+      notes: notes || `[Score: ${evaluation.score}/10] ${evaluation.fit_summary}`,
+      evaluation,
+      tailored,
+      tailored_resume_path: tailored?.tailored_resume_path,
+    };
+
+    trackerService.upsertJob(trackedJob);
+    if (autoSave) {
+      trackerService.markApplied(jobId, trackedJob.notes, appStage);
+    }
+
+    res.json({
+      success: true,
+      jobId,
+      job: trackedJob,
+      details,
+      evaluation,
+      tailored,
+    });
+  } catch (err: any) {
+    console.error(`[LinkedIn MCP Process Error] ${err.message}`);
     res.status(500).json({ error: err.message });
   }
 });

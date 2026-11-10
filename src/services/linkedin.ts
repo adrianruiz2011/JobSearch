@@ -424,3 +424,34 @@ export class LinkedInMcpClient {
   }
 }
 
+/**
+ * Extracts a LinkedIn numeric Job ID from various LinkedIn URL formats or bare ID strings.
+ */
+export function extractLinkedInJobId(input: string): string | null {
+  if (!input) return null;
+  const trimmed = input.trim();
+  // Bare job ID
+  if (/^\d{7,16}$/.test(trimmed)) {
+    return trimmed;
+  }
+  // Standard view URL: linkedin.com/jobs/view/4444048733
+  const viewMatch = trimmed.match(/\/jobs\/view\/(\d+)/i);
+  if (viewMatch && viewMatch[1]) {
+    return viewMatch[1];
+  }
+  // Search query parameter: currentJobId=4444048733
+  const queryMatch = trimmed.match(/[?&]currentJobId=(\d+)/i);
+  if (queryMatch && queryMatch[1]) {
+    return queryMatch[1];
+  }
+  // LinkedIn collections or path with /jobs/
+  if (trimmed.includes("linkedin.com")) {
+    const genericMatch = trimmed.match(/(\d{8,15})/);
+    if (genericMatch && genericMatch[1]) {
+      return genericMatch[1];
+    }
+  }
+  return null;
+}
+
+

@@ -7,11 +7,11 @@ import {
 import { AIService } from "../services/ai.js";
 import { getCandidateProfile } from "../services/profile.js";
 import { TrackerService } from "../services/tracker.js";
-import { LinkedInMcpClient } from "../services/linkedin.js";
+import { LinkedInMcpClient, extractLinkedInJobId } from "../services/linkedin.js";
 import { SprintOrchestrator } from "../agent/orchestrator.js";
 import { ResumeEngine } from "../services/resumeEngine.js";
 import { getActiveUserProfile, setActiveProfile, loadMultiUserConfig } from "../configLoader.js";
-import { JobDetails, JobEvaluation } from "../types.js";
+import { JobDetails, JobEvaluation, TrackedJob } from "../types.js";
 
 export const server = new Server(
   {
@@ -196,6 +196,20 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
             notes: { type: "string", description: "Optional notes on application submission" },
           },
           required: ["job_id"],
+        },
+      },
+      {
+        name: "process_linkedin_job_url",
+        description: "Fetch a LinkedIn job posting by its URL or Job ID using LinkedIn MCP, evaluate it against candidate constraints, tailor an ATS resume with target keywords, and record it in the Application Tracker.",
+        inputSchema: {
+          type: "object",
+          properties: {
+            url: { type: "string", description: "LinkedIn job posting URL (e.g. https://www.linkedin.com/jobs/view/1234567890) or Job ID" },
+            stage: { type: "string", description: "Optional initial pipeline stage: 'READY', 'APPLIED', 'SCREENING', 'INTERVIEW', 'OFFER'", enum: ["READY", "APPLIED", "SCREENING", "INTERVIEW", "OFFER"] },
+            model: { type: "string", description: "Model to use for resume tailoring (defaults to gemma4:e4b)" },
+            notes: { type: "string", description: "Optional candidate submission notes" },
+          },
+          required: ["url"],
         },
       },
     ],
@@ -446,6 +460,112 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
           {
             type: "text",
             text: JSON.stringify({ success, job_id: jobId }),
+          },
+        ],
+      };
+    }
+
+    case "process_linkedin_job_url": {
+      const inputUrl = String(args?.url || "");
+      if (!inputUrl) {
+        throw new Error("Missing 'url' parameter.");
+      }
+      const jobId = extractLinkedInJobId(inputUrl);
+      if (!jobId) {
+        throw new Error("Could not extract a valid LinkedIn Job ID from the provided URL.");
+      }
+
+      const existing = trackerService.getJob(jobId);
+      let details: JobDetails;
+      try {
+        details = await linkedinClient.getJobDetails(jobId, existing as any);
+      } catch (fetchErr: any) {
+        if (existing && existing.title) {
+          details = {
+            job_id: jobId,
+            title: existing.title,
+            company: existing.company,
+            location: existing.location,
+            workplace_type: existing.workplace_type || "Hybrid",
+            description: existing.evaluation?.fit_summary || existing.notes || "Job details from tracker database.",
+            apply_url: existing.apply_url || `https://www.linkedin.com/jobs/view/${jobId}`,
+            easy_apply: existing.easy_apply,
+          };
+        } else {
+          throw fetchErr;
+        }
+      }
+
+      const evaluation = existing?.evaluation || await aiService.evaluateJob(details, profile);
+      const tailoredModel = String(args?.model || "gemma4:e4b");
+
+      let tailored = undefined;
+      try {
+        const targetKeywords = evaluation.missing_keywords || [];
+        const tailoredResult = await resumeEngine.tailorFromTemplate({
+          job: details,
+          targetKeywords,
+          model: tailoredModel,
+        });
+        const appPackage = await aiService.tailorApplication(details, profile, evaluation);
+        tailored = {
+          ...appPackage,
+          tailored_resume_path: tailoredResult.tailoredPdfPath,
+          tailored_resume_filename: tailoredResult.tailoredPdfFilename,
+          injected_keywords: tailoredResult.injectedKeywords,
+        };
+      } catch (err: any) {
+        console.warn(`[MCP process_linkedin_job_url] Tailor warning: ${err.message}`);
+      }
+
+      const validStages = ["APPLIED", "SCREENING", "INTERVIEW", "OFFER", "REJECTED"] as const;
+      const rawStage = (args?.stage as string) || "APPLIED";
+      const isApplied = rawStage !== "READY";
+      const appStage = validStages.includes(rawStage as any) ? (rawStage as typeof validStages[number]) : "APPLIED";
+
+      const trackedJob: TrackedJob = {
+        job_id: jobId,
+        title: details.title,
+        company: details.company,
+        location: details.location,
+        workplace_type: details.workplace_type || "Hybrid",
+        apply_url: details.apply_url || `https://www.linkedin.com/jobs/view/${jobId}`,
+        easy_apply: Boolean(details.easy_apply),
+        discovered_at: new Date().toISOString(),
+        status: isApplied ? "APPLIED" : (evaluation.score >= 7.0 ? "SUITABLE" : "EVALUATED"),
+        application_stage: isApplied ? appStage : undefined,
+        applied_at: isApplied ? new Date().toISOString() : undefined,
+        notes: (args?.notes as string) || `[Score: ${evaluation.score}/10] ${evaluation.fit_summary}`,
+        evaluation,
+        tailored,
+        tailored_resume_path: tailored?.tailored_resume_path,
+      };
+
+      trackerService.upsertJob(trackedJob);
+      if (isApplied) {
+        trackerService.markApplied(jobId, trackedJob.notes, appStage);
+      }
+
+      return {
+        content: [
+          {
+            type: "text",
+            text: JSON.stringify(
+              {
+                success: true,
+                job_id: jobId,
+                title: details.title,
+                company: details.company,
+                location: details.location,
+                score: evaluation.score,
+                status: trackedJob.status,
+                stage: trackedJob.application_stage || "READY",
+                tailored_resume: tailored?.tailored_resume_filename,
+                fit_summary: evaluation.fit_summary,
+              },
+              null,
+              2
+            ),
           },
         ],
       };
