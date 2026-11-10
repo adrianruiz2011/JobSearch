@@ -1025,17 +1025,17 @@
   <div id="sprint-config-modal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 sm:p-4">
     <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
       <!-- Modal Header -->
-      <div class="p-4 sm:p-5 border-b border-slate-800 flex items-center justify-between bg-white dark:bg-slate-900/90 border-b border-slate-200 dark:border-slate-800 shrink-0">
+      <div class="p-4 sm:p-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-white dark:bg-slate-900/90 shrink-0">
         <div class="flex items-center space-x-3">
           <div class="w-9 h-9 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400 font-bold shrink-0">
             ⚡
           </div>
           <div>
-            <h3 class="text-sm sm:text-base font-bold text-white">Sprint Configuration &amp; Parameters</h3>
-            <p class="text-[11px] sm:text-xs text-slate-400">Configure publication timeframe, batch limit, and execution behavior</p>
+            <h3 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white">Sprint Configuration &amp; Parameters</h3>
+            <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">Configure publication timeframe, batch limit, and execution behavior</p>
           </div>
         </div>
-        <button onclick="closeSprintConfigModal()" class="text-slate-400 hover:text-white transition p-1">
+        <button onclick="closeSprintConfigModal()" class="text-slate-400 hover:text-slate-600 dark:hover:text-white transition p-1">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
         </button>
       </div>
@@ -1044,25 +1044,25 @@
       <div class="p-4 sm:p-6 overflow-y-auto space-y-4 text-xs flex-1">
         <!-- Timeframe Selector Options -->
         <div class="bg-slate-50 dark:bg-slate-950 p-4 rounded-xl border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 space-y-2.5">
-          <label class="font-bold text-white flex items-center space-x-1.5">
+          <label class="font-bold text-slate-800 dark:text-white flex items-center space-x-1.5">
             <span>📅</span>
             <span>Posting Publication Timeframe (Lookback Window)</span>
           </label>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-1">
-            <button type="button" onclick="selectModalTimeframe(7)" id="modal-tf-7" class="p-3 rounded-xl border text-left transition flex flex-col justify-between border-emerald-500 bg-emerald-500/10 text-white">
+            <button type="button" onclick="selectModalTimeframe(7)" id="modal-tf-7" class="p-3 rounded-xl border text-left transition flex flex-col justify-between border-emerald-500 bg-emerald-50 dark:bg-emerald-500/10 text-emerald-950 dark:text-white shadow-sm">
               <span class="font-bold text-sm">7 Days</span>
-              <span class="text-[10px] text-emerald-300 font-medium mt-1">Default / Fresh</span>
-              <span class="text-[9px] text-slate-400 mt-0.5">High response rates</span>
+              <span class="text-[10px] text-emerald-600 dark:text-emerald-300 font-medium mt-1">Default / Fresh</span>
+              <span class="text-[9px] text-slate-500 dark:text-slate-400 mt-0.5">High response rates</span>
             </button>
-            <button type="button" onclick="selectModalTimeframe(15)" id="modal-tf-15" class="p-3 rounded-xl border text-left transition flex flex-col justify-between border-slate-800 bg-slate-900 hover:border-slate-700 text-slate-300">
+            <button type="button" onclick="selectModalTimeframe(15)" id="modal-tf-15" class="p-3 rounded-xl border text-left transition flex flex-col justify-between border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-slate-300 dark:hover:border-slate-700 text-slate-700 dark:text-slate-300 shadow-sm">
               <span class="font-bold text-sm">15 Days</span>
-              <span class="text-[10px] text-slate-400 font-medium mt-1">Extended Window</span>
-              <span class="text-[9px] text-slate-500 mt-0.5">Steady pipelines</span>
+              <span class="text-[10px] text-slate-500 dark:text-slate-400 font-medium mt-1">Extended Window</span>
+              <span class="text-[9px] text-slate-400 dark:text-slate-500 mt-0.5">Steady pipelines</span>
             </button>
-            <button type="button" onclick="selectModalTimeframe(30)" id="modal-tf-30" class="p-3 rounded-xl border text-left transition flex flex-col justify-between border-slate-800 bg-slate-900 hover:border-slate-700 text-slate-300">
+            <button type="button" onclick="selectModalTimeframe(30)" id="modal-tf-30" class="p-3 rounded-xl border text-left transition flex flex-col justify-between border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-slate-300 dark:hover:border-slate-700 text-slate-700 dark:text-slate-300 shadow-sm">
               <span class="font-bold text-sm">30 Days</span>
-              <span class="text-[10px] text-amber-400 font-medium mt-1">New User / Max</span>
-              <span class="text-[9px] text-slate-500 mt-0.5">Broadest discovery</span>
+              <span class="text-[10px] text-amber-600 dark:text-amber-400 font-medium mt-1">New User / Max</span>
+              <span class="text-[9px] text-slate-400 dark:text-slate-500 mt-0.5">Broadest discovery</span>
             </button>
           </div>
         </div>
@@ -1070,20 +1070,20 @@
         <!-- Batch Limit -->
         <div class="bg-slate-50 dark:bg-slate-950 p-4 rounded-xl border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 flex items-center justify-between">
           <div>
-            <span class="font-bold text-white">Batch Evaluation Limit</span>
-            <p class="text-slate-400 text-[11px]">Maximum jobs to discover and evaluate in this sprint</p>
+            <span class="font-bold text-slate-800 dark:text-white">Batch Evaluation Limit</span>
+            <p class="text-slate-500 dark:text-slate-400 text-[11px]">Maximum jobs to discover and evaluate in this sprint</p>
           </div>
           <div class="flex items-center space-x-2">
-            <input type="number" id="modal-sprint-max-jobs" value="15" min="1" max="50" class="w-20 bg-slate-800 border border-slate-700 rounded-lg px-2.5 py-1.5 text-white font-mono text-xs focus:outline-none focus:border-emerald-500">
+            <input type="number" id="modal-sprint-max-jobs" value="15" min="1" max="50" class="w-20 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-slate-900 dark:text-white font-mono text-xs focus:outline-none focus:border-emerald-500 shadow-sm">
             <span class="text-slate-500 text-[11px]">roles</span>
           </div>
         </div>
 
         <!-- Log Clearing Behavior Notice -->
-        <div class="bg-slate-50 dark:bg-slate-950 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200/80 flex items-start space-x-2.5 text-slate-400">
-          <span class="text-base text-sky-400">🧹</span>
+        <div class="bg-slate-50 dark:bg-slate-950 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 text-slate-700 dark:text-slate-300 flex items-start space-x-2.5">
+          <span class="text-base text-sky-500">🧹</span>
           <div class="text-[11px] leading-relaxed">
-            <span class="text-slate-200 font-medium">Automatic Log Reset:</span>
+            <span class="text-slate-900 dark:text-slate-200 font-medium">Automatic Log Reset:</span>
             Terminal execution stream will automatically clear when launching a new sprint, providing an uncluttered, real-time log.
           </div>
         </div>
@@ -1091,11 +1091,11 @@
 
       <!-- Modal Footer -->
       <div class="p-3.5 sm:p-4 bg-slate-50 dark:bg-slate-950 border-t border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 shrink-0">
-        <button onclick="clearSprintLogs()" class="text-xs text-slate-400 hover:text-slate-200 transition py-1 text-center sm:text-left">
+        <button onclick="clearSprintLogs()" class="text-xs text-slate-500 hover:text-slate-800 dark:text-slate-400 dark:hover:text-slate-200 transition py-1 text-center sm:text-left">
           🧹 Clear Logs Now
         </button>
         <div class="flex items-center space-x-2.5">
-          <button onclick="closeSprintConfigModal()" class="flex-1 sm:flex-none px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium border border-slate-700 transition">
+          <button onclick="closeSprintConfigModal()" class="flex-1 sm:flex-none px-4 py-2 rounded-xl bg-white hover:bg-slate-100 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-medium border border-slate-300 dark:border-slate-700 transition shadow-sm">
             Close
           </button>
           <button onclick="launchSprintFromModal()" class="flex-1 sm:flex-none px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 active:bg-emerald-700 text-white font-bold text-xs shadow-lg shadow-emerald-600/30 transition flex items-center justify-center space-x-1.5">
@@ -1109,12 +1109,12 @@
   <!-- Pitch / Cover Letter Modal -->
   <div id="pitch-modal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
     <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-3xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
-      <div class="p-5 border-b border-slate-800 flex items-center justify-between">
+      <div class="p-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-white dark:bg-slate-900/90">
         <div>
-          <h3 class="text-base font-bold text-white" id="modal-title">Tailored Application Package</h3>
-          <p class="text-xs text-slate-400" id="modal-subtitle">Crafted by Qwen 3.5 AI</p>
+          <h3 class="text-base font-bold text-slate-900 dark:text-white" id="modal-title">Tailored Application Package</h3>
+          <p class="text-xs text-slate-500 dark:text-slate-400" id="modal-subtitle">Crafted by Qwen 3.5 AI</p>
         </div>
-        <button onclick="closeModal()" class="text-slate-400 hover:text-white">
+        <button onclick="closeModal()" class="text-slate-400 hover:text-slate-600 dark:hover:text-white">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
         </button>
       </div>
@@ -1123,11 +1123,11 @@
         <div id="modal-tailored-resume-section" class="bg-slate-50 dark:bg-slate-950 p-4 rounded-xl border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 space-y-2 hidden">
           <div class="flex items-center justify-between flex-wrap gap-2">
             <div>
-              <span class="font-bold text-amber-400 uppercase tracking-wider block flex items-center space-x-1.5">
+              <span class="font-bold text-amber-500 dark:text-amber-400 uppercase tracking-wider block flex items-center space-x-1.5">
                 <span>📄</span>
                 <span>Job-Tailored ATS Resume (FR-TH-02)</span>
               </span>
-              <p class="text-[11px] text-slate-400">Dynamically compiled with target keywords required by this job description.</p>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">Dynamically compiled with target keywords required by this job description.</p>
             </div>
             <a id="modal-tailored-resume-link" href="#" target="_blank" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs transition flex items-center space-x-1.5 shadow-sm">
               <span>👁️</span>
@@ -1135,56 +1135,56 @@
             </a>
           </div>
           <div id="modal-injected-keywords-box" class="pt-1 space-y-1">
-            <span class="text-[11px] text-slate-400 block font-medium">Injected Target Keywords:</span>
+            <span class="text-[11px] text-slate-500 dark:text-slate-400 block font-medium">Injected Target Keywords:</span>
             <div id="modal-injected-keywords-list" class="flex flex-wrap gap-1.5"></div>
           </div>
         </div>
 
         <div>
           <div class="flex items-center justify-between mb-2">
-            <span class="font-bold text-emerald-400 uppercase tracking-wider">Tailored Cover Letter</span>
-            <button onclick="copyToClipboard('modal-cover-letter')" class="text-xs text-slate-400 hover:text-white bg-slate-800 px-2.5 py-1 rounded border border-slate-700">Copy</button>
+            <span class="font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider">Tailored Cover Letter</span>
+            <button onclick="copyToClipboard('modal-cover-letter')" class="text-xs text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white bg-white hover:bg-slate-100 dark:bg-slate-800 dark:hover:bg-slate-700 px-2.5 py-1 rounded-lg border border-slate-300 dark:border-slate-700 transition shadow-sm">Copy</button>
           </div>
-          <div id="modal-cover-letter" class="bg-slate-50 dark:bg-slate-950 p-4 rounded-xl border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 whitespace-pre-wrap leading-relaxed text-slate-300 select-text"></div>
+          <div id="modal-cover-letter" class="bg-slate-50 dark:bg-slate-950 p-4 rounded-xl border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-300 whitespace-pre-wrap leading-relaxed select-text"></div>
         </div>
 
         <div>
           <div class="flex items-center justify-between mb-2">
-            <span class="font-bold text-sky-400 uppercase tracking-wider">LinkedIn Recruiter Direct Message</span>
-            <button onclick="copyToClipboard('modal-recruiter-msg')" class="text-xs text-slate-400 hover:text-white bg-slate-800 px-2.5 py-1 rounded border border-slate-700">Copy</button>
+            <span class="font-bold text-sky-600 dark:text-sky-400 uppercase tracking-wider">LinkedIn Recruiter Direct Message</span>
+            <button onclick="copyToClipboard('modal-recruiter-msg')" class="text-xs text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white bg-white hover:bg-slate-100 dark:bg-slate-800 dark:hover:bg-slate-700 px-2.5 py-1 rounded-lg border border-slate-300 dark:border-slate-700 transition shadow-sm">Copy</button>
           </div>
-          <div id="modal-recruiter-msg" class="bg-slate-50 dark:bg-slate-950 p-4 rounded-xl border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 whitespace-pre-wrap leading-relaxed text-slate-300 select-text"></div>
+          <div id="modal-recruiter-msg" class="bg-slate-50 dark:bg-slate-950 p-4 rounded-xl border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-300 whitespace-pre-wrap leading-relaxed select-text"></div>
         </div>
 
         <div>
           <div class="flex items-center justify-between mb-2">
-            <span class="font-bold text-amber-400 uppercase tracking-wider flex items-center space-x-1">
+            <span class="font-bold text-amber-600 dark:text-amber-400 uppercase tracking-wider flex items-center space-x-1">
               <span>🤝</span>
               <span>Hiring Manager LinkedIn Connection Invite (300-Char Limit)</span>
             </span>
             <div class="flex items-center space-x-2">
               <span id="modal-conn-note-chars" class="text-[11px] text-slate-500 font-mono">0 / 300</span>
-              <button onclick="copyToClipboard('modal-conn-note')" class="text-xs text-slate-400 hover:text-white bg-slate-800 px-2.5 py-1 rounded border border-slate-700">Copy</button>
+              <button onclick="copyToClipboard('modal-conn-note')" class="text-xs text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white bg-white hover:bg-slate-100 dark:bg-slate-800 dark:hover:bg-slate-700 px-2.5 py-1 rounded-lg border border-slate-300 dark:border-slate-700 transition shadow-sm">Copy</button>
             </div>
           </div>
-          <div id="modal-conn-note" class="bg-slate-50 dark:bg-slate-950 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 leading-relaxed text-slate-300 select-text font-mono text-[11px]"></div>
+          <div id="modal-conn-note" class="bg-slate-50 dark:bg-slate-950 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-300 leading-relaxed select-text font-mono text-[11px]"></div>
         </div>
 
         <div>
-          <span class="font-bold text-violet-400 uppercase tracking-wider block mb-2">Key Selling Points</span>
-          <ul id="modal-selling-points" class="list-disc list-inside space-y-1 text-slate-300"></ul>
+          <span class="font-bold text-violet-600 dark:text-violet-400 uppercase tracking-wider block mb-2">Key Selling Points</span>
+          <ul id="modal-selling-points" class="list-disc list-inside space-y-1 text-slate-700 dark:text-slate-300"></ul>
         </div>
       </div>
       <div class="p-3.5 sm:p-4 bg-slate-50 dark:bg-slate-950 border-t border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 shrink-0">
-        <button id="modal-mark-replied" onclick="recordActiveJobReply()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/30 font-medium text-xs transition flex items-center justify-center space-x-1.5">
+        <button id="modal-mark-replied" onclick="recordActiveJobReply()" class="px-3.5 py-2 rounded-xl bg-amber-50 hover:bg-amber-100 dark:bg-slate-800 dark:hover:bg-slate-700 text-amber-800 dark:text-amber-300 border border-amber-300 dark:border-amber-500/30 font-medium text-xs transition flex items-center justify-center space-x-1.5 shadow-sm">
           <span>💬</span>
           <span>Mark Recruiter Replied</span>
         </button>
         <div class="flex items-center space-x-2.5">
-          <a id="modal-apply-link" href="#" target="_blank" class="flex-1 sm:flex-none px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-medium text-xs transition text-center">
+          <a id="modal-apply-link" href="#" target="_blank" class="flex-1 sm:flex-none px-4 py-2 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-medium text-xs transition text-center shadow-sm">
             Open on LinkedIn ↗
           </a>
-          <button id="modal-mark-applied" class="flex-1 sm:flex-none px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-medium text-xs transition">
+          <button id="modal-mark-applied" class="flex-1 sm:flex-none px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-medium text-xs transition shadow-sm">
             Mark as Applied
           </button>
         </div>
@@ -1312,19 +1312,19 @@
 
   <!-- Recruiter InMail Triage & Sentiment Assistant Modal -->
   <div id="recruiter-triage-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
-    <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-2xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-2xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
       <!-- Modal Header -->
-      <div class="p-5 border-b border-slate-800 flex items-center justify-between bg-slate-900/90">
+      <div class="p-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-white dark:bg-slate-900/90">
         <div class="flex items-center space-x-3">
-          <div class="w-9 h-9 rounded-xl bg-sky-500/10 border border-sky-500/30 flex items-center justify-center text-sky-400 font-bold">
+          <div class="w-9 h-9 rounded-xl bg-sky-500/10 border border-sky-500/30 flex items-center justify-center text-sky-500 font-bold">
             💬
           </div>
           <div>
-            <h3 class="text-base font-bold text-white">Recruiter InMail Triage &amp; Guardrailed Responder</h3>
-            <p class="text-xs text-slate-400">Score recruiter intent and draft auto-responses enforcing Detroit/Remote &amp; Senior MES rules</p>
+            <h3 class="text-base font-bold text-slate-900 dark:text-white">Recruiter InMail Triage &amp; Guardrailed Responder</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Score recruiter intent and draft auto-responses enforcing Detroit/Remote &amp; Senior MES rules</p>
           </div>
         </div>
-        <button onclick="closeRecruiterTriageModal()" class="text-slate-400 hover:text-white transition">
+        <button onclick="closeRecruiterTriageModal()" class="text-slate-400 hover:text-slate-600 dark:hover:text-white transition">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
         </button>
       </div>
@@ -1332,11 +1332,11 @@
       <!-- Modal Body -->
       <div class="p-6 overflow-y-auto space-y-4 text-xs">
         <div>
-          <label class="block font-semibold text-slate-300 mb-1.5 flex items-center justify-between">
+          <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1.5 flex items-center justify-between">
             <span>Paste Recruiter InMail / Message:</span>
-            <span class="text-[11px] text-slate-500">Evaluates against 16+ yr MES profile</span>
+            <span class="text-[11px] text-slate-500 dark:text-slate-400">Evaluates against 16+ yr MES profile</span>
           </label>
-          <textarea id="triage-input-msg" rows="5" placeholder="Paste incoming LinkedIn recruiter message here... (e.g. 'Hi Adrian, we are looking for a Senior MES Lead for an EV Battery project in Detroit Metro...')" class="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-slate-200 placeholder-slate-600 focus:outline-none focus:border-sky-500 font-sans text-xs leading-relaxed"></textarea>
+          <textarea id="triage-input-msg" rows="5" placeholder="Paste incoming LinkedIn recruiter message here... (e.g. 'Hi Adrian, we are looking for a Senior MES Lead for an EV Battery project in Detroit Metro...')" class="w-full bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-xl p-3 text-slate-900 dark:text-slate-200 placeholder-slate-400 dark:placeholder-slate-600 focus:outline-none focus:border-sky-500 font-sans text-xs leading-relaxed shadow-sm"></textarea>
         </div>
 
         <div class="flex justify-end">
@@ -1347,17 +1347,17 @@
         </div>
 
         <!-- Triage Results Output Container -->
-        <div id="triage-results-box" class="hidden space-y-3 pt-2 border-t border-slate-800">
+        <div id="triage-results-box" class="hidden space-y-3 pt-2 border-t border-slate-200 dark:border-slate-800">
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div class="bg-slate-50 dark:bg-slate-950 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 space-y-1">
-              <span class="text-slate-400 text-[11px] font-medium uppercase tracking-wider">Intent Evaluation</span>
+              <span class="text-slate-500 dark:text-slate-400 text-[11px] font-medium uppercase tracking-wider">Intent Evaluation</span>
               <div class="flex items-center space-x-2 pt-0.5">
-                <span id="triage-intent-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/10 text-emerald-300 border border-emerald-500/30">High-Intent Screening Call</span>
-                <span id="triage-intent-score" class="text-slate-400 font-mono text-xs">9 / 10</span>
+                <span id="triage-intent-badge" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-500/30">High-Intent Screening Call</span>
+                <span id="triage-intent-score" class="text-slate-600 dark:text-slate-400 font-mono text-xs">9 / 10</span>
               </div>
             </div>
             <div class="bg-slate-50 dark:bg-slate-950 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 space-y-1">
-              <span class="text-slate-400 text-[11px] font-medium uppercase tracking-wider">Candidate Constraints Check</span>
+              <span class="text-slate-500 dark:text-slate-400 text-[11px] font-medium uppercase tracking-wider">Candidate Constraints Check</span>
               <div id="triage-compliance-status" class="pt-0.5 flex flex-wrap gap-1"></div>
             </div>
           </div>
@@ -1365,20 +1365,20 @@
           <!-- Drafted Guardrailed Response -->
           <div class="bg-slate-50 dark:bg-slate-950 p-4 rounded-xl border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 space-y-2">
             <div class="flex items-center justify-between">
-              <span class="font-bold text-sky-400 uppercase tracking-wider flex items-center space-x-1">
+              <span class="font-bold text-sky-600 dark:text-sky-400 uppercase tracking-wider flex items-center space-x-1">
                 <span>✍️</span>
                 <span>Guardrailed Recruiter Reply</span>
               </span>
-              <button onclick="copyToClipboard('triage-draft-reply')" class="text-xs text-slate-400 hover:text-white bg-slate-800 px-2.5 py-1 rounded border border-slate-700">Copy Reply</button>
+              <button onclick="copyToClipboard('triage-draft-reply')" class="text-xs text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white bg-white hover:bg-slate-100 dark:bg-slate-800 dark:hover:bg-slate-700 px-2.5 py-1 rounded-lg border border-slate-300 dark:border-slate-700 transition shadow-sm">Copy Reply</button>
             </div>
-            <div id="triage-draft-reply" class="whitespace-pre-wrap leading-relaxed text-slate-200 text-xs select-text font-sans"></div>
+            <div id="triage-draft-reply" class="whitespace-pre-wrap leading-relaxed text-slate-800 dark:text-slate-200 text-xs select-text font-sans"></div>
           </div>
         </div>
       </div>
 
       <!-- Modal Footer -->
       <div class="p-4 bg-slate-50 dark:bg-slate-950 border-t border-slate-200 dark:border-slate-800 flex justify-end">
-        <button onclick="closeRecruiterTriageModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium border border-slate-700 transition">
+        <button onclick="closeRecruiterTriageModal()" class="px-4 py-2 rounded-xl bg-white hover:bg-slate-100 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-medium border border-slate-300 dark:border-slate-700 transition shadow-sm">
           Close
         </button>
       </div>
@@ -1387,33 +1387,33 @@
 
   <!-- User Profile & Preferences Menu Modal -->
   <div id="profile-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
-    <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-3xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-3xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
       <!-- Modal Header -->
-      <div class="p-5 border-b border-slate-800 flex items-center justify-between bg-slate-900/90">
+      <div class="p-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-white dark:bg-slate-900/90">
         <div class="flex items-center space-x-3">
-          <div class="w-9 h-9 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-400 font-bold">
+          <div class="w-9 h-9 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-500 font-bold">
             👤
           </div>
           <div>
-            <h3 class="text-base font-bold text-white">User Profile & Search Preferences</h3>
-            <p class="text-xs text-slate-400">Configure remote/hybrid location rules, search tags, and application constraints</p>
+            <h3 class="text-base font-bold text-slate-900 dark:text-white">User Profile &amp; Search Preferences</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Configure remote/hybrid location rules, search tags, and application constraints</p>
           </div>
         </div>
-        <button onclick="closeProfileModal()" class="text-slate-400 hover:text-white transition">
+        <button onclick="closeProfileModal()" class="text-slate-400 hover:text-slate-600 dark:hover:text-white transition">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
         </button>
       </div>
 
       <!-- Profile Selector Sub-Bar -->
-      <div class="px-6 py-3 bg-slate-950/70 border-b border-slate-800 flex flex-wrap items-center justify-between gap-3 text-xs">
+      <div class="px-6 py-3 bg-slate-50 dark:bg-slate-950/70 border-b border-slate-200 dark:border-slate-800 flex flex-wrap items-center justify-between gap-3 text-xs">
         <div class="flex items-center space-x-2">
-          <span class="text-slate-400 font-medium">Selected Profile:</span>
-          <select id="modal-profile-selector" onchange="loadProfileToEdit(this.value)" class="bg-slate-800 border border-slate-700 text-xs rounded-lg px-2.5 py-1.5 text-white font-medium focus:outline-none focus:border-emerald-500">
+          <span class="text-slate-600 dark:text-slate-400 font-medium">Selected Profile:</span>
+          <select id="modal-profile-selector" onchange="loadProfileToEdit(this.value)" class="bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 text-xs rounded-lg px-2.5 py-1.5 text-slate-800 dark:text-white font-medium focus:outline-none focus:border-emerald-500 shadow-sm">
             <!-- Dynamically populated -->
           </select>
-          <span id="modal-active-badge" class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30">Active</span>
+          <span id="modal-active-badge" class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">Active</span>
         </div>
-        <button id="modal-btn-set-active" onclick="makeSelectedProfileActive()" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs border border-slate-700 transition">
+        <button id="modal-btn-set-active" onclick="makeSelectedProfileActive()" class="px-2.5 py-1 rounded-lg bg-white hover:bg-slate-100 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs border border-slate-300 dark:border-slate-700 transition shadow-sm">
           Set as Default Active
         </button>
       </div>
@@ -1423,35 +1423,35 @@
         
         <!-- Section 1: Work Preferences & Search Location Targeting -->
         <div class="bg-slate-50 dark:bg-slate-950 p-4 rounded-xl border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 space-y-4">
-          <div class="flex items-center justify-between border-b border-slate-800/80 pb-2">
-            <h4 class="font-bold text-sm text-emerald-400 flex items-center space-x-2">
+          <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-2">
+            <h4 class="font-bold text-sm text-emerald-600 dark:text-emerald-400 flex items-center space-x-2">
               <span>📍</span>
-              <span>Work Model & Search Location Targeting</span>
+              <span>Work Model &amp; Search Location Targeting</span>
             </h4>
-            <span class="text-[11px] text-slate-400">Controls search scope & AI filtering</span>
+            <span class="text-[11px] text-slate-500 dark:text-slate-400">Controls search scope &amp; AI filtering</span>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <!-- Work Model Checkboxes -->
             <div class="space-y-2">
-              <label class="block text-slate-300 font-medium">Allowed Work Models:</label>
+              <label class="block text-slate-700 dark:text-slate-300 font-medium">Allowed Work Models:</label>
               <div class="flex flex-wrap gap-2">
-                <label class="flex items-center space-x-2 px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 hover:border-slate-700 cursor-pointer">
-                  <input type="checkbox" id="pref-model-remote" onchange="updateDynamicConstraintPreview()" class="rounded bg-slate-800 border-slate-700 text-emerald-500 focus:ring-0">
-                  <span class="text-slate-200">Remote</span>
+                <label class="flex items-center space-x-2 px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 cursor-pointer shadow-sm">
+                  <input type="checkbox" id="pref-model-remote" onchange="updateDynamicConstraintPreview()" class="rounded bg-white dark:bg-slate-800 border-slate-300 dark:border-slate-700 text-emerald-500 focus:ring-0">
+                  <span class="text-slate-800 dark:text-slate-200 font-medium">Remote</span>
                 </label>
-                <label class="flex items-center space-x-2 px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 hover:border-slate-700 cursor-pointer">
-                  <input type="checkbox" id="pref-model-hybrid" onchange="updateDynamicConstraintPreview()" class="rounded bg-slate-800 border-slate-700 text-emerald-500 focus:ring-0">
-                  <span class="text-slate-200">Hybrid</span>
+                <label class="flex items-center space-x-2 px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 cursor-pointer shadow-sm">
+                  <input type="checkbox" id="pref-model-hybrid" onchange="updateDynamicConstraintPreview()" class="rounded bg-white dark:bg-slate-800 border-slate-300 dark:border-slate-700 text-emerald-500 focus:ring-0">
+                  <span class="text-slate-800 dark:text-slate-200 font-medium">Hybrid</span>
                 </label>
-                <label class="flex items-center space-x-2 px-3 py-1.5 rounded-lg bg-slate-900 border border-slate-800 hover:border-slate-700 cursor-pointer">
-                  <input type="checkbox" id="pref-model-onsite" onchange="updateDynamicConstraintPreview()" class="rounded bg-slate-800 border-slate-700 text-emerald-500 focus:ring-0">
-                  <span class="text-slate-200">On-Site</span>
+                <label class="flex items-center space-x-2 px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 cursor-pointer shadow-sm">
+                  <input type="checkbox" id="pref-model-onsite" onchange="updateDynamicConstraintPreview()" class="rounded bg-white dark:bg-slate-800 border-slate-300 dark:border-slate-700 text-emerald-500 focus:ring-0">
+                  <span class="text-slate-800 dark:text-slate-200 font-medium">On-Site</span>
                 </label>
               </div>
               <label class="flex items-center space-x-2 mt-2 pt-1">
-                <input type="checkbox" id="pref-remote-only" onchange="toggleRemoteOnly(this.checked)" class="rounded bg-slate-800 border-slate-700 text-emerald-500 focus:ring-0">
-                <span class="text-slate-300">Strict Remote Only (Ignore local metro radius)</span>
+                <input type="checkbox" id="pref-remote-only" onchange="toggleRemoteOnly(this.checked)" class="rounded bg-white dark:bg-slate-800 border-slate-300 dark:border-slate-700 text-emerald-500 focus:ring-0">
+                <span class="text-slate-600 dark:text-slate-300 font-medium">Strict Remote Only (Ignore local metro radius)</span>
               </label>
             </div>
 
@@ -1459,40 +1459,40 @@
             <div class="space-y-2">
               <div class="grid grid-cols-2 gap-2">
                 <div>
-                  <label class="block text-slate-400 mb-1">Target ZIP Code:</label>
-                  <input type="text" id="pref-zip" oninput="updateDynamicConstraintPreview()" placeholder="e.g. 48307" class="w-full bg-slate-900 border border-slate-800 rounded-lg px-3 py-1.5 text-white font-mono text-xs focus:outline-none focus:border-emerald-500">
+                  <label class="block text-slate-600 dark:text-slate-400 mb-1">Target ZIP Code:</label>
+                  <input type="text" id="pref-zip" oninput="updateDynamicConstraintPreview()" placeholder="e.g. 48307" class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-1.5 text-slate-900 dark:text-white font-mono text-xs focus:outline-none focus:border-emerald-500 shadow-sm">
                 </div>
                 <div>
-                  <label class="block text-slate-400 mb-1">Proximity Radius:</label>
+                  <label class="block text-slate-600 dark:text-slate-400 mb-1">Proximity Radius:</label>
                   <div class="flex items-center space-x-1">
-                    <input type="number" id="pref-radius" oninput="updateDynamicConstraintPreview()" placeholder="30" class="w-full bg-slate-900 border border-slate-800 rounded-lg px-3 py-1.5 text-white font-mono text-xs focus:outline-none focus:border-emerald-500">
+                    <input type="number" id="pref-radius" oninput="updateDynamicConstraintPreview()" placeholder="30" class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-1.5 text-slate-900 dark:text-white font-mono text-xs focus:outline-none focus:border-emerald-500 shadow-sm">
                     <span class="text-slate-500 text-[11px]">miles</span>
                   </div>
                 </div>
               </div>
               <div>
-                <label class="block text-slate-400 mb-1">Metro / City Target:</label>
-                <input type="text" id="pref-city" oninput="updateDynamicConstraintPreview()" placeholder="e.g. Detroit, MI" class="w-full bg-slate-900 border border-slate-800 rounded-lg px-3 py-1.5 text-white text-xs focus:outline-none focus:border-emerald-500">
+                <label class="block text-slate-600 dark:text-slate-400 mb-1">Metro / City Target:</label>
+                <input type="text" id="pref-city" oninput="updateDynamicConstraintPreview()" placeholder="e.g. Detroit, MI" class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-1.5 text-slate-900 dark:text-white text-xs font-medium focus:outline-none focus:border-emerald-500 shadow-sm">
               </div>
             </div>
           </div>
 
           <!-- Real-Time Search Rule Preview -->
-          <div class="bg-slate-900/80 p-3 rounded-lg border border-slate-800 text-[11px] space-y-1">
-            <span class="text-emerald-400 font-semibold block">⚡ Dynamic Search & AI Enforcement Preview:</span>
-            <p class="text-slate-200" id="preview-search-scope">Searching: Remote + Detroit, MI</p>
-            <p class="text-slate-400 italic" id="preview-strict-rule">AI Rule: Candidate is based in 48307. Reject on-site jobs outside 30mi radius.</p>
+          <div class="bg-slate-100/90 dark:bg-slate-900/80 p-3 rounded-lg border border-slate-200 dark:border-slate-800 text-[11px] space-y-1">
+            <span class="text-emerald-600 dark:text-emerald-400 font-semibold block">⚡ Dynamic Search &amp; AI Enforcement Preview:</span>
+            <p class="text-slate-800 dark:text-slate-200 font-medium" id="preview-search-scope">Searching: Remote + Detroit, MI</p>
+            <p class="text-slate-600 dark:text-slate-400 italic" id="preview-strict-rule">AI Rule: Candidate is based in 48307. Reject on-site jobs outside 30mi radius.</p>
           </div>
         </div>
 
         <!-- Section 2: Job Search Tags Engine -->
         <div class="bg-slate-50 dark:bg-slate-950 p-4 rounded-xl border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 space-y-3">
-          <div class="flex items-center justify-between border-b border-slate-800/80 pb-2">
-            <h4 class="font-bold text-sm text-sky-400 flex items-center space-x-2">
+          <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-2">
+            <h4 class="font-bold text-sm text-sky-600 dark:text-sky-400 flex items-center space-x-2">
               <span>🏷️</span>
               <span>Job Search Tags (LinkedIn Keywords)</span>
             </h4>
-            <span class="text-[11px] text-slate-400">Passed to search query engine</span>
+            <span class="text-[11px] text-slate-500 dark:text-slate-400">Passed to search query engine</span>
           </div>
 
           <div class="flex flex-wrap gap-1.5" id="modal-tags-list">
@@ -1500,8 +1500,8 @@
           </div>
 
           <div class="flex items-center space-x-2 pt-1">
-            <input type="text" id="modal-new-tag" onkeypress="if(event.key==='Enter') addSearchTag()" placeholder="Add new search tag (e.g. Automation Engineer)..." class="flex-1 bg-slate-900 border border-slate-800 rounded-lg px-3 py-1.5 text-white text-xs focus:outline-none focus:border-sky-500">
-            <button onclick="addSearchTag()" class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-medium text-xs transition">
+            <input type="text" id="modal-new-tag" onkeypress="if(event.key==='Enter') addSearchTag()" placeholder="Add new search tag (e.g. Automation Engineer)..." class="flex-1 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-1.5 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 text-xs focus:outline-none focus:border-sky-500 shadow-sm">
+            <button onclick="addSearchTag()" class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-white font-medium text-xs transition shadow-sm">
               + Add Tag
             </button>
           </div>
@@ -1509,41 +1509,41 @@
 
         <!-- Section 3: Candidate Metadata & Resume Attachment -->
         <div class="bg-slate-50 dark:bg-slate-950 p-4 rounded-xl border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 space-y-3">
-          <div class="flex items-center justify-between border-b border-slate-800/80 pb-2">
-            <h4 class="font-bold text-sm text-violet-400 flex items-center space-x-2">
+          <div class="flex items-center justify-between border-b border-slate-200 dark:border-slate-800 pb-2">
+            <h4 class="font-bold text-sm text-violet-600 dark:text-violet-400 flex items-center space-x-2">
               <span>📄</span>
-              <span>Candidate Details & Resume Attachment</span>
+              <span>Candidate Details &amp; Resume Attachment</span>
             </h4>
           </div>
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label class="block text-slate-400 mb-1">Full Name:</label>
-              <input type="text" id="pref-name" class="w-full bg-slate-900 border border-slate-800 rounded-lg px-3 py-1.5 text-white text-xs focus:outline-none focus:border-violet-500">
+              <label class="block text-slate-600 dark:text-slate-400 mb-1">Full Name:</label>
+              <input type="text" id="pref-name" class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-1.5 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 text-xs focus:outline-none focus:border-violet-500 shadow-sm">
             </div>
             <div>
-              <label class="block text-slate-400 mb-1">Email:</label>
-              <input type="email" id="pref-email" class="w-full bg-slate-900 border border-slate-800 rounded-lg px-3 py-1.5 text-white text-xs focus:outline-none focus:border-violet-500">
+              <label class="block text-slate-600 dark:text-slate-400 mb-1">Email:</label>
+              <input type="email" id="pref-email" class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-1.5 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 text-xs focus:outline-none focus:border-violet-500 shadow-sm">
             </div>
             <div>
-              <label class="block text-slate-400 mb-1">Phone:</label>
-              <input type="text" id="pref-phone" class="w-full bg-slate-900 border border-slate-800 rounded-lg px-3 py-1.5 text-white text-xs focus:outline-none focus:border-violet-500">
+              <label class="block text-slate-600 dark:text-slate-400 mb-1">Phone:</label>
+              <input type="text" id="pref-phone" class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-1.5 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 text-xs focus:outline-none focus:border-violet-500 shadow-sm">
             </div>
             <div>
-              <label class="block text-slate-400 mb-1">Primary Location:</label>
-              <input type="text" id="pref-location" class="w-full bg-slate-900 border border-slate-800 rounded-lg px-3 py-1.5 text-white text-xs focus:outline-none focus:border-violet-500">
+              <label class="block text-slate-600 dark:text-slate-400 mb-1">Primary Location:</label>
+              <input type="text" id="pref-location" class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-1.5 text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-slate-500 text-xs focus:outline-none focus:border-violet-500 shadow-sm">
             </div>
           </div>
 
           <!-- Interactive Resume Attachment Section -->
-          <div class="pt-3 border-t border-slate-800/80 space-y-3">
+          <div class="pt-3 border-t border-slate-200 dark:border-slate-800 space-y-3">
             <div class="flex items-center justify-between">
-              <label class="block text-slate-300 font-semibold text-xs flex items-center space-x-1.5">
+              <label class="block text-slate-700 dark:text-slate-300 font-semibold text-xs flex items-center space-x-1.5">
                 <span>📎</span>
                 <span>Attached Resume (PDF):</span>
               </label>
               <div class="flex items-center space-x-2">
-                <a id="btn-preview-resume" href="#" target="_blank" class="hidden px-2.5 py-1 rounded bg-slate-800 hover:bg-slate-700 text-sky-400 text-xs border border-slate-700 transition flex items-center space-x-1">
+                <a id="btn-preview-resume" href="#" target="_blank" class="hidden px-2.5 py-1 rounded bg-white hover:bg-slate-100 dark:bg-slate-800 dark:hover:bg-slate-700 text-sky-600 dark:text-sky-400 text-xs border border-slate-300 dark:border-slate-700 transition flex items-center space-x-1 shadow-sm">
                   <span>👁️</span>
                   <span>Preview PDF</span>
                 </a>
@@ -1551,29 +1551,29 @@
             </div>
 
             <!-- Upload Dropzone / Button -->
-            <div id="resume-dropzone" onclick="document.getElementById('resume-file-picker').click()" class="border-2 border-dashed border-slate-700/80 hover:border-emerald-500/80 bg-slate-900/60 hover:bg-slate-900/90 rounded-xl p-4 transition cursor-pointer flex flex-col items-center justify-center space-y-1 text-center">
+            <div id="resume-dropzone" onclick="document.getElementById('resume-file-picker').click()" class="border-2 border-dashed border-slate-300 dark:border-slate-700 hover:border-emerald-500 dark:hover:border-emerald-500 bg-white hover:bg-slate-50 dark:bg-slate-900/60 dark:hover:bg-slate-900/90 rounded-xl p-4 transition cursor-pointer flex flex-col items-center justify-center space-y-1 text-center shadow-sm">
               <input type="file" id="resume-file-picker" accept=".pdf,application/pdf" class="hidden" onchange="handleResumeFileSelected(this.files[0])">
-              <div class="w-8 h-8 rounded-full bg-emerald-500/10 text-emerald-400 flex items-center justify-center text-sm font-bold">
+              <div class="w-8 h-8 rounded-full bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-sm font-bold">
                 ⬆️
               </div>
-              <p class="text-xs text-white font-medium">Click to Attach or Drop PDF Resume</p>
-              <p class="text-[11px] text-slate-400">PDF documents only (stored securely in <span class="font-mono text-slate-300">assets/resumes/</span>)</p>
-              <span id="upload-progress-text" class="text-xs text-emerald-400 font-bold hidden"></span>
+              <p class="text-xs text-slate-800 dark:text-white font-medium">Click to Attach or Drop PDF Resume</p>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">PDF documents only (stored securely in <span class="font-mono text-slate-700 dark:text-slate-300">assets/resumes/</span>)</p>
+              <span id="upload-progress-text" class="text-xs text-emerald-600 dark:text-emerald-400 font-bold hidden"></span>
             </div>
 
             <!-- Stored Resumes Selector & Path -->
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
               <div>
-                <label class="block text-slate-400 text-[11px] mb-1">Select from Stored Resumes:</label>
-                <select id="stored-resumes-select" onchange="onSelectStoredResume(this.value)" class="w-full bg-slate-900 border border-slate-800 rounded-lg px-3 py-1.5 text-white text-xs focus:outline-none focus:border-violet-500">
+                <label class="block text-slate-600 dark:text-slate-400 text-[11px] mb-1">Select from Stored Resumes:</label>
+                <select id="stored-resumes-select" onchange="onSelectStoredResume(this.value)" class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-1.5 text-slate-900 dark:text-white text-xs focus:outline-none focus:border-violet-500 shadow-sm">
                   <!-- Populated dynamically -->
                 </select>
               </div>
               <div>
-                <label class="block text-slate-400 text-[11px] mb-1">Configured File Path:</label>
+                <label class="block text-slate-600 dark:text-slate-400 text-[11px] mb-1">Configured File Path:</label>
                 <div class="flex items-center space-x-2">
-                  <input type="text" id="pref-resume-path" oninput="checkResumeVerification()" class="flex-1 bg-slate-900 border border-slate-800 rounded-lg px-3 py-1.5 text-white font-mono text-xs focus:outline-none focus:border-violet-500">
-                  <span id="modal-resume-status" class="px-2 py-1 rounded bg-slate-800 text-emerald-400 font-semibold text-[11px] border border-slate-700 shrink-0">
+                  <input type="text" id="pref-resume-path" oninput="checkResumeVerification()" class="flex-1 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-1.5 text-slate-900 dark:text-white font-mono text-xs focus:outline-none focus:border-violet-500 shadow-sm">
+                  <span id="modal-resume-status" class="px-2 py-1 rounded bg-slate-100 dark:bg-slate-800 text-emerald-600 dark:text-emerald-400 font-semibold text-[11px] border border-slate-300 dark:border-slate-700 shrink-0">
                     [Verified]
                   </span>
                 </div>
@@ -1581,31 +1581,31 @@
             </div>
 
             <!-- AI Resume Review & Auto-Update Engine Card (FR-AI-01, FR-AI-02, FR-AI-03, FR-AI-04) -->
-            <div class="mt-4 pt-3 border-t border-slate-800 bg-slate-900/90 rounded-xl p-4 border border-violet-500/20 space-y-3">
+            <div class="mt-4 pt-3 border-t border-slate-200 dark:border-slate-800 bg-slate-100/70 dark:bg-slate-900/90 rounded-xl p-4 border border-violet-200 dark:border-violet-500/20 space-y-3">
               <div class="flex items-center justify-between">
                 <div class="flex items-center space-x-2">
                   <span class="text-sm">✨</span>
-                  <h5 class="text-xs font-bold text-violet-300">AI Resume Review & Auto-Update Engine</h5>
+                  <h5 class="text-xs font-bold text-violet-700 dark:text-violet-300">AI Resume Review &amp; Auto-Update Engine</h5>
                 </div>
-                <span class="text-[10px] px-2 py-0.5 rounded-full bg-violet-500/10 text-violet-400 border border-violet-500/30 font-medium">Qwen 3.5 Vulkan GPU</span>
+                <span class="text-[10px] px-2 py-0.5 rounded-full bg-violet-500/10 text-violet-600 dark:text-violet-400 border border-violet-500/30 font-medium">Qwen 3.5 Vulkan GPU</span>
               </div>
 
               <!-- Mode Selection -->
               <div class="space-y-1.5">
-                <label class="block text-slate-300 text-[11px] font-medium">Execution Mode:</label>
+                <label class="block text-slate-700 dark:text-slate-300 text-[11px] font-medium">Execution Mode:</label>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                  <label class="flex items-start space-x-2 p-2.5 rounded-lg bg-slate-950 border border-slate-800 hover:border-violet-500/50 cursor-pointer transition">
+                  <label class="flex items-start space-x-2 p-2.5 rounded-lg bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 hover:border-violet-400 dark:hover:border-violet-500/50 cursor-pointer transition shadow-sm">
                     <input type="radio" name="ai-resume-mode" value="recommend" checked class="mt-0.5 text-violet-600 focus:ring-0">
                     <div>
-                      <span class="block text-white text-xs font-semibold">Mode A: Review & Recommend</span>
-                      <span class="block text-slate-400 text-[10px] leading-tight">Identify gaps, missing keywords, and formatting flaws with structured recommendations report.</span>
+                      <span class="block text-slate-900 dark:text-white text-xs font-semibold">Mode A: Review &amp; Recommend</span>
+                      <span class="block text-slate-500 dark:text-slate-400 text-[10px] leading-tight">Identify gaps, missing keywords, and formatting flaws with structured recommendations report.</span>
                     </div>
                   </label>
-                  <label class="flex items-start space-x-2 p-2.5 rounded-lg bg-slate-950 border border-slate-800 hover:border-violet-500/50 cursor-pointer transition">
+                  <label class="flex items-start space-x-2 p-2.5 rounded-lg bg-white dark:bg-slate-950 border border-slate-200 dark:border-slate-800 hover:border-violet-400 dark:hover:border-violet-500/50 cursor-pointer transition shadow-sm">
                     <input type="radio" name="ai-resume-mode" value="autoupdate" class="mt-0.5 text-violet-600 focus:ring-0">
                     <div>
-                      <span class="block text-white text-xs font-semibold">Mode B: Auto-Update</span>
-                      <span class="block text-slate-400 text-[10px] leading-tight">Programmatically rewrite & compile a fresh ATS-optimized PDF in assets/resumes/optimized/.</span>
+                      <span class="block text-slate-900 dark:text-white text-xs font-semibold">Mode B: Auto-Update</span>
+                      <span class="block text-slate-500 dark:text-slate-400 text-[10px] leading-tight">Programmatically rewrite &amp; compile a fresh ATS-optimized PDF in assets/resumes/optimized/.</span>
                     </div>
                   </label>
                 </div>
@@ -1613,13 +1613,13 @@
 
               <!-- Target Job Description Benchmark (Optional) -->
               <div class="space-y-1">
-                <label class="block text-slate-400 text-[11px]">Target Job Benchmark (Optional):</label>
-                <textarea id="ai-resume-benchmark-desc" rows="2" placeholder="Optional: Paste a job description to cross-reference against, or leave blank to evaluate against active search tags..." class="w-full bg-slate-950 border border-slate-800 rounded-lg p-2 text-[11px] text-slate-200 placeholder-slate-500 focus:outline-none focus:border-violet-500 resize-none"></textarea>
+                <label class="block text-slate-600 dark:text-slate-400 text-[11px]">Target Job Benchmark (Optional):</label>
+                <textarea id="ai-resume-benchmark-desc" rows="2" placeholder="Optional: Paste a job description to cross-reference against, or leave blank to evaluate against active search tags..." class="w-full bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-lg p-2 text-[11px] text-slate-900 dark:text-slate-200 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-violet-500 resize-none shadow-sm"></textarea>
               </div>
 
               <!-- Action Trigger -->
               <div class="flex items-center justify-between pt-1">
-                <span id="ai-resume-status-text" class="text-[11px] text-slate-400 italic">Ready to evaluate resume.</span>
+                <span id="ai-resume-status-text" class="text-[11px] text-slate-500 dark:text-slate-400 italic">Ready to evaluate resume.</span>
                 <button id="btn-run-resume-ai" onclick="runResumeAIEngine()" class="px-4 py-2 rounded-xl bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 text-white font-bold text-xs shadow-lg shadow-violet-600/30 transition flex items-center space-x-1.5">
                   <span id="ai-btn-icon">⚡</span>
                   <span id="ai-btn-text">Run AI Resume Engine</span>
@@ -1633,9 +1633,9 @@
 
       <!-- Modal Footer -->
       <div class="p-3.5 sm:p-4 bg-slate-50 dark:bg-slate-950 border-t border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 shrink-0">
-        <span id="save-status-msg" class="text-xs text-emerald-400 font-medium text-center sm:text-left"></span>
+        <span id="save-status-msg" class="text-xs text-emerald-600 dark:text-emerald-400 font-medium text-center sm:text-left"></span>
         <div class="flex items-center space-x-2.5">
-          <button onclick="closeProfileModal()" class="flex-1 sm:flex-none px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium border border-slate-700 transition">
+          <button onclick="closeProfileModal()" class="flex-1 sm:flex-none px-4 py-2 rounded-xl bg-white hover:bg-slate-100 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-medium border border-slate-300 dark:border-slate-700 transition shadow-sm">
             Cancel
           </button>
           <button onclick="saveProfilePreferences()" class="flex-1 sm:flex-none px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-lg shadow-emerald-600/30 transition flex items-center justify-center space-x-1.5">
@@ -1651,17 +1651,17 @@
   <div id="resume-report-modal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
     <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-3xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
       <!-- Modal Header -->
-      <div class="p-5 border-b border-slate-800 flex items-center justify-between bg-slate-900/90">
+      <div class="p-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-white dark:bg-slate-900/90">
         <div class="flex items-center space-x-3">
-          <div class="w-9 h-9 rounded-xl bg-violet-500/10 border border-violet-500/30 flex items-center justify-center text-violet-400 font-bold">
+          <div class="w-9 h-9 rounded-xl bg-violet-500/10 border border-violet-500/30 flex items-center justify-center text-violet-500 font-bold">
             📊
           </div>
           <div>
-            <h3 class="text-base font-bold text-white">AI Resume ATS Audit & Alignment Report</h3>
-            <p class="text-xs text-slate-400" id="report-modal-subtitle">Evaluated by Qwen 3.5 AI</p>
+            <h3 class="text-base font-bold text-slate-900 dark:text-white">AI Resume ATS Audit &amp; Alignment Report</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400" id="report-modal-subtitle">Evaluated by Qwen 3.5 AI</p>
           </div>
         </div>
-        <button onclick="closeResumeReportModal()" class="text-slate-400 hover:text-white transition">
+        <button onclick="closeResumeReportModal()" class="text-slate-400 hover:text-slate-600 dark:hover:text-white transition">
           <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
         </button>
       </div>
@@ -1671,33 +1671,33 @@
         <!-- Score Card -->
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
           <div class="bg-slate-50 dark:bg-slate-950 p-4 rounded-xl border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 flex flex-col items-center justify-center text-center">
-            <span class="text-slate-400 text-xs">ATS Compatibility Score</span>
-            <span id="report-ats-score" class="text-3xl font-extrabold text-emerald-400 font-mono mt-1">92 / 100</span>
+            <span class="text-slate-500 dark:text-slate-400 text-xs">ATS Compatibility Score</span>
+            <span id="report-ats-score" class="text-3xl font-extrabold text-emerald-500 dark:text-emerald-400 font-mono mt-1">92 / 100</span>
           </div>
           <div class="bg-slate-50 dark:bg-slate-950 p-4 rounded-xl border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 flex flex-col justify-center sm:col-span-2 space-y-1">
-            <span class="text-slate-400 text-xs font-semibold uppercase tracking-wider">Executive Assessment</span>
-            <p id="report-exec-summary" class="text-slate-200 text-xs leading-relaxed"></p>
+            <span class="text-slate-500 dark:text-slate-400 text-xs font-semibold uppercase tracking-wider">Executive Assessment</span>
+            <p id="report-exec-summary" class="text-slate-700 dark:text-slate-200 text-xs leading-relaxed"></p>
           </div>
         </div>
 
         <!-- Mode B Optimized Artifact Callout (if autoupdate) -->
-        <div id="report-optimized-callout" class="hidden bg-emerald-950/20 border border-emerald-500/30 p-4 rounded-xl space-y-3">
+        <div id="report-optimized-callout" class="hidden bg-emerald-50 dark:bg-emerald-950/20 border border-emerald-300 dark:border-emerald-500/30 p-4 rounded-xl space-y-3">
           <div class="flex items-center justify-between">
             <div class="flex items-center space-x-2">
-              <span class="text-emerald-400 text-base">✨</span>
-              <span class="font-bold text-white text-xs">Fresh ATS-Optimized Resume Generated (Mode B)</span>
+              <span class="text-emerald-600 dark:text-emerald-400 text-base">✨</span>
+              <span class="font-bold text-slate-900 dark:text-white text-xs">Fresh ATS-Optimized Resume Generated (Mode B)</span>
             </div>
-            <span class="text-[10px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-mono">assets/resumes/optimized/</span>
+            <span class="text-[10px] px-2 py-0.5 rounded bg-emerald-100 dark:bg-emerald-500/20 text-emerald-700 dark:text-emerald-300 font-mono">assets/resumes/optimized/</span>
           </div>
-          <p class="text-slate-300 text-xs">
+          <p class="text-slate-700 dark:text-slate-300 text-xs">
             A newly structured, keyword-infused PDF resume has been compiled without altering your original master document.
           </p>
           <div class="flex flex-wrap items-center gap-2 pt-1">
-            <a id="btn-download-optimized" href="#" target="_blank" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs transition flex items-center space-x-1.5">
+            <a id="btn-download-optimized" href="#" target="_blank" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs transition flex items-center space-x-1.5 shadow-sm">
               <span>👁️</span>
               <span>Preview / Download Optimized PDF</span>
             </a>
-            <button id="btn-apply-optimized-profile" onclick="applyOptimizedAsActive()" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 text-xs font-medium transition">
+            <button id="btn-apply-optimized-profile" onclick="applyOptimizedAsActive()" class="px-3 py-1.5 rounded-lg bg-white hover:bg-slate-100 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-300 dark:border-slate-700 text-xs font-medium transition shadow-sm">
               📌 Set as Active Profile Resume
             </button>
           </div>
@@ -1706,7 +1706,7 @@
         <!-- Keywords Matrix -->
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div class="bg-slate-50 dark:bg-slate-950 p-4 rounded-xl border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 space-y-2">
-            <span class="font-bold text-emerald-400 text-xs flex items-center space-x-1">
+            <span class="font-bold text-emerald-600 dark:text-emerald-400 text-xs flex items-center space-x-1">
               <span>✅</span>
               <span>Matched Active Search Tags</span>
             </span>
@@ -1714,32 +1714,32 @@
           </div>
           <div class="bg-slate-50 dark:bg-slate-950 p-4 rounded-xl border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 space-y-2">
             <div class="flex items-center justify-between flex-wrap gap-2">
-              <span class="font-bold text-amber-400 text-xs flex items-center space-x-1">
+              <span class="font-bold text-amber-600 dark:text-amber-400 text-xs flex items-center space-x-1">
                 <span>⚠️</span>
                 <span>Missing Critical Industry Keywords</span>
               </span>
-              <button id="btn-add-all-recommended-tags" onclick="addAllRecommendedTags()" class="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 text-[11px] font-semibold transition flex items-center space-x-1.5 shadow-sm" title="Add all recommended keywords directly to your profile's job search tags">
+              <button id="btn-add-all-recommended-tags" onclick="addAllRecommendedTags()" class="px-2.5 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-700 dark:text-amber-300 border border-amber-500/40 text-[11px] font-semibold transition flex items-center space-x-1.5 shadow-sm" title="Add all recommended keywords directly to your profile's job search tags">
                 <span>➕</span>
                 <span id="btn-add-all-tags-text">Add Recommended Tags</span>
               </button>
             </div>
             <div id="report-missing-keywords" class="flex flex-wrap gap-1.5 pt-1"></div>
-            <div id="report-tags-feedback" class="text-[11px] text-emerald-400 font-medium hidden"></div>
+            <div id="report-tags-feedback" class="text-[11px] text-emerald-600 dark:text-emerald-400 font-medium hidden"></div>
           </div>
         </div>
 
         <!-- Formatting & Flaws -->
         <div class="bg-slate-50 dark:bg-slate-950 p-4 rounded-xl border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 space-y-2">
-          <span class="font-bold text-slate-300 text-xs flex items-center space-x-1">
+          <span class="font-bold text-slate-700 dark:text-slate-300 text-xs flex items-center space-x-1">
             <span>🔍</span>
-            <span>Formatting & Structure Findings</span>
+            <span>Formatting &amp; Structure Findings</span>
           </span>
-          <ul id="report-flaws-list" class="list-disc list-inside space-y-1 text-slate-300"></ul>
+          <ul id="report-flaws-list" class="list-disc list-inside space-y-1 text-slate-600 dark:text-slate-300"></ul>
         </div>
 
         <!-- Recommendations Table / Cards -->
         <div class="bg-slate-50 dark:bg-slate-950 p-4 rounded-xl border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 space-y-3">
-          <span class="font-bold text-sky-400 text-xs flex items-center space-x-1">
+          <span class="font-bold text-sky-600 dark:text-sky-400 text-xs flex items-center space-x-1">
             <span>💡</span>
             <span>Actionable Section Recommendations</span>
           </span>
@@ -1749,16 +1749,16 @@
         <!-- Full Markdown View -->
         <div>
           <div class="flex items-center justify-between mb-2">
-            <span class="text-slate-400 font-semibold text-xs">Full Markdown Audit Log</span>
-            <button onclick="copyToClipboard('report-markdown-raw')" class="text-xs text-slate-400 hover:text-white bg-slate-800 px-2.5 py-1 rounded border border-slate-700">Copy Markdown</button>
+            <span class="text-slate-600 dark:text-slate-400 font-semibold text-xs">Full Markdown Audit Log</span>
+            <button onclick="copyToClipboard('report-markdown-raw')" class="text-xs text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-white bg-white hover:bg-slate-100 dark:bg-slate-800 dark:hover:bg-slate-700 px-2.5 py-1 rounded-lg border border-slate-300 dark:border-slate-700 transition shadow-sm">Copy Markdown</button>
           </div>
-          <pre id="report-markdown-raw" class="bg-slate-50 dark:bg-slate-950 p-4 rounded-xl border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 text-slate-300 font-mono text-[11px] max-h-48 overflow-y-auto whitespace-pre-wrap select-text"></pre>
+          <pre id="report-markdown-raw" class="bg-slate-50 dark:bg-slate-950 p-4 rounded-xl border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-300 font-mono text-[11px] max-h-48 overflow-y-auto whitespace-pre-wrap select-text"></pre>
         </div>
       </div>
 
       <!-- Modal Footer -->
       <div class="p-4 bg-slate-50 dark:bg-slate-950 border-t border-slate-200 dark:border-slate-800 flex justify-end space-x-3">
-        <button onclick="closeResumeReportModal()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium border border-slate-700 transition">
+        <button onclick="closeResumeReportModal()" class="px-4 py-2 rounded-xl bg-white hover:bg-slate-100 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-medium border border-slate-300 dark:border-slate-700 transition shadow-sm">
           Close Report
         </button>
       </div>
@@ -1786,12 +1786,12 @@
         </p>
         <div>
           <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Registered Email</label>
-          <input type="email" id="forgot-pwd-email" value="adrian_ruiz@hotmail.com" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2 text-slate-800 dark:text-slate-200 focus:outline-none focus:border-blue-500">
+          <input type="email" id="forgot-pwd-email" value="adrian_ruiz@hotmail.com" class="w-full bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-lg px-3 py-2 text-slate-900 dark:text-slate-200 focus:outline-none focus:border-blue-500 shadow-sm">
         </div>
         <div id="forgot-pwd-status" class="hidden text-xs p-3 rounded-lg"></div>
       </div>
       <div class="p-4 bg-slate-50 dark:bg-slate-950 border-t border-slate-200 dark:border-slate-800 flex justify-end space-x-2.5">
-        <button onclick="closeForgotPasswordModal()" class="px-4 py-2 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-medium transition">
+        <button onclick="closeForgotPasswordModal()" class="px-4 py-2 rounded-lg border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-medium transition shadow-sm">
           Cancel
         </button>
         <button onclick="submitForgotPassword()" class="px-5 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs shadow-sm transition">
@@ -1819,25 +1819,25 @@
       <div class="p-5 space-y-3.5 text-xs">
         <div>
           <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Company Name *</label>
-          <input type="text" id="add-company-name" placeholder="e.g. Tesla, Fanuc, ABB, KUKA, Magna" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2 text-slate-800 dark:text-slate-200 focus:outline-none focus:border-blue-500">
+          <input type="text" id="add-company-name" placeholder="e.g. Tesla, Fanuc, ABB, KUKA, Magna" class="w-full bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-lg px-3 py-2 text-slate-900 dark:text-slate-200 focus:outline-none focus:border-blue-500 shadow-sm">
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Industry / Sector</label>
-            <input type="text" id="add-company-industry" placeholder="Industrial Automation / EV" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2 text-slate-800 dark:text-slate-200 focus:outline-none focus:border-blue-500">
+            <input type="text" id="add-company-industry" placeholder="Industrial Automation / EV" class="w-full bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-lg px-3 py-2 text-slate-900 dark:text-slate-200 focus:outline-none focus:border-blue-500 shadow-sm">
           </div>
           <div>
             <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">HQ / Michigan Facility</label>
-            <input type="text" id="add-company-hq" placeholder="Auburn Hills, MI / Troy, MI" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2 text-slate-800 dark:text-slate-200 focus:outline-none focus:border-blue-500">
+            <input type="text" id="add-company-hq" placeholder="Auburn Hills, MI / Troy, MI" class="w-full bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-lg px-3 py-2 text-slate-900 dark:text-slate-200 focus:outline-none focus:border-blue-500 shadow-sm">
           </div>
         </div>
         <div>
           <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Core MES &amp; Tech Focus</label>
-          <input type="text" id="add-company-focus" placeholder="e.g. Siemens Opcenter, Kepware, SAP ERP PP, Ignition" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2 text-slate-800 dark:text-slate-200 focus:outline-none focus:border-blue-500">
+          <input type="text" id="add-company-focus" placeholder="e.g. Siemens Opcenter, Kepware, SAP ERP PP, Ignition" class="w-full bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-lg px-3 py-2 text-slate-900 dark:text-slate-200 focus:outline-none focus:border-blue-500 shadow-sm">
         </div>
       </div>
       <div class="p-4 bg-slate-50 dark:bg-slate-950 border-t border-slate-200 dark:border-slate-800 flex justify-end space-x-2.5">
-        <button onclick="closeAddCompanyModal()" class="px-4 py-2 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-medium transition">
+        <button onclick="closeAddCompanyModal()" class="px-4 py-2 rounded-lg border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-medium transition shadow-sm">
           Cancel
         </button>
         <button onclick="submitAddCompany()" class="px-5 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs shadow-sm transition">
@@ -1867,7 +1867,7 @@
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Pipeline Stage</label>
-            <select id="notes-modal-stage" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg px-2.5 py-2 text-slate-800 dark:text-slate-200 focus:outline-none focus:border-blue-500">
+            <select id="notes-modal-stage" class="w-full bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-lg px-2.5 py-2 text-slate-900 dark:text-slate-200 focus:outline-none focus:border-blue-500 shadow-sm">
               <option value="APPLIED">Applied ✓</option>
               <option value="SCREENING">Recruiter Screen</option>
               <option value="INTERVIEW">Technical Interview 📅</option>
@@ -1877,20 +1877,20 @@
           </div>
           <div>
             <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Recruiter / Contact Name</label>
-            <input type="text" id="notes-modal-contact" placeholder="e.g. Sarah Miller (Lead Recruiter)" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2 text-slate-800 dark:text-slate-200 focus:outline-none focus:border-blue-500">
+            <input type="text" id="notes-modal-contact" placeholder="e.g. Sarah Miller (Lead Recruiter)" class="w-full bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-lg px-3 py-2 text-slate-900 dark:text-slate-200 focus:outline-none focus:border-blue-500 shadow-sm">
           </div>
         </div>
         <div>
           <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Next Interview Date / Time</label>
-          <input type="datetime-local" id="notes-modal-date" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2 text-slate-800 dark:text-slate-200 focus:outline-none focus:border-blue-500">
+          <input type="datetime-local" id="notes-modal-date" class="w-full bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-lg px-3 py-2 text-slate-900 dark:text-slate-200 focus:outline-none focus:border-blue-500 shadow-sm">
         </div>
         <div>
           <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Interview Notes, Feedback &amp; Prep</label>
-          <textarea id="notes-modal-content" rows="4" placeholder="Log discussed salary, tech stack questions (e.g. Siemens Opcenter vs Plant Apps), next steps..." class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg p-2.5 text-slate-800 dark:text-slate-200 focus:outline-none focus:border-blue-500"></textarea>
+          <textarea id="notes-modal-content" rows="4" placeholder="Log discussed salary, tech stack questions (e.g. Siemens Opcenter vs Plant Apps), next steps..." class="w-full bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-lg p-2.5 text-slate-900 dark:text-slate-200 focus:outline-none focus:border-blue-500 shadow-sm"></textarea>
         </div>
       </div>
       <div class="p-4 bg-slate-50 dark:bg-slate-950 border-t border-slate-200 dark:border-slate-800 flex justify-end space-x-2.5">
-        <button onclick="closeApplicationNotesModal()" class="px-4 py-2 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-medium transition">
+        <button onclick="closeApplicationNotesModal()" class="px-4 py-2 rounded-lg border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-medium transition shadow-sm">
           Cancel
         </button>
         <button onclick="submitApplicationNotes()" class="px-5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-sm transition">
@@ -1944,11 +1944,11 @@
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Position Title *</label>
-            <input type="text" id="manual-app-title" placeholder="e.g. Senior MES Consultant" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2 text-slate-800 dark:text-slate-200 focus:outline-none focus:border-blue-500">
+            <input type="text" id="manual-app-title" placeholder="e.g. Senior MES Consultant" class="w-full bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-lg px-3 py-2 text-slate-900 dark:text-slate-200 focus:outline-none focus:border-blue-500 shadow-sm">
           </div>
           <div>
             <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Company Name *</label>
-            <input type="text" id="manual-app-company" placeholder="e.g. Siemens, General Motors, EY" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2 text-slate-800 dark:text-slate-200 focus:outline-none focus:border-blue-500">
+            <input type="text" id="manual-app-company" placeholder="e.g. Siemens, General Motors, EY" class="w-full bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-lg px-3 py-2 text-slate-900 dark:text-slate-200 focus:outline-none focus:border-blue-500 shadow-sm">
           </div>
         </div>
         <div>
@@ -1959,16 +1959,16 @@
             </span>
             <span class="text-[10px] text-emerald-600 dark:text-emerald-400 font-normal">Auto-crafted from Resume Template</span>
           </label>
-          <input type="text" id="manual-app-tailored-title" placeholder="e.g. Senior MES &amp; Automation Problem Manager | WES/WCS Integration Specialist" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2 text-slate-800 dark:text-slate-200 focus:outline-none focus:border-blue-500 font-medium">
+          <input type="text" id="manual-app-tailored-title" placeholder="e.g. Senior MES &amp; Automation Problem Manager | WES/WCS Integration Specialist" class="w-full bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-lg px-3 py-2 text-slate-900 dark:text-slate-200 focus:outline-none focus:border-blue-500 font-medium shadow-sm">
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Location</label>
-            <input type="text" id="manual-app-location" placeholder="e.g. Detroit, MI or Remote" value="Detroit, MI" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2 text-slate-800 dark:text-slate-200 focus:outline-none focus:border-blue-500">
+            <input type="text" id="manual-app-location" placeholder="e.g. Detroit, MI or Remote" value="Detroit, MI" class="w-full bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-lg px-3 py-2 text-slate-900 dark:text-slate-200 focus:outline-none focus:border-blue-500 shadow-sm">
           </div>
           <div>
             <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Work Model</label>
-            <select id="manual-app-workplace" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg px-2.5 py-2 text-slate-800 dark:text-slate-200 focus:outline-none focus:border-blue-500">
+            <select id="manual-app-workplace" class="w-full bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-lg px-2.5 py-2 text-slate-900 dark:text-slate-200 focus:outline-none focus:border-blue-500 shadow-sm">
               <option value="Hybrid">Hybrid (Michigan)</option>
               <option value="Remote">100% Remote</option>
               <option value="On-site">On-site (Michigan)</option>
@@ -1977,12 +1977,12 @@
         </div>
         <div>
           <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Application / Job URL</label>
-          <input type="text" id="manual-app-url" placeholder="https://careers.company.com/job/12345" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2 text-slate-800 dark:text-slate-200 focus:outline-none focus:border-blue-500">
+          <input type="text" id="manual-app-url" placeholder="https://careers.company.com/job/12345" class="w-full bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-lg px-3 py-2 text-slate-900 dark:text-slate-200 focus:outline-none focus:border-blue-500 shadow-sm">
         </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Initial Pipeline Stage</label>
-            <select id="manual-app-stage" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg px-2.5 py-2 text-slate-800 dark:text-slate-200 focus:outline-none focus:border-blue-500">
+            <select id="manual-app-stage" class="w-full bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-lg px-2.5 py-2 text-slate-900 dark:text-slate-200 focus:outline-none focus:border-blue-500 shadow-sm">
               <option value="APPLIED">Applied ✓</option>
               <option value="SCREENING">Screening 📞</option>
               <option value="INTERVIEW">Interview Scheduled 📅</option>
@@ -1991,20 +1991,20 @@
           </div>
           <div>
             <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Recruiter / Contact</label>
-            <input type="text" id="manual-app-contact" placeholder="e.g. John Doe (Recruiter)" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2 text-slate-800 dark:text-slate-200 focus:outline-none focus:border-blue-500">
+            <input type="text" id="manual-app-contact" placeholder="e.g. John Doe (Recruiter)" class="w-full bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-lg px-3 py-2 text-slate-900 dark:text-slate-200 focus:outline-none focus:border-blue-500 shadow-sm">
           </div>
         </div>
         <div>
           <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Interview Date (if scheduled)</label>
-          <input type="datetime-local" id="manual-app-date" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2 text-slate-800 dark:text-slate-200 focus:outline-none focus:border-blue-500">
+          <input type="datetime-local" id="manual-app-date" class="w-full bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-lg px-3 py-2 text-slate-900 dark:text-slate-200 focus:outline-none focus:border-blue-500 shadow-sm">
         </div>
         <div>
           <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Notes / Submission Context</label>
-          <textarea id="manual-app-notes" rows="3" placeholder="Applied via company portal using tailored resume with Plex ERP and ISA-95 keywords..." class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg p-2.5 text-slate-800 dark:text-slate-200 focus:outline-none focus:border-blue-500"></textarea>
+          <textarea id="manual-app-notes" rows="3" placeholder="Applied via company portal using tailored resume with Plex ERP and ISA-95 keywords..." class="w-full bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-lg p-2.5 text-slate-900 dark:text-slate-200 focus:outline-none focus:border-blue-500 shadow-sm"></textarea>
         </div>
       </div>
       <div class="p-4 bg-slate-50 dark:bg-slate-950 border-t border-slate-200 dark:border-slate-800 flex justify-end space-x-2.5">
-        <button onclick="closeLogApplicationModal()" class="px-4 py-2 rounded-lg border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-medium transition">
+        <button onclick="closeLogApplicationModal()" class="px-4 py-2 rounded-lg border border-slate-300 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800 text-xs font-medium transition shadow-sm">
           Cancel
         </button>
         <button onclick="submitManualApplication()" class="px-5 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs shadow-sm transition">
@@ -4284,9 +4284,9 @@
         const btn = document.getElementById(`modal-tf-${days}`);
         if (!btn) return;
         if (days === selectedVal) {
-          btn.className = 'p-3 rounded-xl border text-left transition flex flex-col justify-between border-emerald-500 bg-emerald-500/10 text-white';
+          btn.className = 'p-3 rounded-xl border text-left transition flex flex-col justify-between border-emerald-500 bg-emerald-50 dark:bg-emerald-500/10 text-emerald-950 dark:text-white shadow-sm';
         } else {
-          btn.className = 'p-3 rounded-xl border text-left transition flex flex-col justify-between border-slate-800 bg-slate-900 hover:border-slate-700 text-slate-300';
+          btn.className = 'p-3 rounded-xl border text-left transition flex flex-col justify-between border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-slate-300 dark:hover:border-slate-700 text-slate-700 dark:text-slate-300 shadow-sm';
         }
       });
     }
@@ -4876,11 +4876,11 @@
       
       if (isActive) {
         activeBadge.textContent = 'Active Default';
-        activeBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30';
+        activeBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30';
         btnSetActive.classList.add('hidden');
       } else {
         activeBadge.textContent = 'Inactive';
-        activeBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-800 text-slate-400 border border-slate-700';
+        activeBadge.className = 'px-2 py-0.5 rounded-full text-[10px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-300 dark:border-slate-700';
         btnSetActive.classList.remove('hidden');
       }
 
@@ -4970,9 +4970,9 @@
       const container = document.getElementById('modal-tags-list');
       if (!container) return;
       container.innerHTML = modalTags.map((tag, idx) => `
-        <span class="inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-lg bg-slate-900 border border-slate-800 text-slate-200 text-xs">
+        <span class="inline-flex items-center space-x-1.5 px-2.5 py-1 rounded-lg bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-800 text-slate-800 dark:text-slate-200 text-xs shadow-sm">
           <span>${tag}</span>
-          <button onclick="removeSearchTag(${idx})" class="text-slate-400 hover:text-red-400 font-bold ml-1">×</button>
+          <button onclick="removeSearchTag(${idx})" class="text-slate-400 hover:text-red-500 dark:hover:text-red-400 font-bold ml-1 transition">×</button>
         </span>
       `).join('');
     }
@@ -5298,13 +5298,13 @@
       // Recommendations
       const recsList = document.getElementById('report-recommendations-list');
       recsList.innerHTML = (report.recommendations || []).map(r => `
-        <div class="bg-slate-900/80 p-3 rounded-lg border border-slate-800 space-y-1">
+        <div class="bg-white dark:bg-slate-900/80 p-3 rounded-lg border border-slate-200 dark:border-slate-800 space-y-1 shadow-sm">
           <div class="flex items-center justify-between">
-            <span class="font-bold text-white text-[11px]">${r.section}</span>
-            <span class="text-[10px] text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/20">Recommendation</span>
+            <span class="font-bold text-slate-800 dark:text-white text-[11px]">${r.section}</span>
+            <span class="text-[10px] text-amber-700 dark:text-amber-400 bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/20">Recommendation</span>
           </div>
-          <p class="text-slate-400 text-[11px]"><strong class="text-slate-300">Finding:</strong> ${r.finding}</p>
-          <p class="text-emerald-300 text-[11px]"><strong class="text-emerald-400">Action:</strong> ${r.suggestion}</p>
+          <p class="text-slate-600 dark:text-slate-400 text-[11px]"><strong class="text-slate-800 dark:text-slate-300">Finding:</strong> ${r.finding}</p>
+          <p class="text-emerald-700 dark:text-emerald-300 text-[11px]"><strong class="text-emerald-600 dark:text-emerald-400">Action:</strong> ${r.suggestion}</p>
         </div>
       `).join('');
 
