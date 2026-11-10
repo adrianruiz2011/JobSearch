@@ -496,7 +496,21 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
         }
       }
 
-      const evaluation = existing?.evaluation || await aiService.evaluateJob(details, profile);
+      // Normalize workplace type for nationwide/remote postings
+      const locLower = (details.location || "").toLowerCase().trim();
+      const descLower = (details.description || "").toLowerCase();
+      if (
+        locLower === "united states" ||
+        locLower === "usa" ||
+        locLower === "us" ||
+        locLower.includes("remote") ||
+        /\b(remote|work from home|work remotely|virtual|telecommute|may be performed in an office, remote)\b/i.test(descLower)
+      ) {
+        details.workplace_type = "Remote";
+      }
+
+      const mustReevaluate = !existing?.evaluation || (details.workplace_type === "Remote" && !existing.evaluation.matches_constraints);
+      const evaluation: JobEvaluation = (mustReevaluate || !existing?.evaluation) ? await aiService.evaluateJob(details, profile) : existing.evaluation;
       const tailoredModel = String(args?.model || "gemma4:e4b");
 
       let tailored = undefined;

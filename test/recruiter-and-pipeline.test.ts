@@ -85,6 +85,7 @@ test("Geographic Filter: Strictly enforces 100% Remote or Michigan locations", (
   // Valid: Remote
   assert.strictEqual(isLocationCompliant({ location: "Remote", workplace_type: "Remote" }).compliant, true);
   assert.strictEqual(isLocationCompliant({ location: "United States", workplace_type: "Remote" }).compliant, true);
+  assert.strictEqual(isLocationCompliant({ location: "United States", description: "Work may be performed in an office, remote, customer site" }).compliant, true);
   assert.strictEqual(isLocationCompliant({ location: "Anytown, USA", title: "MES Engineer (100% Remote)" }).compliant, true);
 
   // Valid: Michigan (Detroit Metro, etc.)

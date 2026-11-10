@@ -36,8 +36,11 @@ export function isLocationCompliant(
     loc.startsWith("remote,") ||
     loc.endsWith(", remote") ||
     loc.includes("(remote)") ||
+    loc === "united states" ||
+    loc === "usa" ||
+    loc === "us" ||
     title.includes("remote") ||
-    /\b(100% remote|fully remote|work from home)\b/i.test(desc);
+    /\b(100% remote|fully remote|work from home|work remotely|virtual position|remote role|remote position|remote opportunity|remote work|may be performed in an office, remote|remote)\b/i.test(desc);
 
   if (isRemote) {
     return { compliant: true };

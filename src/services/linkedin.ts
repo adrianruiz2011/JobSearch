@@ -386,18 +386,32 @@ export class LinkedInMcpClient {
       const location = locMatch ? locMatch[1].replace(/<[^>]+>/g, "").trim() : (summary?.location || "Unspecified");
       const description = descMatch ? descMatch[1].replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim() : (summary?.description || "Full description on LinkedIn.");
 
-      const isRemoteDetail =
+      const locLower = location.toLowerCase().trim();
+      const titleLower = title.toLowerCase();
+      const descLower = description.toLowerCase();
+
+      // Detect nationwide or remote indicators
+      const isNationwide =
+        locLower === "united states" ||
+        locLower === "usa" ||
+        locLower === "us" ||
+        locLower === "anywhere";
+
+      const hasRemoteKeyword =
         summary?.workplace_type === "Remote" ||
-        location.toLowerCase().includes("remote") ||
-        title.toLowerCase().includes("remote") ||
-        /\b(100% remote|fully remote|work from home)\b/i.test(description);
+        locLower.includes("remote") ||
+        titleLower.includes("remote") ||
+        isNationwide ||
+        /\b(100% remote|fully remote|work from home|work remotely|virtual position|remote role|remote position|remote opportunity|remote work|may be performed in an office, remote|remote, customer site|work may be performed in an office, remote|remote)\b/i.test(description);
+
+      const workplace_type = hasRemoteKeyword ? "Remote" : (summary?.workplace_type || "Hybrid");
 
       return {
         job_id: jobId,
         title,
         company,
         location,
-        workplace_type: isRemoteDetail ? "Remote" : (summary?.workplace_type || "Hybrid"),
+        workplace_type,
         description,
         apply_url: `https://www.linkedin.com/jobs/view/${jobId}`,
         easy_apply: false,

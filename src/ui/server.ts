@@ -11,7 +11,7 @@ import { SprintOrchestrator } from "../agent/orchestrator.js";
 import { getActiveUserProfile, loadMultiUserConfig, setActiveProfile, updateUserProfile, addTagsToProfile } from "../configLoader.js";
 import { extractResumeText } from "../services/resumeParser.js";
 import { ResumeEngine } from "../services/resumeEngine.js";
-import { JobDetails, TrackedJob } from "../types.js";
+import { JobDetails, JobEvaluation, TrackedJob } from "../types.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -524,9 +524,23 @@ app.post("/api/applications/process-linkedin", async (req, res) => {
       }
     }
 
-    console.log(`[LinkedIn MCP Process] Scoring job "${details.title}" at "${details.company}"...`);
+    // Normalize workplace type for nationwide/remote postings
+    const locLower = (details.location || "").toLowerCase().trim();
+    const descLower = (details.description || "").toLowerCase();
+    if (
+      locLower === "united states" ||
+      locLower === "usa" ||
+      locLower === "us" ||
+      locLower.includes("remote") ||
+      /\b(remote|work from home|work remotely|virtual|telecommute|may be performed in an office, remote)\b/i.test(descLower)
+    ) {
+      details.workplace_type = "Remote";
+    }
+
+    console.log(`[LinkedIn MCP Process] Scoring job "${details.title}" at "${details.company}" (${details.location}, ${details.workplace_type})...`);
     const profile = getCandidateProfile();
-    const evaluation = existing?.evaluation || await aiService.evaluateJob(details, profile);
+    const mustReevaluate = !existing?.evaluation || (details.workplace_type === "Remote" && !existing.evaluation.matches_constraints);
+    const evaluation: JobEvaluation = (mustReevaluate || !existing?.evaluation) ? await aiService.evaluateJob(details, profile) : existing.evaluation;
 
     const tailoredModel = model || "gemma4:e4b";
     let tailored = undefined;
