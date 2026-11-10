@@ -300,7 +300,7 @@
             </div>
           </div>
 
-          <!-- 6 Dynamic Progress Metrics matching Template -->
+          <!-- 5 Dynamic Progress Metrics -->
           <div class="space-y-3.5 text-xs flex-1">
             <!-- 1. JOBS DISCOVERED -->
             <div>
@@ -358,21 +358,7 @@
               </div>
             </div>
 
-            <!-- 5. DAILY APPLICATION QUOTA -->
-            <div>
-              <div class="flex justify-between items-baseline mb-1">
-                <span class="font-bold text-slate-800 dark:text-white text-xs">
-                  <span id="cp-quota-val" class="text-sm font-extrabold text-slate-800 dark:text-white">1 / 20</span>
-                  <span class="text-[10px] text-slate-500 dark:text-slate-400 font-semibold uppercase ml-1">Daily Cap Quota</span>
-                </span>
-                <span class="text-[10px] text-slate-400" id="cp-quota-sub">19 remaining today</span>
-              </div>
-              <div class="w-full bg-slate-100 dark:bg-slate-800 h-1.5 rounded-full overflow-hidden">
-                <div id="cp-quota-bar" class="bg-blue-600 h-1.5 rounded-full transition-all duration-500" style="width: 5%"></div>
-              </div>
-            </div>
-
-            <!-- 6. INTERVIEW PIPELINE -->
+            <!-- 5. INTERVIEW PIPELINE -->
             <div>
               <div class="flex justify-between items-baseline mb-1">
                 <span class="font-bold text-slate-800 dark:text-white text-xs">
@@ -803,7 +789,7 @@
             </div>
           </div>
 
-          <!-- 6 Dynamic Progress Metrics matching Template -->
+          <!-- 5 Dynamic Progress Metrics -->
           <div class="space-y-4 text-xs flex-1">
             <!-- 1. JOBS DISCOVERED -->
             <div>
@@ -861,21 +847,7 @@
               </div>
             </div>
 
-            <!-- 5. DAILY APPLICATION QUOTA -->
-            <div>
-              <div class="flex justify-between items-baseline mb-1">
-                <span class="font-bold text-slate-800 dark:text-white text-xs">
-                  <span id="lp-quota-val" class="text-sm font-extrabold text-slate-800 dark:text-white">1 / 20</span>
-                  <span class="text-[10px] text-slate-500 dark:text-slate-400 font-semibold uppercase ml-1">Daily Cap Quota</span>
-                </span>
-                <span class="text-[10px] text-slate-400" id="lp-quota-sub">19 remaining today</span>
-              </div>
-              <div class="w-full bg-slate-100 dark:bg-slate-800 h-1.5 rounded-full overflow-hidden">
-                <div id="lp-quota-bar" class="bg-blue-600 h-1.5 rounded-full transition-all duration-500" style="width: 5%"></div>
-              </div>
-            </div>
-
-            <!-- 6. INTERVIEW PIPELINE -->
+            <!-- 5. INTERVIEW PIPELINE -->
             <div>
               <div class="flex justify-between items-baseline mb-1">
                 <span class="font-bold text-slate-800 dark:text-white text-xs">
@@ -3899,10 +3871,6 @@
       setVal('cp-applied-sub', `${applied} Submitted (${applyPct}% conversion)`);
       setWidth('cp-applied-bar', Math.max(applyPct, applied > 0 ? 20 : 0));
 
-      setVal('cp-quota-val', `${todayCount} / ${limit}`);
-      setVal('cp-quota-sub', `${remainingToday} remaining today (${quotaPct}%)`);
-      setWidth('cp-quota-bar', quotaPct);
-
       setVal('cp-interviews-val', interviews);
       setVal('cp-interviews-sub', interviews > 0 ? `${interviews} Active Dialogues` : 'Active Triage Pipeline');
       setWidth('cp-interviews-bar', interviews > 0 ? 50 : 10);
@@ -3923,10 +3891,6 @@
       setVal('lp-applied-val', applied);
       setVal('lp-applied-sub', `${applied} Submitted`);
       setWidth('lp-applied-bar', Math.max(applyPct, applied > 0 ? 20 : 0));
-
-      setVal('lp-quota-val', `${todayCount} / ${limit}`);
-      setVal('lp-quota-sub', `${remainingToday} remaining today`);
-      setWidth('lp-quota-bar', quotaPct);
 
       setVal('lp-interviews-val', interviews);
       setVal('lp-interviews-sub', interviews > 0 ? `${interviews} Dialogues` : 'Active Triage Pipeline');
