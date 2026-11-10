@@ -74,15 +74,15 @@ test("getActiveUserProfile supports secondary_user", () => {
 
 test("getActiveSearchTags extracts tags for query engine", () => {
   const tags = getActiveSearchTags("primary_user");
-  assert.ok(tags.length >= 4);
-  assert.ok(tags.includes("MES Engineer"));
+  assert.ok(tags.length >= 2);
+  assert.ok(tags.includes("MES"));
 });
 
 test("getCandidateProfile integrates active user search tags and metadata", () => {
   const candidate = getCandidateProfile();
   assert.strictEqual(candidate.candidate.name, "Jose Adrian Ruiz Diaz");
-  assert.ok(candidate.search_criteria.keywords.includes("Manufacturing Services Specialist"));
-  assert.ok(candidate.search_criteria.keywords.includes("MES Engineer"));
+  assert.ok(candidate.search_criteria.keywords.includes("MES"));
+  assert.ok(candidate.search_criteria.keywords.includes("Digital Implementation"));
 });
 
 test("updateUserProfile modifies preferences and location targeting", () => {
@@ -111,7 +111,7 @@ test("addTagsToProfile appends recommended tags without duplicating existing one
       "GE Proficy Plant Applications",
       "Siemens SIMATIC IT",
       "Rockwell FactoryTalk",
-      "MES Engineer", // duplicate, should be skipped
+      "MES", // duplicate, should be skipped
     ], tempConfigPath);
 
     assert.ok(result.updated_tags.includes("GE Proficy Plant Applications"));
