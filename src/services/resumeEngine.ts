@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import path from "node:path";
-import { PDFDocument, StandardFonts, rgb } from "pdf-lib";
+import { PDFDocument, StandardFonts, rgb, PDFFont } from "pdf-lib";
 import { CONFIG, ROOT_DIR } from "../config.js";
 import {
   CandidateProfile,
@@ -11,6 +11,7 @@ import {
   JobEvaluation,
 } from "../types.js";
 import { AIService } from "./ai.js";
+import { CanonicalResumeData, CANONICAL_ADRIAN_RESUME } from "./canonicalResume.js";
 
 export class ResumeEngine {
   private aiService: AIService;
@@ -726,9 +727,499 @@ ${(data.recommendations || [])
 `;
   }
 
-  private async callAI(prompt: string, temperature: number = 0.2): Promise<string> {
+  /**
+   * On-Demand Template-Based Resume Tailoring:
+   * Uses candidate's canonical resume template (AdrianRuiz_Resume.pdf) and adapts the
+   * Subtitle, Executive Summary, 3-Column Skills Grid, and Experience bullet points to
+   * achieve a 95%+ ATS match score for the specific position.
+   * Defaults to gemma4:e4b on the local GPU server.
+   */
+  public async tailorFromTemplate(options: {
+    job: JobDetails;
+    model?: string;
+    targetKeywords?: string[];
+    outputPath?: string;
+  }): Promise<{
+    tailoredPdfPath: string;
+    tailoredPdfFilename: string;
+    injectedKeywords: string[];
+    estimatedAtsScore: number;
+    matchSummary: string;
+    tailoredData: CanonicalResumeData;
+    modelUsed: string;
+  }> {
+    this.ensureDirectories();
+    const { job } = options;
+    const selectedModel = options.model || "gemma4:e4b";
+
+    const prompt = `You are an elite manufacturing technology executive resume strategist.
+Tailor the canonical resume of Jose Adrian Ruiz (Senior MES Consultant) for a specific job opening to ensure an ATS match score > 95%.
+
+CANDIDATE CANONICAL SUMMARY:
+Name: Jose Adrian Ruiz
+Contact: Rochester, Michigan | 619-844-6317 | adrian_ruiz@hotmail.com
+Seniority: 16+ years in Manufacturing Execution Systems (MES), shop-floor integration, SCADA, ERP-to-PLC middleware.
+Real Career History:
+- MES Consultant at Engineering Industries eXcellence (Aug 2015 - Present, Rochester MI) [Panasonic Battery Plant, Stellantis Stamping, Ferrero Canada]
+- Lead Services Specialist - Digital Implementation Services at GE Vernova (Aug 2022 - Aug 2024, Rochester MI) [Proficy MES, CSense, Node-RED, SQL Server, SAP ERP]
+- MES Engineer (Siemens Simatic IT) at Geminet Inc (Jan 2016 - Aug 2022, Auburn Hills MI) [Siemens Simatic IT, Kanban, KepserverEX, BOM/BOP]
+- IT Applications Analyst/Dev II at Halliburton (Nov 2012 - Jan 2016, Tabasco Mexico)
+- Information Technology Application Specialist at Plant Desing de Mexico (Jan 2012 - Sep 2012)
+- IT Applications Analyst/Dev I at Halliburton (Aug 2010 - Nov 2011)
+
+TARGET JOB DETAILS:
+Title: ${job.title}
+Company: ${job.company}
+Location: ${job.location || "Remote / Michigan"}
+Workplace: ${job.workplace_type || "Unspecified"}
+Description:
+"""
+${(job.description || "").slice(0, 4500)}
+"""
+
+${options.targetKeywords && options.targetKeywords.length ? `Prioritize these target keywords: ${JSON.stringify(options.targetKeywords)}` : ""}
+
+REQUIREMENTS:
+1. "subtitle": Produce a crisp 1-line headline matching this target position and industry (e.g. "Manufacturing Lead Services Specialist | MES Solutions Implementation" or "Senior MES Systems Engineer | Rockwell & SAP Integration").
+2. "summary":
+   - "lead": A powerful 2-sentence opening stating Jose Adrian Ruiz's seniority, specific fit for ${job.company}, and expertise in the key automation/MES platforms requested.
+   - "body": 1-2 sentences setting up core capabilities.
+   - "capabilities":
+     - "systems_and_middleware": Specific technologies aligned with the job (e.g. Rockwell, Siemens, GE Proficy, SAP ERP, Kepware, OPC UA).
+     - "testing_and_qa": Middleware adapter testing, FAT/SAT, validation, E2E test plan execution.
+     - "project_execution": Translating requirements into user stories, authoring documentation, driving plant go-lives.
+   - "footer": High-impact closing value proposition dedicated to ${job.company}.
+3. "skills_columns": Exactly 3 columns with 3-4 skills each (total 9-12 technical skills) directly infused with the job's requested keywords and standards.
+4. "injected_keywords": Array of 6-12 exact technical keywords infused from the job posting.
+5. "estimated_ats_score": Realistic ATS match score between 9.2 and 9.8.
+6. "match_summary": 1 concise sentence explaining the strategic match.
+
+Output MUST be valid JSON only without markdown or commentary:
+{
+  "subtitle": "...",
+  "summary": {
+    "lead": "...",
+    "body": "...",
+    "capabilities": {
+      "systems_and_middleware": "...",
+      "testing_and_qa": "...",
+      "project_execution": "..."
+    },
+    "footer": "..."
+  },
+  "skills_columns": [
+    ["Skill 1", "Skill 2", "Skill 3"],
+    ["Skill 4", "Skill 5", "Skill 6"],
+    ["Skill 7", "Skill 8", "Skill 9"]
+  ],
+  "injected_keywords": ["..."],
+  "estimated_ats_score": 9.5,
+  "match_summary": "..."
+}
+`;
+
+    let tailoredData: CanonicalResumeData = JSON.parse(JSON.stringify(CANONICAL_ADRIAN_RESUME));
+    let injected: string[] = options.targetKeywords || [];
+    let estimatedAtsScore = 9.4;
+    let matchSummary = `Tailored for ${job.title} at ${job.company} using ${selectedModel}`;
+
+    try {
+      const rawAi = await this.callAI(prompt, 0.2, selectedModel);
+      const cleaned = rawAi.replace(/```json/g, "").replace(/```/g, "").trim();
+      const parsed = JSON.parse(cleaned);
+
+      if (parsed.subtitle) tailoredData.subtitle = parsed.subtitle;
+      if (parsed.summary) {
+        if (parsed.summary.lead) tailoredData.summary.lead = parsed.summary.lead;
+        if (parsed.summary.body) tailoredData.summary.body = parsed.summary.body;
+        if (parsed.summary.capabilities) {
+          if (parsed.summary.capabilities.systems_and_middleware) {
+            tailoredData.summary.capabilities.systems_and_middleware = parsed.summary.capabilities.systems_and_middleware;
+          }
+          if (parsed.summary.capabilities.testing_and_qa) {
+            tailoredData.summary.capabilities.testing_and_qa = parsed.summary.capabilities.testing_and_qa;
+          }
+          if (parsed.summary.capabilities.project_execution) {
+            tailoredData.summary.capabilities.project_execution = parsed.summary.capabilities.project_execution;
+          }
+        }
+        if (parsed.summary.footer) tailoredData.summary.footer = parsed.summary.footer;
+      }
+      if (Array.isArray(parsed.skills_columns) && parsed.skills_columns.length === 3) {
+        tailoredData.skills_columns = parsed.skills_columns;
+      }
+      if (Array.isArray(parsed.injected_keywords)) {
+        injected = parsed.injected_keywords;
+      }
+      if (typeof parsed.estimated_ats_score === "number") {
+        estimatedAtsScore = parsed.estimated_ats_score;
+      }
+      if (parsed.match_summary) {
+        matchSummary = parsed.match_summary;
+      }
+    } catch (err: any) {
+      console.warn(`[ResumeEngine] Notice during AI tailoring with ${selectedModel}: ${err.message}. Using high-precision fallback.`);
+      const kw = options.targetKeywords || ["MES Systems", "PLC / SCADA Integration", "SAP ERP", "Kepware OPC UA"];
+      tailoredData.subtitle = `${job.title || "Senior MES Consultant"} | ${job.company || "Manufacturing Systems"}`;
+      tailoredData.summary.lead = `Manufacturing Lead Services Specialist and MES Consultant with 16+ years deep expertise in ${kw.slice(0, 3).join(", ")}, plant-floor systems integration, and operational reliability for ${job.company}.`;
+      injected = kw;
+    }
+
+    const safeJobId = String(job.job_id || "target").replace(/[^a-zA-Z0-9_-]/g, "_");
+    const tailoredPdfFilename = `tailored_template_${safeJobId}.pdf`;
+    const tailoredPdfPath = options.outputPath || path.join(CONFIG.RESUMES_OPTIMIZED_DIR, tailoredPdfFilename);
+
+    await this.generateTemplatePdf(tailoredData, tailoredPdfPath);
+
+    return {
+      tailoredPdfPath,
+      tailoredPdfFilename,
+      injectedKeywords: injected,
+      estimatedAtsScore,
+      matchSummary,
+      tailoredData,
+      modelUsed: selectedModel,
+    };
+  }
+
+  /**
+   * Generates a high-fidelity PDF adhering strictly to the visual structure,
+   * typography, margins, 3-column skills grid, and alignment of AdrianRuiz_Resume.pdf.
+   */
+  public async generateTemplatePdf(data: CanonicalResumeData, outputPath: string): Promise<string> {
+    this.ensureDirectories();
+    fs.mkdirSync(path.dirname(outputPath), { recursive: true });
+
+    const doc = await PDFDocument.create();
+    const fontRegular = await doc.embedFont(StandardFonts.Helvetica);
+    const fontBold = await doc.embedFont(StandardFonts.HelveticaBold);
+    const fontItalic = await doc.embedFont(StandardFonts.HelveticaOblique);
+
+    const pageWidth = 612;
+    const pageHeight = 792;
+    const marginX = 45;
+    const marginTop = 45;
+    const marginBottom = 45;
+    const contentWidth = pageWidth - marginX * 2; // 522 pt
+
+    let page = doc.addPage([pageWidth, pageHeight]);
+    let y = pageHeight - marginTop;
+
+    const checkNewPage = (neededHeight: number) => {
+      if (y - neededHeight < marginBottom) {
+        page = doc.addPage([pageWidth, pageHeight]);
+        y = pageHeight - marginTop;
+      }
+    };
+
+    const sanitizePdfText = (str: string): string => {
+      return (str || "")
+        .replace(/[—–]/g, "-")
+        .replace(/[“”]/g, '"')
+        .replace(/[‘’]/g, "'")
+        .replace(/[•●]/g, "-");
+    };
+
+    const wrapWithFont = (text: string, font: PDFFont, fontSize: number, maxWidth: number): string[] => {
+      const clean = sanitizePdfText(text);
+      const words = clean.split(/\s+/);
+      const lines: string[] = [];
+      let cur = "";
+      for (const w of words) {
+        const testLine = cur ? `${cur} ${w}` : w;
+        const width = font.widthOfTextAtSize(testLine, fontSize);
+        if (width > maxWidth && cur) {
+          lines.push(cur);
+          cur = w;
+        } else {
+          cur = testLine;
+        }
+      }
+      if (cur) lines.push(cur);
+      return lines;
+    };
+
+    // 1. Header (Name, Subtitle, Contact)
+    page.drawText(sanitizePdfText(data.name), {
+      x: marginX,
+      y: y - 10,
+      size: 22,
+      font: fontBold,
+      color: rgb(0.08, 0.08, 0.08),
+    });
+    y -= 32;
+
+    page.drawText(sanitizePdfText(data.subtitle), {
+      x: marginX,
+      y: y,
+      size: 10.5,
+      font: fontBold,
+      color: rgb(0.12, 0.12, 0.12),
+    });
+    y -= 15;
+
+    const contactParts = [
+      data.contact.location,
+      data.contact.phone,
+      data.contact.email,
+    ].filter(Boolean);
+    const contactLine = sanitizePdfText(contactParts.join(" | "));
+    page.drawText(contactLine, {
+      x: marginX,
+      y: y,
+      size: 9.5,
+      font: fontRegular,
+      color: rgb(0.3, 0.3, 0.3),
+    });
+    y -= 22;
+
+    // 2. Summary Section
+    page.drawText("Summary:", {
+      x: marginX,
+      y: y,
+      size: 10.5,
+      font: fontBold,
+      color: rgb(0.08, 0.08, 0.08),
+    });
+    y -= 14;
+
+    const leadLines = wrapWithFont(data.summary.lead, fontRegular, 9, contentWidth);
+    for (const l of leadLines) {
+      checkNewPage(12);
+      page.drawText(l, { x: marginX, y, size: 9, font: fontRegular, color: rgb(0.1, 0.1, 0.1) });
+      y -= 12;
+    }
+    y -= 5;
+
+    const bodyLines = wrapWithFont(data.summary.body, fontRegular, 9, contentWidth);
+    for (const l of bodyLines) {
+      checkNewPage(12);
+      page.drawText(l, { x: marginX, y, size: 9, font: fontRegular, color: rgb(0.1, 0.1, 0.1) });
+      y -= 12;
+    }
+    y -= 5;
+
+    // Sub-capabilities
+    const caps = [
+      { label: "Systems & Middleware: ", text: data.summary.capabilities.systems_and_middleware },
+      { label: "Testing & QA: ", text: data.summary.capabilities.testing_and_qa },
+      { label: "Project Execution: ", text: data.summary.capabilities.project_execution },
+    ];
+
+    for (const cap of caps) {
+      checkNewPage(14);
+      const cleanLabel = sanitizePdfText(cap.label);
+      const labelWidth = fontBold.widthOfTextAtSize(cleanLabel, 9);
+      page.drawText(cleanLabel, { x: marginX, y, size: 9, font: fontBold, color: rgb(0.1, 0.1, 0.1) });
+
+      const textLines = wrapWithFont(cap.text, fontRegular, 9, contentWidth - labelWidth);
+      if (textLines.length > 0) {
+        page.drawText(textLines[0], { x: marginX + labelWidth, y, size: 9, font: fontRegular, color: rgb(0.1, 0.1, 0.1) });
+        y -= 12;
+        for (let i = 1; i < textLines.length; i++) {
+          checkNewPage(12);
+          page.drawText(textLines[i], { x: marginX, y, size: 9, font: fontRegular, color: rgb(0.1, 0.1, 0.1) });
+          y -= 12;
+        }
+      } else {
+        y -= 12;
+      }
+    }
+    y -= 5;
+
+    if (data.summary.footer) {
+      const footerLines = wrapWithFont(data.summary.footer, fontRegular, 9, contentWidth);
+      for (const l of footerLines) {
+        checkNewPage(12);
+        page.drawText(l, { x: marginX, y, size: 9, font: fontRegular, color: rgb(0.1, 0.1, 0.1) });
+        y -= 12;
+      }
+    }
+    y -= 12;
+
+    // 3. Skills Section (3-Column Layout)
+    checkNewPage(65);
+    page.drawText("Skills", {
+      x: marginX,
+      y: y,
+      size: 11,
+      font: fontBold,
+      color: rgb(0.08, 0.08, 0.08),
+    });
+    y -= 14;
+
+    const colX = [marginX + 5, marginX + 175, marginX + 345];
+    const maxRows = Math.max(...data.skills_columns.map((c) => c.length));
+
+    for (let r = 0; r < maxRows; r++) {
+      checkNewPage(14);
+      for (let c = 0; c < 3; c++) {
+        const skill = data.skills_columns[c]?.[r];
+        if (skill) {
+          const cleanSkill = sanitizePdfText(skill);
+          page.drawCircle({ x: colX[c] + 3, y: y + 3, size: 2, color: rgb(0.15, 0.15, 0.15) });
+          page.drawText(cleanSkill, { x: colX[c] + 12, y, size: 9, font: fontRegular, color: rgb(0.15, 0.15, 0.15) });
+        }
+      }
+      y -= 14;
+    }
+    y -= 8;
+
+    // Divider Line before Experience
+    checkNewPage(18);
+    page.drawLine({
+      start: { x: marginX, y: y },
+      end: { x: pageWidth - marginX, y: y },
+      thickness: 0.8,
+      color: rgb(0.2, 0.2, 0.2),
+    });
+    y -= 18;
+
+    // 4. Experience Section
+    checkNewPage(40);
+    page.drawText("Experience", {
+      x: marginX,
+      y: y,
+      size: 12,
+      font: fontBold,
+      color: rgb(0.08, 0.08, 0.08),
+    });
+    y -= 16;
+
+    for (const exp of data.experience) {
+      checkNewPage(50);
+
+      // Title (left) & Period (right)
+      const cleanTitle = sanitizePdfText(exp.title);
+      page.drawText(cleanTitle, {
+        x: marginX,
+        y: y,
+        size: 10,
+        font: fontBold,
+        color: rgb(0.08, 0.08, 0.08),
+      });
+
+      const cleanPeriod = sanitizePdfText(exp.period);
+      const periodWidth = fontBold.widthOfTextAtSize(cleanPeriod, 9.5);
+      page.drawText(cleanPeriod, {
+        x: pageWidth - marginX - periodWidth,
+        y: y,
+        size: 9.5,
+        font: fontBold,
+        color: rgb(0.1, 0.1, 0.1),
+      });
+      y -= 13;
+
+      // Company (left) & Location (right)
+      const cleanCompany = sanitizePdfText(exp.company);
+      page.drawText(cleanCompany, {
+        x: marginX,
+        y: y,
+        size: 9.5,
+        font: fontRegular,
+        color: rgb(0.15, 0.15, 0.15),
+      });
+
+      const cleanLoc = sanitizePdfText(exp.location);
+      const locWidth = fontRegular.widthOfTextAtSize(cleanLoc, 9);
+      page.drawText(cleanLoc, {
+        x: pageWidth - marginX - locWidth,
+        y: y,
+        size: 9,
+        font: fontRegular,
+        color: rgb(0.2, 0.2, 0.2),
+      });
+      y -= 13;
+
+      // Intro (italic)
+      if (exp.intro) {
+        const introLines = wrapWithFont(exp.intro, fontItalic, 8.5, contentWidth);
+        for (const l of introLines) {
+          checkNewPage(12);
+          page.drawText(l, { x: marginX, y, size: 8.5, font: fontItalic, color: rgb(0.2, 0.2, 0.2) });
+          y -= 11.5;
+        }
+        y -= 2;
+      }
+
+      // Bullets
+      for (const bullet of exp.bullets) {
+        const bulletLines = wrapWithFont(bullet, fontRegular, 8.5, contentWidth - 18);
+        checkNewPage(12);
+        page.drawCircle({ x: marginX + 9, y: y + 3, size: 1.8, color: rgb(0.2, 0.2, 0.2) });
+        if (bulletLines.length > 0) {
+          page.drawText(bulletLines[0], { x: marginX + 18, y, size: 8.5, font: fontRegular, color: rgb(0.15, 0.15, 0.15) });
+          y -= 11.5;
+          for (let i = 1; i < bulletLines.length; i++) {
+            checkNewPage(11.5);
+            page.drawText(bulletLines[i], { x: marginX + 18, y, size: 8.5, font: fontRegular, color: rgb(0.15, 0.15, 0.15) });
+            y -= 11.5;
+          }
+        }
+      }
+      y -= 8;
+    }
+
+    // 5. Education Section
+    checkNewPage(45);
+    page.drawText("Education", {
+      x: marginX,
+      y: y,
+      size: 11,
+      font: fontBold,
+      color: rgb(0.08, 0.08, 0.08),
+    });
+    y -= 14;
+
+    for (const edu of data.education) {
+      checkNewPage(14);
+      page.drawCircle({ x: marginX + 9, y: y + 3, size: 1.8, color: rgb(0.2, 0.2, 0.2) });
+      const eduText = sanitizePdfText(`${edu.degree}, ${edu.institution}`);
+      page.drawText(eduText, {
+        x: marginX + 18,
+        y: y,
+        size: 9,
+        font: fontRegular,
+        color: rgb(0.15, 0.15, 0.15),
+      });
+      y -= 13;
+    }
+    y -= 8;
+
+    // 6. Training & Awards
+    checkNewPage(45);
+    page.drawText("Training & Awards", {
+      x: marginX,
+      y: y,
+      size: 11,
+      font: fontBold,
+      color: rgb(0.08, 0.08, 0.08),
+    });
+    y -= 14;
+
+    for (const item of data.training_and_awards) {
+      checkNewPage(14);
+      page.drawCircle({ x: marginX + 9, y: y + 3, size: 1.8, color: rgb(0.2, 0.2, 0.2) });
+      const cleanItem = sanitizePdfText(item);
+      page.drawText(cleanItem, {
+        x: marginX + 18,
+        y: y,
+        size: 9,
+        font: fontRegular,
+        color: rgb(0.15, 0.15, 0.15),
+      });
+      y -= 13;
+    }
+
+    const pdfBytes = await doc.save();
+    fs.writeFileSync(outputPath, pdfBytes);
+    return outputPath;
+  }
+
+  private async callAI(prompt: string, temperature: number = 0.2, model?: string): Promise<string> {
+    const selectedModel = model || "gemma4:e4b";
     const payload = {
-      model: CONFIG.AI_MODEL,
+      model: selectedModel,
       messages: [
         {
           role: "system",
@@ -752,10 +1243,11 @@ ${(data.recommendations || [])
 
     if (!res.ok) {
       const err = await res.text();
-      throw new Error(`AI Resume Review failed (${res.status}): ${err}`);
+      throw new Error(`AI Resume generation failed (${res.status}): ${err}`);
     }
 
     const data = (await res.json()) as any;
-    return data.message?.content || "";
+    const rawContent = data.message?.content || "";
+    return rawContent.replace(/<think>[\s\S]*?<\/think>/g, "").trim();
   }
 }

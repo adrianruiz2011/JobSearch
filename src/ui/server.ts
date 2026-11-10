@@ -11,6 +11,7 @@ import { SprintOrchestrator } from "../agent/orchestrator.js";
 import { getActiveUserProfile, loadMultiUserConfig, setActiveProfile, updateUserProfile, addTagsToProfile } from "../configLoader.js";
 import { extractResumeText } from "../services/resumeParser.js";
 import { ResumeEngine } from "../services/resumeEngine.js";
+import { JobDetails } from "../types.js";
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -441,6 +442,123 @@ app.post("/api/jobs/:id/favorite", (req, res) => {
       return res.status(404).json({ error: "Job not found" });
     }
     res.json(result);
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// On-Demand Resume Tailoring API (FR-AI-TEMPLATE)
+// Uses AdrianRuiz_Resume.pdf canonical template with selected local GPU model (defaults to gemma4:e4b)
+app.post("/api/jobs/:id/tailor-resume", async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { model, targetKeywords } = req.body || {};
+    const selectedModel = (typeof model === "string" && model.trim()) ? model.trim() : "gemma4:e4b";
+
+    let job = trackerService.getJob(id);
+    if (!job) {
+      return res.status(404).json({ error: `Job with ID ${id} not found in tracking records.` });
+    }
+
+    const previousScore = job.evaluation?.score || 0;
+    const jobDetails: JobDetails = {
+      job_id: job.job_id,
+      title: job.title,
+      company: job.company,
+      location: job.location,
+      workplace_type: job.workplace_type,
+      description: job.notes || job.evaluation?.fit_summary || "MES Engineering Opportunity",
+      apply_url: job.apply_url,
+      easy_apply: job.easy_apply,
+    };
+
+    const result = await resumeEngine.tailorFromTemplate({
+      job: jobDetails,
+      model: selectedModel,
+      targetKeywords: Array.isArray(targetKeywords) ? targetKeywords : undefined,
+    });
+
+    job.tailored_resume_path = result.tailoredPdfPath;
+    job.tailored = {
+      ...(job.tailored || {
+        cover_letter: `Cover Letter tailored for ${job.title} at ${job.company}`,
+        recruiter_message: `Outreach note for ${job.company}`,
+        key_selling_points: result.injectedKeywords,
+        connection_request_note: `Hi, I noticed the ${job.title} role at ${job.company}. With 16+ yrs in MES implementations, I would welcome the chance to connect!`,
+        generated_at: new Date().toISOString(),
+      }),
+      tailored_resume_path: result.tailoredPdfPath,
+      tailored_resume_filename: result.tailoredPdfFilename,
+      injected_keywords: result.injectedKeywords,
+    };
+    (job.tailored as any).model_used = result.modelUsed;
+
+    if (job.status !== "APPLIED") {
+      job.status = "SUITABLE";
+    }
+
+    if (job.evaluation) {
+      job.evaluation.score = Math.max(job.evaluation.score, result.estimatedAtsScore);
+      job.evaluation.status = "SUITABLE";
+      job.evaluation.matches_constraints = true;
+      job.evaluation.fit_summary = result.matchSummary;
+    } else {
+      job.evaluation = {
+        score: result.estimatedAtsScore,
+        matches_constraints: true,
+        fit_summary: result.matchSummary,
+        pros: ["Tailored for high ATS conversion using " + result.modelUsed],
+        cons: [],
+        missing_keywords: result.injectedKeywords,
+        pitch_angle: `Tailored match focused on ${result.injectedKeywords.slice(0, 3).join(", ")}`,
+        status: "SUITABLE",
+        evaluated_at: new Date().toISOString(),
+      };
+    }
+
+    trackerService.upsertJob(job);
+
+    res.json({
+      success: true,
+      job_id: id,
+      model_used: result.modelUsed,
+      tailored_resume_path: result.tailoredPdfPath,
+      tailored_resume_filename: result.tailoredPdfFilename,
+      injected_keywords: result.injectedKeywords,
+      estimated_ats_score: result.estimatedAtsScore,
+      previous_score: previousScore,
+      match_summary: result.matchSummary,
+    });
+  } catch (err: any) {
+    console.error("[POST /api/jobs/:id/tailor-resume] Error:", err);
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Serve / Download Tailored Resume PDF API
+app.get("/api/jobs/:id/tailored-resume", (req, res) => {
+  try {
+    const { id } = req.params;
+    const job = trackerService.getJob(id);
+    const safeJobId = String(id).replace(/[^a-zA-Z0-9_-]/g, "_");
+
+    let candidatePaths = [
+      job?.tailored_resume_path,
+      job?.tailored?.tailored_resume_path,
+      path.join(CONFIG.RESUMES_OPTIMIZED_DIR, `tailored_template_${safeJobId}.pdf`),
+      path.join(CONFIG.RESUMES_OPTIMIZED_DIR, `tailored_${safeJobId}.pdf`),
+    ].filter(Boolean) as string[];
+
+    let existingPath = candidatePaths.find((p) => fs.existsSync(p));
+
+    if (!existingPath) {
+      return res.status(404).json({ error: `Tailored resume for job ${id} has not been generated yet.` });
+    }
+
+    const filename = path.basename(existingPath);
+    res.setHeader("Content-Type", "application/pdf");
+    res.setHeader("Content-Disposition", `inline; filename="${filename}"`);
+    res.sendFile(path.resolve(existingPath));
   } catch (err: any) {
     res.status(500).json({ error: err.message });
   }

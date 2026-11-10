@@ -94,7 +94,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
       },
       {
         name: "tailor_ats_resume",
-        description: "Generate a pre-submission tailored ATS PDF resume for a specific opportunity by injecting targeted keywords (e.g. MES, Rockwell, Siemens) into candidate profile sections.",
+        description: "Generate a pre-submission tailored ATS PDF resume based on Adrian's canonical resume template by injecting targeted keywords (e.g. MES, Rockwell, Siemens, Kepware) into the candidate profile using local GPU AI (defaults to gemma4:e4b).",
         inputSchema: {
           type: "object",
           properties: {
@@ -103,6 +103,11 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
             description: { type: "string", description: "Full Job Description text" },
             location: { type: "string", description: "Job Location (optional)" },
             job_id: { type: "string", description: "LinkedIn Job ID (optional)" },
+            model: {
+              type: "string",
+              description: "Ollama model name to use for tailoring (defaults to 'gemma4:e4b')",
+              enum: ["gemma4:e4b", "qwen3.5:9b", "mimo-v2.6:latest"],
+            },
             missing_keywords: {
               type: "array",
               items: { type: "string" },
@@ -302,37 +307,22 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
     case "tailor_ats_resume": {
       const job: JobDetails = {
         job_id: (args?.job_id as string) || "mcp-" + Date.now(),
-        title: (args?.title as string) || "MES Specialist",
+        title: (args?.title as string) || "Senior MES Consultant",
         company: (args?.company as string) || "Target Employer",
-        location: (args?.location as string) || "Remote",
-        workplace_type: (args?.workplace_type as string) || "Remote",
+        location: (args?.location as string) || "Detroit, MI",
+        workplace_type: (args?.workplace_type as string) || "Hybrid",
         description: (args?.description as string) || "",
       };
 
-      const activeUser = getActiveUserProfile();
+      const selectedModel = (typeof args?.model === "string" && args.model.trim()) ? args.model.trim() : "gemma4:e4b";
       const missingKeywords = Array.isArray(args?.missing_keywords)
         ? (args.missing_keywords as string[])
         : undefined;
 
-      const evaluation: JobEvaluation | undefined = missingKeywords
-        ? {
-            score: 8.5,
-            matches_constraints: true,
-            fit_summary: "Evaluated via MCP request",
-            pros: ["Matches candidate background"],
-            cons: [],
-            missing_keywords: missingKeywords,
-            pitch_angle: "Targeted MES fit",
-            status: "SUITABLE",
-            evaluated_at: new Date().toISOString(),
-          }
-        : undefined;
-
-      const tailored = await resumeEngine.tailorResumeForJob({
+      const tailored = await resumeEngine.tailorFromTemplate({
         job,
-        candidate: profile,
-        evaluation,
-        sourceResumePath: activeUser?.resolved_resume_path,
+        model: selectedModel,
+        targetKeywords: missingKeywords,
       });
 
       return {

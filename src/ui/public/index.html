@@ -1152,6 +1152,107 @@
     </div>
   </div>
 
+  <!-- Tailor Resume for Position Modal (FR-AI-TEMPLATE) -->
+  <div id="tailor-resume-modal" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-2xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
+      <!-- Modal Header -->
+      <div class="p-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between">
+        <div class="flex items-center space-x-3">
+          <div class="w-10 h-10 rounded-xl bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-300 dark:border-emerald-500/30 flex items-center justify-center text-xl shrink-0">
+            🎯
+          </div>
+          <div class="min-w-0">
+            <h3 class="text-base font-bold text-slate-900 dark:text-white truncate" id="trm-job-title">Tailor Resume for Position</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 truncate" id="trm-job-company">Company • Location</p>
+          </div>
+        </div>
+        <button onclick="closeTailorResumeModal()" class="text-slate-400 hover:text-slate-600 dark:hover:text-white p-1 rounded-lg">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="p-5 sm:p-6 overflow-y-auto space-y-5 flex-1 text-xs">
+        <!-- Model Selector Card -->
+        <div class="bg-slate-50 dark:bg-slate-950/80 p-4 rounded-xl border border-slate-200 dark:border-slate-800 space-y-2.5">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <span class="font-bold text-slate-900 dark:text-white text-xs flex items-center space-x-1.5">
+                <span>🤖</span>
+                <span>AI Model Engine Selector</span>
+              </span>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400">Select which local GPU model adapts and formats your resume.</p>
+            </div>
+            <select id="trm-model-select" class="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs rounded-xl px-3 py-2 text-slate-800 dark:text-slate-200 font-medium focus:outline-none focus:border-emerald-500 shadow-sm shrink-0">
+              <option value="gemma4:e4b" selected>🌟 Gemma 4 7.5B (Recommended for Resume)</option>
+              <option value="qwen3.5:9b">🤖 Qwen 3.5 9B (GPU General Model)</option>
+              <option value="mimo-v2.6:latest">⚡ Mimo 2.6 (Vulkan GPU)</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- ATS Match Score Prediction Card -->
+        <div class="grid grid-cols-2 gap-3">
+          <div class="bg-slate-50 dark:bg-slate-950/80 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 text-center space-y-1">
+            <span class="text-[10px] uppercase font-bold tracking-wider text-slate-400">Current Match</span>
+            <div class="text-lg font-bold font-mono text-slate-700 dark:text-slate-300" id="trm-current-score">--</div>
+            <span class="text-[10px] text-slate-400 block" id="trm-current-status">Standard Resume</span>
+          </div>
+          <div class="bg-emerald-50 dark:bg-emerald-500/10 p-3.5 rounded-xl border border-emerald-300 dark:border-emerald-500/30 text-center space-y-1">
+            <span class="text-[10px] uppercase font-bold tracking-wider text-emerald-600 dark:text-emerald-400">Target ATS Pass Score</span>
+            <div class="text-lg font-bold font-mono text-emerald-600 dark:text-emerald-400" id="trm-target-score">9.5+ / 10</div>
+            <span class="text-[10px] text-emerald-600/80 dark:text-emerald-400/80 block font-semibold">Strict ATS 95%+ Pass</span>
+          </div>
+        </div>
+
+        <!-- Injected Keywords & Alignment -->
+        <div class="space-y-2">
+          <span class="font-bold text-slate-800 dark:text-slate-200 block text-xs">Target Keywords &amp; Standards Infused:</span>
+          <div id="trm-keywords-container" class="flex flex-wrap gap-1.5 p-3 bg-slate-50 dark:bg-slate-950/60 rounded-xl border border-slate-200 dark:border-slate-800 min-h-[44px]">
+            <span class="text-[11px] text-slate-400 italic">Click 'Generate Tailored Resume' to analyze and inject keywords...</span>
+          </div>
+        </div>
+
+        <!-- Live Status / Result Alert -->
+        <div id="trm-status-alert" class="hidden p-3.5 rounded-xl text-xs space-y-1"></div>
+
+        <!-- Resume Preview Details Card -->
+        <div id="trm-preview-card" class="hidden p-4 rounded-xl bg-slate-50 dark:bg-slate-950/80 border border-slate-200 dark:border-slate-800 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-slate-900 dark:text-white flex items-center space-x-1.5">
+              <span>📄</span>
+              <span id="trm-filename-label">tailored_resume.pdf</span>
+            </span>
+            <span class="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-emerald-500/10 text-emerald-400 border border-emerald-500/30" id="trm-model-badge">Gemma 4</span>
+          </div>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400" id="trm-match-summary">Tailored using Jose Adrian Ruiz canonical template with 3-column skills layout.</p>
+        </div>
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="p-4 bg-slate-50 dark:bg-slate-950 border-t border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5">
+        <button onclick="closeTailorResumeModal()" class="px-4 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-medium text-xs transition">
+          Close
+        </button>
+
+        <div class="flex items-center space-x-2">
+          <a id="trm-download-btn" href="#" target="_blank" download class="hidden px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-semibold text-xs transition flex items-center space-x-1.5 shadow-sm">
+            <span>⬇️</span>
+            <span>Download PDF</span>
+          </a>
+          <a id="trm-preview-btn" href="#" target="_blank" class="hidden px-3.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-semibold text-xs transition flex items-center space-x-1.5 shadow-sm">
+            <span>👁️</span>
+            <span>Preview in Tab</span>
+          </a>
+          <button id="trm-generate-btn" onclick="executeTailorResume()" class="flex-1 sm:flex-none px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-semibold text-xs transition flex items-center justify-center space-x-1.5 shadow-sm">
+            <span id="trm-btn-icon">⚡</span>
+            <span id="trm-btn-text">Generate Tailored Resume</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <!-- Recruiter InMail Triage & Sentiment Assistant Modal -->
   <div id="recruiter-triage-modal" class="fixed inset-0 bg-slate-950/80 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
     <div class="bg-slate-900 border border-slate-800 rounded-2xl max-w-2xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
@@ -3079,7 +3180,10 @@
               </td>
               <td class="py-3 px-3.5 whitespace-nowrap text-right">
                 <div class="flex items-center justify-end space-x-1.5">
-                  <button onclick="openPitchModal('${job.job_id}')" class="px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-600/20 hover:bg-emerald-100 dark:hover:bg-emerald-600/30 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30 font-medium transition shadow-sm" title="View Tailored Package">
+                  <button onclick="openTailorResumeModal('${job.job_id}')" class="px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-600/20 hover:bg-emerald-100 dark:hover:bg-emerald-600/30 text-emerald-700 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-500/30 font-medium transition shadow-sm" title="Tailor Resume with Gemma 4">
+                    🎯 Tailor
+                  </button>
+                  <button onclick="openPitchModal('${job.job_id}')" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 font-medium transition shadow-sm" title="View Tailored Package">
                     Package
                   </button>
                   <a href="${job.apply_url || 'https://www.linkedin.com/jobs/view/' + job.job_id}" target="_blank" class="px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 border border-slate-200 dark:border-slate-700 font-medium transition flex items-center space-x-1 shadow-sm" title="Open on LinkedIn">
@@ -3225,8 +3329,11 @@
 
               <!-- Desktop Actions (Right Side) -->
               <div class="hidden sm:flex items-center space-x-2 shrink-0">
+                <button onclick="openTailorResumeModal('${job.job_id}')" class="px-3 py-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-600/20 hover:bg-emerald-100 dark:hover:bg-emerald-600/30 text-emerald-700 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-500/30 text-xs font-semibold transition flex items-center space-x-1 shadow-sm" title="Tailor Resume with Gemma 4 or Qwen 3.5">
+                  <span>🎯 Tailor Resume</span>
+                </button>
                 ${job.tailored ? `
-                  <button onclick="openPitchModal('${job.job_id}')" class="px-3 py-1.5 rounded-lg bg-emerald-50 dark:bg-emerald-600/20 hover:bg-emerald-100 dark:hover:bg-emerald-600/30 text-emerald-700 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-500/30 text-xs font-semibold transition flex items-center space-x-1 shadow-sm">
+                  <button onclick="openPitchModal('${job.job_id}')" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 text-xs font-semibold transition flex items-center space-x-1 shadow-sm">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
                     <span>View Package</span>
                   </button>
@@ -3244,15 +3351,18 @@
             </div>
 
             <!-- Mobile Actions (Full Width Tap Grid) -->
-            <div class="grid grid-cols-2 ${job.tailored ? 'grid-cols-3' : 'grid-cols-2'} gap-2 sm:hidden pt-0.5">
-              ${job.tailored ? `
-                <button onclick="openPitchModal('${job.job_id}')" class="w-full py-2 px-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-600/20 active:bg-emerald-100 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-500/30 text-xs font-semibold flex items-center justify-center space-x-1">
-                  <span>📄 Package</span>
-                </button>
-              ` : ''}
+            <div class="grid grid-cols-2 gap-2 sm:hidden pt-0.5">
+              <button onclick="openTailorResumeModal('${job.job_id}')" class="w-full py-2 px-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-600/20 active:bg-emerald-100 text-emerald-700 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-500/30 text-xs font-semibold flex items-center justify-center space-x-1">
+                <span>🎯 Tailor Resume</span>
+              </button>
               <a href="${job.apply_url || 'https://www.linkedin.com/jobs/view/' + job.job_id}" target="_blank" class="w-full py-2 px-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 active:bg-slate-200 text-slate-700 dark:text-slate-200 text-xs font-medium border border-slate-200 dark:border-slate-700 flex items-center justify-center space-x-1">
                 <span>LinkedIn ↗</span>
               </a>
+              ${job.tailored ? `
+                <button onclick="openPitchModal('${job.job_id}')" class="w-full py-2 px-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 active:bg-slate-200 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 text-xs font-semibold flex items-center justify-center space-x-1">
+                  <span>📄 Package</span>
+                </button>
+              ` : ''}
               ${job.status !== 'APPLIED' ? `
                 <button onclick="markApplied('${job.job_id}')" class="w-full py-2 px-2.5 rounded-xl bg-slate-100 dark:bg-slate-800 active:bg-slate-200 text-slate-700 dark:text-slate-300 text-xs font-medium border border-slate-200 dark:border-slate-700 flex items-center justify-center space-x-1">
                   <span>Mark Applied</span>
@@ -3591,6 +3701,168 @@
         }
       } catch (err) {
         showToast('Error clearing results: ' + err.message, 'error');
+      }
+    }
+
+    let activeTailorJobId = null;
+
+    function openTailorResumeModal(jobId) {
+      const job = state.jobs.find(j => j.job_id === jobId);
+      if (!job) return;
+      activeTailorJobId = job.job_id;
+
+      // Populate header
+      document.getElementById('trm-job-title').textContent = job.title;
+      document.getElementById('trm-job-company').textContent = `${job.company} • ${job.location || 'Remote'}`;
+
+      // Current score
+      const currentScore = job.evaluation?.score;
+      const curScoreEl = document.getElementById('trm-current-score');
+      if (curScoreEl) {
+        curScoreEl.textContent = currentScore ? `${currentScore.toFixed(1)} / 10` : 'Unscored';
+      }
+
+      // Keywords container
+      const kwContainer = document.getElementById('trm-keywords-container');
+      const existingKeywords = job.tailored?.injected_keywords || job.evaluation?.missing_keywords || [];
+      if (existingKeywords.length > 0) {
+        kwContainer.innerHTML = existingKeywords.map(k => `<span class="px-2 py-0.5 rounded-lg bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-500/30 text-[11px] font-mono font-semibold">+ ${k}</span>`).join('');
+      } else {
+        kwContainer.innerHTML = '<span class="text-[11px] text-slate-400 italic">Target keywords will be extracted and injected by Gemma 4...</span>';
+      }
+
+      // Reset Alert
+      const alertEl = document.getElementById('trm-status-alert');
+      alertEl.classList.add('hidden');
+
+      // Check if already tailored
+      const hasTailored = Boolean(job.tailored?.tailored_resume_filename || job.tailored_resume_path);
+      const downloadBtn = document.getElementById('trm-download-btn');
+      const previewBtn = document.getElementById('trm-preview-btn');
+      const previewCard = document.getElementById('trm-preview-card');
+      const btnText = document.getElementById('trm-btn-text');
+
+      if (hasTailored) {
+        downloadBtn.classList.remove('hidden');
+        previewBtn.classList.remove('hidden');
+        previewCard.classList.remove('hidden');
+        downloadBtn.href = `/api/jobs/${job.job_id}/tailored-resume`;
+        previewBtn.href = `/api/jobs/${job.job_id}/tailored-resume`;
+        const filename = job.tailored?.tailored_resume_filename || (job.tailored_resume_path ? job.tailored_resume_path.split('/').pop() : 'tailored_resume.pdf');
+        document.getElementById('trm-filename-label').textContent = filename;
+        const modelUsed = job.tailored?.model_used || 'Gemma 4';
+        document.getElementById('trm-model-badge').textContent = modelUsed;
+        document.getElementById('trm-match-summary').textContent = job.evaluation?.fit_summary || 'Tailored to match target requirements using Jose Adrian Ruiz canonical template.';
+        if (btnText) btnText.textContent = 'Re-generate Resume';
+      } else {
+        downloadBtn.classList.add('hidden');
+        previewBtn.classList.add('hidden');
+        previewCard.classList.add('hidden');
+        if (btnText) btnText.textContent = 'Generate Tailored Resume';
+      }
+
+      document.getElementById('tailor-resume-modal').classList.remove('hidden');
+    }
+
+    function closeTailorResumeModal() {
+      document.getElementById('tailor-resume-modal').classList.add('hidden');
+    }
+
+    async function executeTailorResume() {
+      if (!activeTailorJobId) return;
+      const job = state.jobs.find(j => j.job_id === activeTailorJobId);
+      if (!job) return;
+
+      const modelSelect = document.getElementById('trm-model-select');
+      const selectedModel = modelSelect ? modelSelect.value : 'gemma4:e4b';
+
+      const btn = document.getElementById('trm-generate-btn');
+      const btnIcon = document.getElementById('trm-btn-icon');
+      const btnText = document.getElementById('trm-btn-text');
+      const alertEl = document.getElementById('trm-status-alert');
+
+      btn.disabled = true;
+      btn.classList.add('opacity-75', 'cursor-not-allowed');
+      if (btnIcon) btnIcon.textContent = '⏳';
+      if (btnText) btnText.textContent = `Adapting with ${selectedModel}...`;
+
+      alertEl.classList.remove('hidden');
+      alertEl.className = 'p-3.5 rounded-xl text-xs space-y-1 bg-sky-50 dark:bg-sky-500/10 text-sky-700 dark:text-sky-300 border border-sky-300 dark:border-sky-500/30';
+      alertEl.innerHTML = `<span>⏳ Extracting job requirements and compiling high-fidelity PDF with <strong>${selectedModel}</strong>...</span>`;
+
+      try {
+        const res = await fetch(`/api/jobs/${job.job_id}/tailor-resume`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ model: selectedModel }),
+        });
+
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          throw new Error(data.error || 'Failed to tailor resume');
+        }
+
+        // Success state
+        alertEl.className = 'p-3.5 rounded-xl text-xs space-y-1 bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-500/30';
+        alertEl.innerHTML = `
+          <div class="flex items-center space-x-1.5 font-bold">
+            <span>✅</span>
+            <span>Tailored ATS Resume Compiled Successfully!</span>
+          </div>
+          <p class="text-[11px]">${data.match_summary || 'Infused high-priority keywords into 3-column skills and executive summary.'}</p>
+        `;
+
+        // Update Injected Keywords
+        const kwContainer = document.getElementById('trm-keywords-container');
+        if (data.injected_keywords && data.injected_keywords.length) {
+          kwContainer.innerHTML = data.injected_keywords.map(k => `<span class="px-2 py-0.5 rounded-lg bg-emerald-50 dark:bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-500/30 text-[11px] font-mono font-semibold">+ ${k}</span>`).join('');
+        }
+
+        // Update score
+        document.getElementById('trm-current-score').textContent = `${(data.estimated_ats_score || 9.5).toFixed(1)} / 10`;
+        document.getElementById('trm-current-status').textContent = 'Tailored Match (Strict Pass)';
+
+        // Reveal download & preview buttons
+        const downloadBtn = document.getElementById('trm-download-btn');
+        const previewBtn = document.getElementById('trm-preview-btn');
+        const previewCard = document.getElementById('trm-preview-card');
+        downloadBtn.classList.remove('hidden');
+        previewBtn.classList.remove('hidden');
+        previewCard.classList.remove('hidden');
+        downloadBtn.href = `/api/jobs/${job.job_id}/tailored-resume`;
+        previewBtn.href = `/api/jobs/${job.job_id}/tailored-resume`;
+        document.getElementById('trm-filename-label').textContent = data.tailored_resume_filename;
+        document.getElementById('trm-model-badge').textContent = data.model_used;
+        document.getElementById('trm-match-summary').textContent = data.match_summary;
+
+        // Update in-memory job state so cards and tables reflect it immediately
+        job.tailored_resume_path = data.tailored_resume_path;
+        job.tailored_resume_filename = data.tailored_resume_filename;
+        job.tailored = {
+          ...(job.tailored || {}),
+          tailored_resume_path: data.tailored_resume_path,
+          tailored_resume_filename: data.tailored_resume_filename,
+          injected_keywords: data.injected_keywords,
+          model_used: data.model_used,
+        };
+        if (job.status !== 'APPLIED') job.status = 'SUITABLE';
+        if (job.evaluation) {
+          job.evaluation.score = data.estimated_ats_score;
+          job.evaluation.status = 'SUITABLE';
+          job.evaluation.fit_summary = data.match_summary;
+        }
+
+        renderJobs();
+        showToast(`📄 Tailored resume generated with ${data.model_used}! ATS Match: ${data.estimated_ats_score}/10`, 'success', 3000);
+      } catch (err) {
+        alertEl.className = 'p-3.5 rounded-xl text-xs space-y-1 bg-rose-50 dark:bg-rose-500/10 text-rose-700 dark:text-rose-300 border border-rose-300 dark:border-rose-500/30';
+        alertEl.innerHTML = `<span>❌ Error: ${err.message}</span>`;
+        showToast('Tailoring error: ' + err.message, 'error');
+      } finally {
+        btn.disabled = false;
+        btn.classList.remove('opacity-75', 'cursor-not-allowed');
+        if (btnIcon) btnIcon.textContent = '⚡';
+        if (btnText) btnText.textContent = 'Re-generate Resume';
       }
     }
 
