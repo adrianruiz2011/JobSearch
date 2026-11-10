@@ -441,7 +441,7 @@ app.post("/api/jobs/:id/unapply", (req, res) => {
 // Manually log direct application
 app.post("/api/applications/log", (req, res) => {
   try {
-    const { job_id, title, company, location, workplace_type, apply_url, stage, notes, interview_date, recruiter_contact } = req.body || {};
+    const { job_id, title, tailored_title, company, location, workplace_type, apply_url, stage, notes, interview_date, recruiter_contact } = req.body || {};
     if (!title || !company) {
       return res.status(400).json({ error: "Position title and company name are required" });
     }
@@ -451,6 +451,7 @@ app.post("/api/applications/log", (req, res) => {
     const newJob: TrackedJob = {
       job_id: targetId,
       title: String(title).trim(),
+      tailored_title: tailored_title ? String(tailored_title).trim() : existing?.tailored_title,
       company: String(company).trim(),
       location: String(location || existing?.location || "Detroit, MI").trim(),
       workplace_type: workplace_type || existing?.workplace_type || "Remote",
@@ -555,6 +556,7 @@ app.post("/api/applications/process-linkedin", async (req, res) => {
       const appPackage = await aiService.tailorApplication(details, profile, evaluation);
       tailored = {
         ...appPackage,
+        tailored_title: tailoredResult.tailoredTitle,
         tailored_resume_path: tailoredResult.tailoredPdfPath,
         tailored_resume_filename: tailoredResult.tailoredPdfFilename,
         injected_keywords: tailoredResult.injectedKeywords,
@@ -570,6 +572,7 @@ app.post("/api/applications/process-linkedin", async (req, res) => {
     const trackedJob: TrackedJob = {
       job_id: jobId,
       title: details.title,
+      tailored_title: tailored?.tailored_title,
       company: details.company,
       location: details.location,
       workplace_type: details.workplace_type || "Hybrid",
@@ -635,7 +638,7 @@ app.post("/api/jobs/:id/favorite", (req, res) => {
 app.post("/api/jobs/:id/tailor-resume", async (req, res) => {
   try {
     const { id } = req.params;
-    const { model, targetKeywords } = req.body || {};
+    const { model, targetKeywords, custom_title } = req.body || {};
     const selectedModel = (typeof model === "string" && model.trim()) ? model.trim() : "gemma4:e4b";
 
     let job = trackerService.getJob(id);
@@ -659,8 +662,10 @@ app.post("/api/jobs/:id/tailor-resume", async (req, res) => {
       job: jobDetails,
       model: selectedModel,
       targetKeywords: Array.isArray(targetKeywords) ? targetKeywords : undefined,
+      customSubtitle: (typeof custom_title === "string" && custom_title.trim()) ? custom_title.trim() : undefined,
     });
 
+    job.tailored_title = result.tailoredTitle;
     job.tailored_resume_path = result.tailoredPdfPath;
     job.tailored = {
       ...(job.tailored || {
@@ -670,6 +675,7 @@ app.post("/api/jobs/:id/tailor-resume", async (req, res) => {
         connection_request_note: `Hi, I noticed the ${job.title} role at ${job.company}. With 16+ yrs in MES implementations, I would welcome the chance to connect!`,
         generated_at: new Date().toISOString(),
       }),
+      tailored_title: result.tailoredTitle,
       tailored_resume_path: result.tailoredPdfPath,
       tailored_resume_filename: result.tailoredPdfFilename,
       injected_keywords: result.injectedKeywords,
@@ -711,9 +717,35 @@ app.post("/api/jobs/:id/tailor-resume", async (req, res) => {
       estimated_ats_score: result.estimatedAtsScore,
       previous_score: previousScore,
       match_summary: result.matchSummary,
+      tailored_title: result.tailoredTitle,
     });
   } catch (err: any) {
     console.error("[POST /api/jobs/:id/tailor-resume] Error:", err);
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Update tailored target title for a job
+app.patch("/api/jobs/:id/tailored-title", (req, res) => {
+  try {
+    const { id } = req.params;
+    const { tailored_title } = req.body || {};
+    if (typeof tailored_title !== "string" || !tailored_title.trim()) {
+      return res.status(400).json({ error: "tailored_title must be a non-empty string" });
+    }
+    const job = trackerService.getJob(id);
+    if (!job) {
+      return res.status(404).json({ error: `Job with ID ${id} not found.` });
+    }
+    const cleanTitle = tailored_title.trim();
+    job.tailored_title = cleanTitle;
+    if (job.tailored) {
+      job.tailored.tailored_title = cleanTitle;
+    }
+    trackerService.upsertJob(job);
+    res.json({ success: true, job_id: id, tailored_title: cleanTitle });
+  } catch (err: any) {
+    console.error("[PATCH /api/jobs/:id/tailored-title] Error:", err);
     res.status(500).json({ error: err.message });
   }
 });

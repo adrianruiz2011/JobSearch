@@ -1,19 +1,88 @@
 {
   "version": "1.0",
-  "last_updated": "2026-11-10T02:30:59.415Z",
+  "last_updated": "2026-11-10T03:24:10.961Z",
   "stats": {
-    "total_discovered": 10,
-    "evaluated": 10,
+    "total_discovered": 11,
+    "evaluated": 11,
     "suitable": 10,
-    "applied": 0,
+    "applied": 1,
     "rejected": 0,
     "filtered_out": 0,
     "skipped": 0,
     "favorites": 0,
-    "today_applied_count": 0,
+    "today_applied_count": 1,
     "today_date": "2026-11-10"
   },
   "jobs": [
+    {
+      "job_id": "4463143185",
+      "title": "Problem Manager",
+      "company": "FORTNA",
+      "location": "United States",
+      "workplace_type": "Remote",
+      "apply_url": "https://www.linkedin.com/jobs/view/4463143185",
+      "easy_apply": false,
+      "discovered_at": "2026-11-10T03:24:10.960Z",
+      "status": "APPLIED",
+      "application_stage": "APPLIED",
+      "applied_at": "2026-11-10T03:24:10.961Z",
+      "notes": "[Score: 6.2/10] The candidate meets the strict location constraint (Michigan-based) and seniority requirements, but there is a significant domain mismatch. The role requires deep expertise in warehouse automation stacks (WES/WCS, Robotics, PLCs for material handling), whereas the candidate's profile is heavily weighted towards Manufacturing Execution Systems (MES), SAP PP/MM/QM, and discrete manufacturing protocols.",
+      "evaluation": {
+        "score": 6.2,
+        "matches_constraints": true,
+        "fit_summary": "The candidate meets the strict location constraint (Michigan-based) and seniority requirements, but there is a significant domain mismatch. The role requires deep expertise in warehouse automation stacks (WES/WCS, Robotics, PLCs for material handling), whereas the candidate's profile is heavily weighted towards Manufacturing Execution Systems (MES), SAP PP/MM/QM, and discrete manufacturing protocols.",
+        "pros": [
+          "Strictly located in Michigan (Rochester Hills), satisfying the location constraint.",
+          "Senior level experience (16 years) with complex system integrations.",
+          "Strong background in PLC/SCADA integration and database management (SQL Server).",
+          "Experience with middleware (Node-RED, Kepware) relevant to automation data flow."
+        ],
+        "cons": [
+          "Lack of specific WES/WCS (Warehouse Execution/Control System) experience.",
+          "Missing robotics and automated material handling equipment troubleshooting background.",
+          "Profile focuses on MES/Discrete Manufacturing rather than Logistics/Distribution Center operations.",
+          "No mention of specific warehouse automation vendors or algorithms."
+        ],
+        "missing_keywords": [
+          "WES",
+          "WCS",
+          "Robotics",
+          "AS/RS",
+          "AMR"
+        ],
+        "pitch_angle": "Leverage deep expertise in complex system integration, root cause analysis methodologies (Kepner-Tregoe, Fishbone), and database troubleshooting to demonstrate ability to manage the 'Problem Management' lifecycle for automation systems, even if specific WES/WCS hardware experience is secondary.",
+        "status": "FILTERED_OUT",
+        "evaluated_at": "2026-11-10T03:23:31.148Z"
+      },
+      "tailored": {
+        "cover_letter": "I am writing to express my interest in the Problem Manager role at FORTNA. With over 16 years of experience bridging plant-floor OT and enterprise IT, I specialize in managing complex system integrations where reliability is paramount. My background includes end-to-end MES implementations for high-stakes environments like EV battery Gigafactories (Panasonic) and large-scale automotive stamping operations (Stellantis), ensuring seamless data flow between SAP ERP, PLCs, and robotics.\n\nMy technical expertise lies in deep-dive troubleshooting of GE Proficy suites, SQL database synchronization, and OPC automation via Kepware. I have successfully led Root Cause Analysis (RCA) initiatives using Kepner-Tregoe and Fishbone methodologies to transition from symptom-based fixes to permanent resolutions for recurring incidents affecting critical infrastructure.\n\nI am eager to bring this rigorous analytical approach to FORTNA's automated material handling systems. My focus is on reducing operational disruption by identifying patterns across WES/WCS integrations and coordinating cross-functional corrective actions, ensuring that your intelligent software solutions maintain the high availability required for modern omnichannel distribution.",
+        "recruiter_message": "I am writing to express my interest in the Problem Manager position at FORTNA. With over 16 years of experience leading MES implementations for EV battery gigafactories and automotive plants, I specialize in root cause analysis for complex OT/IT integrations. My expertise includes deep troubleshooting of SAP, PLCs, and database synchronization using Kepner-Tregoe methodologies. I am eager to bring my background in resolving recurring incidents and improving system reliability to your team.",
+        "key_selling_points": [
+          "16+ years of MES & OT/IT integration experience scaling from EV Gigafactories to global automotive plants.",
+          "Proven track record leading Kepner-Tregoe Root Cause Analysis for complex PLC, SQL, and database incidents.",
+          "Expertise in bridging the gap between Incident Management restoration and permanent Problem Resolution."
+        ],
+        "connection_request_note": "Hi, I'm a Senior MES Consultant with 16+ years of experience integrating OT/IT systems for EV and automotive giants. I admire FORTNA's work in automation and would love to connect.",
+        "generated_at": "2026-11-10T03:24:10.960Z",
+        "tailored_resume_path": "/root/JobSearch/assets/resumes/optimized/tailored_template_4463143185.pdf",
+        "tailored_resume_filename": "tailored_template_4463143185.pdf",
+        "injected_keywords": [
+          "WES",
+          "WCS",
+          "Robotics",
+          "AS/RS",
+          "AMR",
+          "Root Cause Analysis",
+          "PLC",
+          "WMS",
+          "Material Handling",
+          "Problem Management"
+        ],
+        "tailored_title": "Senior MES & Automation Problem Manager | WES/WCS Integration Specialist"
+      },
+      "tailored_resume_path": "/root/JobSearch/assets/resumes/optimized/tailored_template_4463143185.pdf",
+      "tailored_title": "Senior MES & Automation Problem Manager | WES/WCS Integration Specialist"
+    },
     {
       "job_id": "local-job-3",
       "title": "MES Architect",

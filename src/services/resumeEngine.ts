@@ -738,10 +738,12 @@ ${(data.recommendations || [])
     job: JobDetails;
     model?: string;
     targetKeywords?: string[];
+    customSubtitle?: string;
     outputPath?: string;
   }): Promise<{
     tailoredPdfPath: string;
     tailoredPdfFilename: string;
+    tailoredTitle: string;
     injectedKeywords: string[];
     estimatedAtsScore: number;
     matchSummary: string;
@@ -828,7 +830,13 @@ Output MUST be valid JSON only without markdown or commentary:
       const cleaned = rawAi.replace(/```json/g, "").replace(/```/g, "").trim();
       const parsed = JSON.parse(cleaned);
 
-      if (parsed.subtitle) tailoredData.subtitle = parsed.subtitle;
+      if (options.customSubtitle && options.customSubtitle.trim()) {
+        tailoredData.subtitle = options.customSubtitle.trim();
+      }
+
+      if (parsed.subtitle && (!options.customSubtitle || !options.customSubtitle.trim())) {
+        tailoredData.subtitle = parsed.subtitle;
+      }
       if (parsed.summary) {
         if (parsed.summary.lead) tailoredData.summary.lead = parsed.summary.lead;
         if (parsed.summary.body) tailoredData.summary.body = parsed.summary.body;
@@ -874,6 +882,7 @@ Output MUST be valid JSON only without markdown or commentary:
     return {
       tailoredPdfPath,
       tailoredPdfFilename,
+      tailoredTitle: tailoredData.subtitle || job.title,
       injectedKeywords: injected,
       estimatedAtsScore,
       matchSummary,

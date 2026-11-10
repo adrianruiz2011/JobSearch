@@ -524,6 +524,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
         const appPackage = await aiService.tailorApplication(details, profile, evaluation);
         tailored = {
           ...appPackage,
+          tailored_title: tailoredResult.tailoredTitle,
           tailored_resume_path: tailoredResult.tailoredPdfPath,
           tailored_resume_filename: tailoredResult.tailoredPdfFilename,
           injected_keywords: tailoredResult.injectedKeywords,
@@ -540,6 +541,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
       const trackedJob: TrackedJob = {
         job_id: jobId,
         title: details.title,
+        tailored_title: tailored?.tailored_title,
         company: details.company,
         location: details.location,
         workplace_type: details.workplace_type || "Hybrid",

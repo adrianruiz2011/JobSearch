@@ -1231,6 +1231,23 @@
           </div>
         </div>
 
+        <!-- Target Tailored Title Card -->
+        <div class="bg-slate-50 dark:bg-slate-950/80 p-4 rounded-xl border border-slate-200 dark:border-slate-800 space-y-2">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-slate-900 dark:text-white text-xs flex items-center space-x-1.5">
+              <span>🎯</span>
+              <span>Target Tailored Title (ATS Positioning)</span>
+            </span>
+            <span class="text-[10px] text-slate-400 font-normal">Header headline on tailored resume</span>
+          </div>
+          <div class="flex items-center space-x-2">
+            <input type="text" id="trm-custom-title" placeholder="e.g. Senior MES &amp; Automation Problem Manager | WES/WCS Integration Specialist" class="flex-1 bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs rounded-xl px-3 py-2 text-slate-800 dark:text-slate-100 font-medium focus:outline-none focus:border-emerald-500 shadow-sm">
+            <button type="button" onclick="saveCustomTailoredTitle()" class="px-3 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 font-semibold text-xs transition shrink-0" title="Save tailored title without re-running full AI model">
+              Save Title
+            </button>
+          </div>
+        </div>
+
         <!-- ATS Match Score Prediction Card -->
         <div class="grid grid-cols-2 gap-3">
           <div class="bg-slate-50 dark:bg-slate-950/80 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 text-center space-y-1">
@@ -1934,6 +1951,16 @@
             <input type="text" id="manual-app-company" placeholder="e.g. Siemens, General Motors, EY" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2 text-slate-800 dark:text-slate-200 focus:outline-none focus:border-blue-500">
           </div>
         </div>
+        <div>
+          <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1 flex items-center justify-between">
+            <span class="flex items-center space-x-1.5">
+              <span>🎯</span>
+              <span>Tailored Target Title (ATS Positioning)</span>
+            </span>
+            <span class="text-[10px] text-emerald-600 dark:text-emerald-400 font-normal">Auto-crafted from Resume Template</span>
+          </label>
+          <input type="text" id="manual-app-tailored-title" placeholder="e.g. Senior MES &amp; Automation Problem Manager | WES/WCS Integration Specialist" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2 text-slate-800 dark:text-slate-200 focus:outline-none focus:border-blue-500 font-medium">
+        </div>
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Location</label>
@@ -2287,6 +2314,11 @@
         const titleInput = document.getElementById('manual-app-title');
         if (titleInput && job.title) titleInput.value = job.title;
 
+        const tailoredTitleInput = document.getElementById('manual-app-tailored-title');
+        if (tailoredTitleInput) {
+          tailoredTitleInput.value = job.tailored_title || tailored?.tailored_title || '';
+        }
+
         const companyInput = document.getElementById('manual-app-company');
         if (companyInput && job.company) companyInput.value = job.company;
 
@@ -2364,6 +2396,7 @@
 
     async function submitManualApplication() {
       const title = document.getElementById('manual-app-title')?.value.trim();
+      const tailoredTitle = document.getElementById('manual-app-tailored-title')?.value.trim();
       const company = document.getElementById('manual-app-company')?.value.trim();
       const location = document.getElementById('manual-app-location')?.value.trim() || 'Detroit, MI';
       const workplace = document.getElementById('manual-app-workplace')?.value || 'Remote';
@@ -2385,6 +2418,7 @@
           body: JSON.stringify({
             job_id: state.currentProcessedJobId || undefined,
             title,
+            tailored_title: tailoredTitle || undefined,
             company,
             location,
             workplace_type: workplace,
@@ -2411,6 +2445,9 @@
           closeLogApplicationModal();
           // Reset form fields
           document.getElementById('manual-app-title').value = '';
+          if (document.getElementById('manual-app-tailored-title')) {
+            document.getElementById('manual-app-tailored-title').value = '';
+          }
           document.getElementById('manual-app-company').value = '';
           document.getElementById('manual-app-url').value = '';
           document.getElementById('manual-app-contact').value = '';
@@ -2630,6 +2667,7 @@
           const score = job.evaluation?.score || 0;
           const shortId = job.job_id.length > 12 ? job.job_id.slice(-8) : job.job_id;
           const stage = job.application_stage || 'APPLIED';
+          const tailoredTitle = job.tailored_title || job.tailored?.tailored_title;
 
           return `
             <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition border-b border-slate-100 dark:border-slate-800 text-xs">
@@ -2637,11 +2675,23 @@
                 <span class="text-[11px] font-bold">#${shortId}</span>
                 ${job.applied_at ? `<span class="block text-[10px] text-slate-400">${new Date(job.applied_at).toLocaleDateString()}</span>` : ''}
               </td>
-              <td class="py-3 px-3.5 font-bold text-slate-900 dark:text-white min-w-[200px]">
-                <div class="flex items-center space-x-1.5">
-                  <span class="cursor-pointer hover:text-blue-600 transition" onclick="openPitchModal('${job.job_id}')">${job.title}</span>
-                  ${job.is_priority_target ? '<span class="text-[9px] px-1.5 py-0.2 rounded bg-amber-500/10 text-amber-500 border border-amber-500/30 font-bold shrink-0">Priority Target</span>' : ''}
-                </div>
+              <td class="py-3 px-3.5 font-bold text-slate-900 dark:text-white min-w-[220px]">
+                ${tailoredTitle ? `
+                  <div class="flex items-center space-x-1.5 flex-wrap">
+                    <span class="cursor-pointer hover:text-blue-600 transition font-bold text-xs" onclick="openPitchModal('${job.job_id}')">${tailoredTitle}</span>
+                    <span class="text-[9px] px-1.5 py-0.5 rounded bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 font-bold border border-emerald-300 dark:border-emerald-700 shrink-0">🎯 Tailored</span>
+                    ${job.is_priority_target ? '<span class="text-[9px] px-1.5 py-0.2 rounded bg-amber-500/10 text-amber-500 border border-amber-500/30 font-bold shrink-0">Priority Target</span>' : ''}
+                  </div>
+                  <div class="text-[11px] text-slate-500 dark:text-slate-400 font-normal mt-0.5 flex items-center space-x-1">
+                    <span class="text-slate-400 font-medium">Posting:</span>
+                    <span>${job.title}</span>
+                  </div>
+                ` : `
+                  <div class="flex items-center space-x-1.5">
+                    <span class="cursor-pointer hover:text-blue-600 transition" onclick="openPitchModal('${job.job_id}')">${job.title}</span>
+                    ${job.is_priority_target ? '<span class="text-[9px] px-1.5 py-0.2 rounded bg-amber-500/10 text-amber-500 border border-amber-500/30 font-bold shrink-0">Priority Target</span>' : ''}
+                  </div>
+                `}
                 ${job.notes ? `<p class="text-[11px] text-slate-500 dark:text-slate-400 font-normal truncate max-w-xs mt-0.5">${job.notes}</p>` : ''}
               </td>
               <td class="py-3 px-3.5 text-slate-700 dark:text-slate-300 font-semibold min-w-[130px]">${job.company}</td>
@@ -2770,17 +2820,30 @@
             const hasTailored = Boolean(job.tailored?.tailored_resume_filename || job.tailored_resume_path);
             const score = job.evaluation?.score || 0;
             const shortId = job.job_id.length > 12 ? job.job_id.slice(-8) : job.job_id;
+            const tailoredTitle = job.tailored_title || job.tailored?.tailored_title;
 
             return `
               <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition border-b border-slate-100 dark:border-slate-800 text-xs">
                 <td class="py-3 px-3.5 font-mono text-slate-500 whitespace-nowrap">
                   <span class="text-[11px] font-bold">#${shortId}</span>
                 </td>
-                <td class="py-3 px-3.5 font-bold text-slate-900 dark:text-white min-w-[200px]">
-                  <div class="flex items-center space-x-1.5">
-                    <span class="cursor-pointer hover:text-blue-600 transition" onclick="openPitchModal('${job.job_id}')">${job.title}</span>
-                    ${job.is_priority_target ? '<span class="text-[9px] px-1.5 py-0.2 rounded bg-amber-500/10 text-amber-500 border border-amber-500/30 font-bold shrink-0">Priority Target</span>' : ''}
-                  </div>
+                <td class="py-3 px-3.5 font-bold text-slate-900 dark:text-white min-w-[220px]">
+                  ${tailoredTitle ? `
+                    <div class="flex items-center space-x-1.5 flex-wrap">
+                      <span class="cursor-pointer hover:text-blue-600 transition font-bold text-xs" onclick="openPitchModal('${job.job_id}')">${tailoredTitle}</span>
+                      <span class="text-[9px] px-1.5 py-0.5 rounded bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 font-bold border border-emerald-300 dark:border-emerald-700 shrink-0">🎯 Tailored</span>
+                      ${job.is_priority_target ? '<span class="text-[9px] px-1.5 py-0.2 rounded bg-amber-500/10 text-amber-500 border border-amber-500/30 font-bold shrink-0">Priority Target</span>' : ''}
+                    </div>
+                    <div class="text-[11px] text-slate-500 dark:text-slate-400 font-normal mt-0.5 flex items-center space-x-1">
+                      <span class="text-slate-400 font-medium">Posting:</span>
+                      <span>${job.title}</span>
+                    </div>
+                  ` : `
+                    <div class="flex items-center space-x-1.5">
+                      <span class="cursor-pointer hover:text-blue-600 transition" onclick="openPitchModal('${job.job_id}')">${job.title}</span>
+                      ${job.is_priority_target ? '<span class="text-[9px] px-1.5 py-0.2 rounded bg-amber-500/10 text-amber-500 border border-amber-500/30 font-bold shrink-0">Priority Target</span>' : ''}
+                    </div>
+                  `}
                   <p class="text-[11px] text-slate-500 dark:text-slate-400 font-normal truncate max-w-sm mt-0.5">
                     ${job.evaluation?.fit_summary || 'Qualified MES Opportunity (> 7.0 Match)'}
                   </p>
@@ -3832,6 +3895,7 @@
 
           const hasTailored = Boolean(job.tailored?.tailored_resume_filename || job.tailored_resume_path);
           const shortId = job.job_id.length > 12 ? job.job_id.slice(-8) : job.job_id;
+          const tblTailoredTitle = job.tailored_title || job.tailored?.tailored_title;
 
           return `
             <tr class="hover:bg-slate-50 dark:hover:bg-slate-800/40 transition border-b border-slate-100 dark:border-slate-800 text-xs">
@@ -3843,10 +3907,21 @@
                   <span>#${shortId}</span>
                 </div>
               </td>
-              <td class="py-3 px-3.5 font-semibold text-slate-900 dark:text-white min-w-[200px]">
-                <div class="cursor-pointer hover:text-emerald-500 transition flex items-center space-x-1.5" onclick="openPitchModal('${job.job_id}')">
-                  <span>${job.title}</span>
-                  ${hasTailored ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-300 dark:border-emerald-500/30 font-medium">ATS PDF</span>' : ''}
+              <td class="py-3 px-3.5 font-semibold text-slate-900 dark:text-white min-w-[220px]">
+                <div class="cursor-pointer hover:text-emerald-500 transition" onclick="openPitchModal('${job.job_id}')">
+                  ${tblTailoredTitle ? `
+                    <div class="flex items-center space-x-1.5 flex-wrap">
+                      <span class="font-bold">${tblTailoredTitle}</span>
+                      <span class="text-[9px] px-1.5 py-0.2 rounded bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 font-bold border border-emerald-300 dark:border-emerald-700">🎯 Tailored</span>
+                      ${hasTailored ? '<span class="text-[9px] px-1.5 py-0.5 rounded bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-300 dark:border-emerald-500/30 font-medium">ATS PDF</span>' : ''}
+                    </div>
+                    <div class="text-[11px] text-slate-500 dark:text-slate-400 font-normal mt-0.5">Original: ${job.title}</div>
+                  ` : `
+                    <div class="flex items-center space-x-1.5">
+                      <span>${job.title}</span>
+                      ${hasTailored ? '<span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-50 dark:bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-300 dark:border-emerald-500/30 font-medium">ATS PDF</span>' : ''}
+                    </div>
+                  `}
                 </div>
               </td>
               <td class="py-3 px-3.5 text-slate-700 dark:text-slate-300 min-w-[140px]">
@@ -3963,6 +4038,8 @@
         const prosList = (job.evaluation?.pros || []).map(p => `<li>${p}</li>`).join('');
         const isExpanded = state.expandedCards.has(job.job_id);
 
+        const cardTailoredTitle = job.tailored_title || job.tailored?.tailored_title;
+
         return `
           <div class="bg-white dark:bg-slate-900/60 border ${job.is_favorite ? 'border-amber-500/50 shadow-md shadow-amber-500/5' : 'border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700'} rounded-2xl p-4 sm:p-5 transition space-y-3.5 shadow-sm">
             <!-- Card Header & Metadata -->
@@ -3975,8 +4052,13 @@
                   <div class="min-w-0 flex-1">
                     <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
                       <h3 class="font-bold text-base sm:text-lg text-slate-900 dark:text-white hover:text-emerald-500 transition cursor-pointer leading-snug break-words" onclick="openPitchModal('${job.job_id}')">
-                        ${job.title}
+                        ${cardTailoredTitle || job.title}
                       </h3>
+                      ${cardTailoredTitle ? `
+                        <span class="text-[10px] px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-950/60 text-emerald-800 dark:text-emerald-300 font-bold border border-emerald-300 dark:border-emerald-700 flex items-center space-x-1 shrink-0">
+                          <span>🎯 Tailored ATS Title</span>
+                        </span>
+                      ` : ''}
                       <span class="text-[11px] px-2 py-0.5 rounded-full ${scoreClass} font-mono font-bold border shrink-0">
                         ${scoreBadgeText}
                       </span>
@@ -4007,6 +4089,7 @@
 
                     <!-- Company, Location & Workplace info -->
                     <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 text-xs text-slate-500 dark:text-slate-400 mt-1">
+                      ${cardTailoredTitle ? `<span class="text-slate-400">Original Posting: ${job.title}</span><span>•</span>` : ''}
                       <span class="font-semibold text-slate-800 dark:text-slate-200">${job.company}</span>
                       <span>•</span>
                       <span class="text-slate-700 dark:text-slate-300">📍 ${job.location}</span>
@@ -4433,6 +4516,12 @@
       const previewCard = document.getElementById('trm-preview-card');
       const btnText = document.getElementById('trm-btn-text');
 
+      // Populate custom tailored title
+      const customTitleInput = document.getElementById('trm-custom-title');
+      if (customTitleInput) {
+        customTitleInput.value = job.tailored_title || job.tailored?.tailored_title || (job.title ? (job.title.includes('MES') ? job.title : 'Senior MES & Automation ' + job.title) : '');
+      }
+
       if (hasTailored) {
         downloadBtn.classList.remove('hidden');
         previewBtn.classList.remove('hidden');
@@ -4459,6 +4548,37 @@
       document.getElementById('tailor-resume-modal').classList.add('hidden');
     }
 
+    async function saveCustomTailoredTitle() {
+      if (!activeTailorJobId) return;
+      const newTitle = document.getElementById('trm-custom-title')?.value.trim();
+      if (!newTitle) {
+        showToast('Please enter a tailored title', 'warning');
+        return;
+      }
+      try {
+        const res = await fetch(`/api/jobs/${activeTailorJobId}/tailored-title`, {
+          method: 'PATCH',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ tailored_title: newTitle })
+        });
+        const data = await res.json();
+        if (data.success) {
+          showToast('✓ Tailored position title updated!', 'success');
+          const job = state.jobs.find(j => j.job_id === activeTailorJobId);
+          if (job) {
+            job.tailored_title = newTitle;
+            if (job.tailored) job.tailored.tailored_title = newTitle;
+          }
+          renderApplicationsPage();
+          renderJobs();
+        } else {
+          showToast(data.error || 'Failed to update title', 'error');
+        }
+      } catch (err) {
+        showToast('Failed to save title: ' + err.message, 'error');
+      }
+    }
+
     async function executeTailorResume() {
       if (!activeTailorJobId) return;
       const job = state.jobs.find(j => j.job_id === activeTailorJobId);
@@ -4466,6 +4586,7 @@
 
       const modelSelect = document.getElementById('trm-model-select');
       const selectedModel = modelSelect ? modelSelect.value : 'gemma4:e4b';
+      const customTitle = document.getElementById('trm-custom-title')?.value.trim() || undefined;
 
       const btn = document.getElementById('trm-generate-btn');
       const btnIcon = document.getElementById('trm-btn-icon');
@@ -4485,7 +4606,7 @@
         const res = await fetch(`/api/jobs/${job.job_id}/tailor-resume`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ model: selectedModel }),
+          body: JSON.stringify({ model: selectedModel, custom_title: customTitle }),
         });
 
         const data = await res.json();
@@ -4527,10 +4648,14 @@
         document.getElementById('trm-match-summary').textContent = data.match_summary;
 
         // Update in-memory job state so cards and tables reflect it immediately
+        if (data.tailored_title) {
+          job.tailored_title = data.tailored_title;
+        }
         job.tailored_resume_path = data.tailored_resume_path;
         job.tailored_resume_filename = data.tailored_resume_filename;
         job.tailored = {
           ...(job.tailored || {}),
+          tailored_title: data.tailored_title || job.tailored_title,
           tailored_resume_path: data.tailored_resume_path,
           tailored_resume_filename: data.tailored_resume_filename,
           injected_keywords: data.injected_keywords,
@@ -4544,6 +4669,7 @@
         }
 
         renderJobs();
+        renderApplicationsPage();
         showToast(`📄 Tailored resume generated with ${data.model_used}! ATS Match: ${data.estimated_ats_score}/10`, 'success', 3000);
       } catch (err) {
         alertEl.className = 'p-3.5 rounded-xl text-xs space-y-1 bg-rose-50 dark:bg-rose-500/10 text-rose-700 dark:text-rose-300 border border-rose-300 dark:border-rose-500/30';
@@ -4564,8 +4690,14 @@
       if (!job) return;
       activePitchJobId = job.job_id;
 
-      document.getElementById('modal-title').textContent = `${job.title} • ${job.company}`;
-      document.getElementById('modal-subtitle').textContent = `Match Score: ${(job.evaluation?.score || 0).toFixed(1)} / 10 • ${job.location}`;
+      const pitchTailoredTitle = job.tailored_title || job.tailored?.tailored_title;
+      if (pitchTailoredTitle) {
+        document.getElementById('modal-title').textContent = `${pitchTailoredTitle} • ${job.company}`;
+        document.getElementById('modal-subtitle').textContent = `Target Posting: ${job.title} • Match Score: ${(job.evaluation?.score || 0).toFixed(1)} / 10 • ${job.location || 'Remote'}`;
+      } else {
+        document.getElementById('modal-title').textContent = `${job.title} • ${job.company}`;
+        document.getElementById('modal-subtitle').textContent = `Match Score: ${(job.evaluation?.score || 0).toFixed(1)} / 10 • ${job.location || 'Remote'}`;
+      }
       document.getElementById('modal-cover-letter').textContent = job.tailored?.cover_letter || 'No tailored cover letter generated.';
       document.getElementById('modal-recruiter-msg').textContent = job.tailored?.recruiter_message || 'No tailored message generated.';
       
