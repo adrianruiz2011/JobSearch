@@ -150,7 +150,7 @@
       <button onclick="switchMenuTab('companies')" id="nav-tab-companies" class="nav-menu-btn shrink-0 px-4 py-2.5 rounded-t-lg text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-800/60 transition flex items-center space-x-1.5">
         <span>🏢</span>
         <span>Companies</span>
-        <span class="px-1.5 py-0.2 rounded-full bg-slate-100 dark:bg-slate-700 text-[10px] font-mono border border-slate-200 dark:border-slate-600">11</span>
+        <span class="px-1.5 py-0.2 rounded-full bg-slate-100 dark:bg-slate-700 text-[10px] font-mono border border-slate-200 dark:border-slate-600" id="nav-count-companies">11</span>
       </button>
 
       <button onclick="switchMenuTab('applications')" id="nav-tab-applications" class="nav-menu-btn shrink-0 px-4 py-2.5 rounded-t-lg text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-800/60 transition flex items-center space-x-1.5">
@@ -535,9 +535,9 @@
           <div>
             <h2 class="text-sm font-bold text-slate-800 dark:text-white uppercase tracking-wider flex items-center space-x-2">
               <span>🏢</span>
-              <span>TARGET COMPANIES DIRECTORY</span>
+              <span>COMPANIES DIRECTORY &amp; EMPLOYER WATCHLIST</span>
             </h2>
-            <p class="text-xs text-slate-500 dark:text-slate-400">Curated priority employers configured in <span class="font-mono text-blue-600 dark:text-sky-400 font-semibold">perfil.json</span></p>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Curated target employers and all enterprise companies discovered across opportunities</p>
           </div>
           <div class="flex items-center space-x-2">
             <button onclick="openAddCompanyModal()" class="px-3 py-1.5 rounded bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition flex items-center space-x-1.5 shadow-sm">
@@ -559,8 +559,12 @@
         <!-- 4 KPI Cards for Companies Page -->
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
           <div class="bg-slate-50 dark:bg-slate-950 p-3 rounded-lg border border-slate-200 dark:border-slate-800">
-            <span class="text-slate-400 uppercase text-[10px] font-bold block">TRACKED EMPLOYERS</span>
-            <span class="text-xl font-bold text-slate-900 dark:text-white font-mono">11</span>
+            <span class="text-slate-400 uppercase text-[10px] font-bold block">PRIORITY TARGETS</span>
+            <span id="kpi-comp-tracked" class="text-xl font-bold text-slate-900 dark:text-white font-mono">11</span>
+          </div>
+          <div class="bg-slate-50 dark:bg-slate-950 p-3 rounded-lg border border-slate-200 dark:border-slate-800">
+            <span class="text-slate-400 uppercase text-[10px] font-bold block">DISCOVERED IN JOBS</span>
+            <span id="kpi-comp-discovered" class="text-xl font-bold text-emerald-600 dark:text-emerald-400 font-mono">0</span>
           </div>
           <div class="bg-slate-50 dark:bg-slate-950 p-3 rounded-lg border border-slate-200 dark:border-slate-800">
             <span class="text-slate-400 uppercase text-[10px] font-bold block">INDUSTRY FOCUS</span>
@@ -570,21 +574,33 @@
             <span class="text-slate-400 uppercase text-[10px] font-bold block">PRIMARY REGION</span>
             <span class="text-xl font-bold text-slate-900 dark:text-white font-mono">Detroit / MI</span>
           </div>
-          <div class="bg-slate-50 dark:bg-slate-950 p-3 rounded-lg border border-slate-200 dark:border-slate-800">
-            <span class="text-slate-400 uppercase text-[10px] font-bold block">PLATFORM COVERAGE</span>
-            <span class="text-xl font-bold text-emerald-600 dark:text-emerald-400 font-mono">100%</span>
-          </div>
         </div>
 
-        <!-- Search Bar -->
-        <div class="flex items-center justify-between gap-3 pt-1">
-          <div class="relative flex-1 max-w-md">
-            <input type="text" id="company-filter-search" oninput="filterCompaniesSearch(this.value)" placeholder="Search companies or technology stack (e.g. Siemens, Kepware)..." class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded px-3 py-1.5 text-xs text-slate-800 dark:text-slate-200 focus:outline-none focus:border-blue-500 shadow-sm">
-            <span class="absolute right-2.5 top-2 text-slate-400 text-xs">🔍</span>
+        <!-- Filter Controls: Priority Targets vs All Discovered Companies Toggle & Search -->
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-1 border-t border-slate-100 dark:border-slate-800">
+          <div class="flex items-center space-x-2 shrink-0">
+            <button type="button" id="btn-comp-targets" onclick="setCompanyViewFilter('targets')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center space-x-1.5 bg-blue-600 text-white shadow-sm">
+              <span>⭐</span>
+              <span>Priority Targets</span>
+              <span id="badge-comp-targets-count" class="ml-1 px-1.5 py-0.2 rounded-full text-[10px] bg-white/20 text-white font-mono">11</span>
+            </button>
+            <button type="button" id="btn-comp-all" onclick="setCompanyViewFilter('all')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center space-x-1.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
+              <span>🏢</span>
+              <span>All Discovered Companies</span>
+              <span id="badge-comp-all-count" class="ml-1 px-1.5 py-0.2 rounded-full text-[10px] bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300 font-mono">0</span>
+            </button>
           </div>
-          <button onclick="switchMenuTab('jobs')" class="px-3 py-1.5 rounded bg-blue-600 hover:bg-blue-500 text-white text-xs font-semibold shadow-sm transition">
-            Explore All Open Roles →
-          </button>
+
+          <!-- Search Filter Input -->
+          <div class="flex items-center space-x-2 flex-1 max-w-md">
+            <div class="relative flex-1">
+              <input type="text" id="company-filter-search" oninput="filterCompaniesSearch(this.value)" placeholder="Search company or tech focus (e.g. Siemens, Fortna, Kepware)..." class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-1.5 text-xs text-slate-800 dark:text-slate-200 focus:outline-none focus:border-blue-500 shadow-sm">
+              <span class="absolute right-2.5 top-2 text-slate-400 text-xs">🔍</span>
+            </div>
+            <button onclick="switchMenuTab('jobs')" class="hidden sm:inline-flex px-3 py-1.5 rounded-lg bg-blue-50 dark:bg-blue-900/40 hover:bg-blue-100 dark:hover:bg-blue-900/60 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-700 text-xs font-semibold transition shrink-0">
+              Jobs →
+            </button>
+          </div>
         </div>
       </div>
 
@@ -2155,6 +2171,71 @@
       runInMailTriageFromPage();
     }
 
+    function isPriorityTargetCompany(company) {
+      if (!company) return false;
+      const comp = company.toLowerCase().trim();
+      const targets = (state.status?.active_profile?.preferences?.priority_targets || [
+        "Deloitte", "Capgemini", "Accenture", "EY", "Rockwell Automation",
+        "Siemens", "General Motors", "Ford", "Stellantis", "Panasonic Energy", "North Point Technology"
+      ]).map(t => t.toLowerCase().trim());
+      return targets.some(t => comp === t || (t.length >= 3 && comp.includes(t)) || (comp.length >= 3 && t.includes(comp)));
+    }
+
+    async function quickAddTargetCompany(encodedCompany, event) {
+      if (event) event.stopPropagation();
+      const company = decodeURIComponent(encodedCompany).trim();
+      if (!company) return;
+      try {
+        const res = await fetch('/api/companies/add', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ company })
+        });
+        const data = await res.json();
+        if (data.success) {
+          showToast(`⭐ Added "${company}" to Target Companies!`, 'success');
+          if (!state.status.active_profile) state.status.active_profile = { preferences: {} };
+          if (!state.status.active_profile.preferences) state.status.active_profile.preferences = {};
+          state.status.active_profile.preferences.priority_targets = data.priority_targets;
+          (state.jobs || []).forEach(j => {
+            if (isPriorityTargetCompany(j.company)) {
+              j.is_priority_target = true;
+            }
+          });
+          renderJobs();
+          renderFullCompaniesPage();
+          renderTargetCompanies();
+        } else {
+          showToast(data.error || 'Failed to add target company', 'error');
+        }
+      } catch (err) {
+        showToast('Error: ' + err.message, 'error');
+      }
+    }
+
+    function setCompanyViewFilter(filter) {
+      state.companyViewFilter = filter;
+      const btnTargets = document.getElementById('btn-comp-targets');
+      const btnAll = document.getElementById('btn-comp-all');
+      
+      if (filter === 'targets') {
+        if (btnTargets) {
+          btnTargets.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center space-x-1.5 bg-blue-600 text-white shadow-sm';
+        }
+        if (btnAll) {
+          btnAll.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center space-x-1.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700';
+        }
+      } else {
+        if (btnTargets) {
+          btnTargets.className = 'px-3.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center space-x-1.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700';
+        }
+        if (btnAll) {
+          btnAll.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold transition flex items-center space-x-1.5 bg-blue-600 text-white shadow-sm';
+        }
+      }
+      renderFullCompaniesPage();
+    }
+
     function renderFullCompaniesPage() {
       const container = document.getElementById('page-companies-grid');
       if (!container) return;
@@ -2162,6 +2243,35 @@
         "Deloitte", "Capgemini", "Accenture", "EY", "Rockwell Automation",
         "Siemens", "General Motors", "Ford", "Stellantis", "Panasonic Energy", "North Point Technology"
       ];
+
+      // Aggregate all unique companies from state.jobs
+      const allDiscoveredMap = new Map();
+      (state.jobs || []).forEach(j => {
+        if (!j.company) return;
+        const name = j.company.trim();
+        if (!name) return;
+        const lower = name.toLowerCase();
+        if (!allDiscoveredMap.has(lower)) {
+          allDiscoveredMap.set(lower, { name, jobs: [] });
+        }
+        allDiscoveredMap.get(lower).jobs.push(j);
+      });
+
+      // Update KPI numbers & badge counts
+      const targetsCount = targets.length;
+      const discoveredCount = allDiscoveredMap.size;
+
+      const kpiTracked = document.getElementById('kpi-comp-tracked');
+      const kpiDiscovered = document.getElementById('kpi-comp-discovered');
+      const badgeTargets = document.getElementById('badge-comp-targets-count');
+      const badgeDiscovered = document.getElementById('badge-comp-all-count');
+      const navCompCount = document.getElementById('nav-count-companies');
+
+      if (kpiTracked) kpiTracked.textContent = targetsCount;
+      if (kpiDiscovered) kpiDiscovered.textContent = discoveredCount;
+      if (badgeTargets) badgeTargets.textContent = targetsCount;
+      if (badgeDiscovered) badgeDiscovered.textContent = discoveredCount;
+      if (navCompCount) navCompCount.textContent = targetsCount;
 
       const companyMeta = {
         "Rockwell Automation": { industry: "Industrial Automation & MES", hq: "Milwaukee, WI / Detroit MI", focus: "FactoryTalk ProductionCentre, Kepware, Logix" },
@@ -2186,48 +2296,134 @@
         'from-cyan-600 to-blue-600'
       ];
 
-      container.innerHTML = targets.map((company, idx) => {
-        const matchingJobs = (state.jobs || []).filter(j => 
-          (j.company || '').toLowerCase().includes(company.toLowerCase())
-        );
-        const meta = companyMeta[company] || { industry: "Enterprise Manufacturing", hq: "Michigan / USA", focus: "MES & Automation" };
-        const initials = company.split(' ').map(w => w[0]).join('').slice(0, 3).toUpperCase();
+      // Prepare list based on active view filter
+      let listToRender = [];
+      const currentFilter = state.companyViewFilter || 'targets';
+
+      if (currentFilter === 'targets') {
+        listToRender = targets.map(name => {
+          const matchingJobs = (state.jobs || []).filter(j => 
+            (j.company || '').toLowerCase().includes(name.toLowerCase()) ||
+            name.toLowerCase().includes((j.company || '').toLowerCase())
+          );
+          const meta = companyMeta[name] || {
+            industry: "Target Employer",
+            hq: "Target Market",
+            focus: "Priority Architecture & MES Opportunities"
+          };
+          return {
+            name,
+            isTarget: true,
+            jobCount: matchingJobs.length,
+            industry: meta.industry,
+            hq: meta.hq,
+            focus: meta.focus
+          };
+        });
+      } else {
+        // 'all' view: show all discovered companies + any targets not yet discovered
+        const processed = new Set();
+        allDiscoveredMap.forEach((val, lowerKey) => {
+          processed.add(lowerKey);
+          const isTarget = isPriorityTargetCompany(val.name);
+          const curatedMeta = companyMeta[val.name];
+          const locations = [...new Set(val.jobs.map(j => j.location).filter(Boolean))];
+          const titles = val.jobs.map(j => j.title).slice(0, 2);
+          listToRender.push({
+            name: val.name,
+            isTarget,
+            jobCount: val.jobs.length,
+            industry: curatedMeta?.industry || (isTarget ? "Target Employer" : "Discovered Employer"),
+            hq: curatedMeta?.hq || (locations.length ? locations.slice(0, 2).join(' • ') : "Remote / USA"),
+            focus: curatedMeta?.focus || (titles.length ? titles.join(' • ') : "Manufacturing & Automation Roles")
+          });
+        });
+
+        // Add any targets that have 0 jobs currently
+        targets.forEach(t => {
+          const lowerKey = t.toLowerCase();
+          if (!processed.has(lowerKey)) {
+            processed.add(lowerKey);
+            const curatedMeta = companyMeta[t];
+            listToRender.push({
+              name: t,
+              isTarget: true,
+              jobCount: 0,
+              industry: curatedMeta?.industry || "Target Employer",
+              hq: curatedMeta?.hq || "Target Market",
+              focus: curatedMeta?.focus || "Priority Architecture & MES Opportunities"
+            });
+          }
+        });
+
+        // Sort: target status first, then highest job count, then name
+        listToRender.sort((a, b) => {
+          if (a.isTarget !== b.isTarget) return a.isTarget ? -1 : 1;
+          if (b.jobCount !== a.jobCount) return b.jobCount - a.jobCount;
+          return a.name.localeCompare(b.name);
+        });
+      }
+
+      if (listToRender.length === 0) {
+        container.innerHTML = `
+          <div class="col-span-full py-12 text-center bg-white dark:bg-slate-900 rounded-lg border border-slate-200 dark:border-slate-800 p-8">
+            <span class="text-4xl block mb-2">🏢</span>
+            <h3 class="font-bold text-sm text-slate-800 dark:text-white">No Companies Found</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400 mt-1">Run an autonomous sprint to discover companies or add target employers manually.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = listToRender.map((c, idx) => {
+        const initials = c.name.split(' ').map(w => w[0]).join('').slice(0, 3).toUpperCase() || 'CO';
         const grad = gradients[idx % gradients.length];
+        const safeName = c.name.replace(/'/g, "\\'");
 
         return `
-          <div class="company-card bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-5 shadow-sm hover:shadow-md transition flex flex-col justify-between space-y-4 group">
+          <div class="company-card bg-white dark:bg-slate-900 border ${c.isTarget ? 'border-amber-200 dark:border-amber-900/50' : 'border-slate-200 dark:border-slate-800'} rounded-lg p-5 shadow-sm hover:shadow-md transition flex flex-col justify-between space-y-4 group">
             <div class="space-y-3">
               <div class="flex items-start space-x-3">
                 <div class="w-12 h-12 rounded-xl bg-gradient-to-tr ${grad} text-white font-bold flex items-center justify-center text-sm shrink-0 shadow-md">
                   ${initials}
                 </div>
                 <div class="min-w-0 flex-1">
-                  <div class="flex items-center justify-between">
+                  <div class="flex items-center justify-between gap-1">
                     <div class="flex items-center space-x-1.5 min-w-0">
-                      <h3 class="font-bold text-sm text-slate-900 dark:text-white truncate group-hover:text-blue-600 transition">${company}</h3>
-                      <span class="text-amber-400 text-xs shrink-0">⭐</span>
+                      <h3 class="font-bold text-sm text-slate-900 dark:text-white truncate group-hover:text-blue-600 transition" title="${c.name}">${c.name}</h3>
+                      ${c.isTarget ? '<span class="text-amber-400 text-xs shrink-0" title="Priority Target">⭐</span>' : ''}
                     </div>
-                    <button onclick="deleteTargetCompany('${company}')" class="text-slate-300 dark:text-slate-600 hover:text-rose-500 dark:hover:text-rose-400 text-xs px-1.5 py-0.5 rounded transition" title="Remove target company">✕</button>
+                    ${c.isTarget ? `
+                      <button onclick="deleteTargetCompany('${safeName}')" class="text-slate-300 dark:text-slate-600 hover:text-rose-500 dark:hover:text-rose-400 text-xs px-1.5 py-0.5 rounded transition shrink-0" title="Remove target company">✕</button>
+                    ` : `
+                      <button onclick="quickAddTargetCompany('${encodeURIComponent(c.name)}', event)" class="px-2 py-0.5 rounded bg-amber-50 dark:bg-amber-950/40 hover:bg-amber-100 dark:hover:bg-amber-900/60 text-amber-700 dark:text-amber-300 border border-amber-300 dark:border-amber-600 text-[10px] font-bold transition flex items-center space-x-1 shrink-0 shadow-xs" title="Add ${c.name} to Target Employers">
+                        <span>⭐ Add</span>
+                      </button>
+                    `}
                   </div>
-                  <p class="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">${meta.industry}</p>
-                  <p class="text-[11px] text-slate-400 dark:text-slate-500 truncate">📍 ${meta.hq}</p>
+                  <p class="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">${c.industry}</p>
+                  <p class="text-[11px] text-slate-400 dark:text-slate-500 truncate">📍 ${c.hq}</p>
                 </div>
               </div>
 
               <div class="bg-slate-50 dark:bg-slate-950 p-3 rounded-lg border border-slate-100 dark:border-slate-800 text-[11px] text-slate-600 dark:text-slate-400">
-                <strong class="text-slate-800 dark:text-slate-200 block mb-0.5">Core MES Focus:</strong>
-                <span>${meta.focus}</span>
+                <strong class="text-slate-800 dark:text-slate-200 block mb-0.5">${c.isTarget ? 'Core MES Focus:' : 'Active Role Signals:'}</strong>
+                <span class="line-clamp-2">${c.focus}</span>
               </div>
             </div>
 
             <div class="pt-3 border-t border-slate-100 dark:border-slate-800 flex items-center justify-between text-xs">
               <span class="text-slate-600 dark:text-slate-400 font-medium">
-                <strong class="text-slate-900 dark:text-white font-mono font-bold">${matchingJobs.length}</strong> matching roles
+                <strong class="text-slate-900 dark:text-white font-mono font-bold">${c.jobCount}</strong> matching roles
               </span>
-              <button onclick="filterByCompany('${company}'); switchMenuTab('jobs');" class="px-3 py-1.5 rounded bg-blue-50 dark:bg-blue-900/40 hover:bg-blue-100 dark:hover:bg-blue-900/60 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-700 font-semibold transition flex items-center space-x-1 shadow-sm">
-                <span>View Roles</span>
-                <span>→</span>
-              </button>
+              ${c.jobCount > 0 ? `
+                <button onclick="filterByCompany('${safeName}'); switchMenuTab('jobs');" class="px-3 py-1.5 rounded bg-blue-50 dark:bg-blue-900/40 hover:bg-blue-100 dark:hover:bg-blue-900/60 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-700 font-semibold transition flex items-center space-x-1 shadow-sm">
+                  <span>View Roles</span>
+                  <span>→</span>
+                </button>
+              ` : `
+                <span class="text-[11px] text-slate-400 dark:text-slate-500 italic">No active roles in DB</span>
+              `}
             </div>
           </div>
         `;
@@ -3019,6 +3215,7 @@
       currentFilter: 'SUITABLE',
       applicationsTabFilter: 'ALL',
       applicationsSearchQuery: '',
+      companyViewFilter: 'targets',
       status: {},
       isTerminalOpen: false,
       expandedCards: new Set(),
@@ -3123,6 +3320,10 @@
           if (!state.status.active_profile) state.status.active_profile = { preferences: {} };
           if (!state.status.active_profile.preferences) state.status.active_profile.preferences = {};
           state.status.active_profile.preferences.priority_targets = data.priority_targets;
+          (state.jobs || []).forEach(j => {
+            j.is_priority_target = isPriorityTargetCompany(j.company);
+          });
+          renderJobs();
           renderFullCompaniesPage();
           renderTargetCompanies();
         } else {
@@ -3147,6 +3348,10 @@
           if (state.status?.active_profile?.preferences) {
             state.status.active_profile.preferences.priority_targets = data.priority_targets;
           }
+          (state.jobs || []).forEach(j => {
+            j.is_priority_target = isPriorityTargetCompany(j.company);
+          });
+          renderJobs();
           renderFullCompaniesPage();
           renderTargetCompanies();
         }
@@ -3627,6 +3832,7 @@
 
         // Update Target Companies & Progress bars
         renderTargetCompanies();
+        renderFullCompaniesPage();
 
         const todayApplied = data.tracker?.today_applied_count || 0;
         const dailyLimit = data.candidate?.daily_limit || 20;
@@ -3784,6 +3990,7 @@
         const navAppCount = document.getElementById('nav-count-applied');
         if (navAppCount) navAppCount.textContent = state.jobs.filter(j => j.status === 'APPLIED').length;
         renderTargetCompanies();
+        renderFullCompaniesPage();
         renderJobs();
         renderApplicationsPage();
       } catch (err) {
@@ -3925,9 +4132,13 @@
                 </div>
               </td>
               <td class="py-3 px-3.5 text-slate-700 dark:text-slate-300 min-w-[140px]">
-                <div class="flex items-center space-x-1">
-                  <span>${job.company}</span>
-                  ${job.is_priority_target ? '<span class="text-amber-400 text-xs" title="Priority Target Employer">⭐</span>' : ''}
+                <div class="flex items-center space-x-1.5">
+                  <span class="font-medium">${job.company}</span>
+                  ${(job.is_priority_target || isPriorityTargetCompany(job.company)) ? `
+                    <span class="text-amber-400 text-xs cursor-pointer" title="Target Employer ⭐" onclick="switchMenuTab('companies')">⭐</span>
+                  ` : `
+                    <button onclick="quickAddTargetCompany('${encodeURIComponent(job.company)}', event)" class="opacity-40 hover:opacity-100 hover:text-amber-400 text-slate-400 text-xs transition px-1 py-0.5 rounded cursor-pointer" title="Add ${job.company.replace(/"/g, '&quot;')} to Target Employers">☆</button>
+                  `}
                 </div>
               </td>
               <td class="py-3 px-3.5 text-slate-500 dark:text-slate-400 whitespace-nowrap">
@@ -4073,7 +4284,7 @@
                           📄 Tailored ATS Resume
                         </span>
                       ` : ''}
-                      ${job.is_priority_target ? `
+                      ${(job.is_priority_target || isPriorityTargetCompany(job.company)) ? `
                         <span class="text-[10px] px-2 py-0.5 rounded-full bg-amber-50 dark:bg-amber-500/15 text-amber-700 dark:text-amber-300 font-bold border border-amber-300 dark:border-amber-500/40 flex items-center space-x-1 shrink-0">
                           <span>⭐</span>
                           <span>Priority Target</span>
@@ -4091,6 +4302,13 @@
                     <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 text-xs text-slate-500 dark:text-slate-400 mt-1">
                       ${cardTailoredTitle ? `<span class="text-slate-400">Original Posting: ${job.title}</span><span>•</span>` : ''}
                       <span class="font-semibold text-slate-800 dark:text-slate-200">${job.company}</span>
+                      ${(job.is_priority_target || isPriorityTargetCompany(job.company)) ? `
+                        <span class="text-amber-400 text-xs" title="Target Employer">⭐</span>
+                      ` : `
+                        <button onclick="quickAddTargetCompany('${encodeURIComponent(job.company)}', event)" class="inline-flex items-center space-x-1 px-1.5 py-0.5 rounded text-[10px] font-semibold bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 hover:bg-amber-100 dark:hover:bg-amber-900/60 border border-amber-300 dark:border-amber-600 transition shadow-xs" title="Add ${job.company.replace(/"/g, '&quot;')} to Priority Target Employers">
+                          <span>⭐ Add to Targets</span>
+                        </button>
+                      `}
                       <span>•</span>
                       <span class="text-slate-700 dark:text-slate-300">📍 ${job.location}</span>
                       <span>•</span>
