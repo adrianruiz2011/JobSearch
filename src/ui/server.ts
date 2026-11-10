@@ -1061,12 +1061,14 @@ app.post("/api/sprint/start", async (req, res) => {
   try {
     const { keywords, locations, maxJobs, timeframeDays, clearLogs } = req.body || {};
     const parsedTimeframe = timeframeDays ? parseInt(String(timeframeDays), 10) : 7;
+    const profileKey = (req as any).userProfileKey || req.body?.profileKey || "primary_user";
     const progress = await orchestrator.startSprint({
       keywords,
       locations,
       maxJobs,
       timeframeDays: parsedTimeframe,
       clearLogs: clearLogs !== false,
+      profileKey,
     });
     res.json({ success: true, sprint: progress });
   } catch (err: any) {

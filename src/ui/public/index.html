@@ -277,13 +277,13 @@
             <div>
               <div class="flex justify-between items-baseline mb-1">
                 <span class="font-bold text-slate-800 dark:text-white text-xs">
-                  <span id="cp-jobs-val" class="text-sm font-extrabold text-blue-600 dark:text-sky-400">16</span>
+                  <span id="cp-jobs-val" class="text-sm font-extrabold text-blue-600 dark:text-sky-400">0</span>
                   <span class="text-[10px] text-slate-500 dark:text-slate-400 font-semibold uppercase ml-1">Jobs Discovered</span>
                 </span>
-                <span class="text-[10px] text-slate-400" id="cp-jobs-sub">16 Evaluated in Window</span>
+                <span class="text-[10px] text-slate-400" id="cp-jobs-sub">0 Evaluated in Window</span>
               </div>
               <div class="w-full bg-slate-100 dark:bg-slate-800 h-1.5 rounded-full overflow-hidden">
-                <div id="cp-jobs-bar" class="bg-blue-600 h-1.5 rounded-full transition-all duration-500" style="width: 25%"></div>
+                <div id="cp-jobs-bar" class="bg-blue-600 h-1.5 rounded-full transition-all duration-500" style="width: 0%"></div>
               </div>
             </div>
 
@@ -305,13 +305,13 @@
             <div>
               <div class="flex justify-between items-baseline mb-1">
                 <span class="font-bold text-slate-800 dark:text-white text-xs">
-                  <span id="cp-suitable-val" class="text-sm font-extrabold text-emerald-600 dark:text-emerald-400">4</span>
+                  <span id="cp-suitable-val" class="text-sm font-extrabold text-emerald-600 dark:text-emerald-400">0</span>
                   <span class="text-[10px] text-slate-500 dark:text-slate-400 font-semibold uppercase ml-1">Qualified Roles (&gt;7.0 Fit)</span>
                 </span>
-                <span class="text-[10px] text-slate-400" id="cp-suitable-sub">25% AI Gate Pass Rate</span>
+                <span class="text-[10px] text-slate-400" id="cp-suitable-sub">0% AI Gate Pass Rate</span>
               </div>
               <div class="w-full bg-slate-100 dark:bg-slate-800 h-1.5 rounded-full overflow-hidden">
-                <div id="cp-suitable-bar" class="bg-emerald-500 h-1.5 rounded-full transition-all duration-500" style="width: 25%"></div>
+                <div id="cp-suitable-bar" class="bg-emerald-500 h-1.5 rounded-full transition-all duration-500" style="width: 0%"></div>
               </div>
             </div>
 
@@ -319,13 +319,13 @@
             <div>
               <div class="flex justify-between items-baseline mb-1">
                 <span class="font-bold text-slate-800 dark:text-white text-xs">
-                  <span id="cp-applied-val" class="text-sm font-extrabold text-indigo-600 dark:text-indigo-400">1</span>
+                  <span id="cp-applied-val" class="text-sm font-extrabold text-indigo-600 dark:text-indigo-400">0</span>
                   <span class="text-[10px] text-slate-500 dark:text-slate-400 font-semibold uppercase ml-1">Applications Submitted</span>
                 </span>
-                <span class="text-[10px] text-slate-400" id="cp-applied-sub">1 Submitted (25% conversion)</span>
+                <span class="text-[10px] text-slate-400" id="cp-applied-sub">0 Submitted (0% conversion)</span>
               </div>
               <div class="w-full bg-slate-100 dark:bg-slate-800 h-1.5 rounded-full overflow-hidden">
-                <div id="cp-applied-bar" class="bg-indigo-600 h-1.5 rounded-full transition-all duration-500" style="width: 25%"></div>
+                <div id="cp-applied-bar" class="bg-indigo-600 h-1.5 rounded-full transition-all duration-500" style="width: 0%"></div>
               </div>
             </div>
 
@@ -399,6 +399,22 @@
             <button onclick="clearSprintLogs()" class="hover:text-slate-800 dark:hover:text-slate-200 text-[11px]">Clear Logs</button>
           </div>
           <pre id="terminal-output" class="mono text-xs text-emerald-400 h-40 overflow-y-auto space-y-1 select-text bg-slate-900 p-3 rounded-xl border border-slate-800"></pre>
+
+          <!-- Post-Sprint Analytics Card -->
+          <div id="analytics-container" class="hidden mt-3 p-3.5 bg-amber-500/10 border border-amber-500/20 rounded-xl space-y-2">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-bold text-amber-400 flex items-center space-x-1.5">
+                <span>📊</span>
+                <span>Post-Sprint Keyword Recommendations (Boost ATS Score &gt; 7.0)</span>
+              </span>
+              <button id="btn-add-all-analytics-tags" onclick="addAllAnalyticsTags()" class="px-2.5 py-1 rounded bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 text-xs font-semibold border border-amber-500/30 transition">
+                <span id="btn-add-all-analytics-text">+ Add All Recommended Tags</span>
+              </button>
+            </div>
+            <p id="analytics-summary-text" class="text-xs text-slate-300"></p>
+            <div id="analytics-tags-badges" class="flex flex-wrap gap-2 pt-1"></div>
+            <div id="analytics-feedback" class="text-xs text-emerald-400 hidden"></div>
+          </div>
         </div>
       </div>
     </div>
@@ -781,13 +797,13 @@
             <div>
               <div class="flex justify-between items-baseline mb-1">
                 <span class="font-bold text-slate-800 dark:text-white text-xs">
-                  <span id="lp-jobs-val" class="text-sm font-extrabold text-blue-600 dark:text-sky-400">16</span>
+                  <span id="lp-jobs-val" class="text-sm font-extrabold text-blue-600 dark:text-sky-400">0</span>
                   <span class="text-[10px] text-slate-500 dark:text-slate-400 font-semibold uppercase ml-1">Jobs Discovered</span>
                 </span>
-                <span class="text-[10px] text-slate-400" id="lp-jobs-sub">16 in pipeline</span>
+                <span class="text-[10px] text-slate-400" id="lp-jobs-sub">0 in pipeline</span>
               </div>
               <div class="w-full bg-slate-100 dark:bg-slate-800 h-1.5 rounded-full overflow-hidden">
-                <div id="lp-jobs-bar" class="bg-blue-600 h-1.5 rounded-full transition-all duration-500" style="width: 25%"></div>
+                <div id="lp-jobs-bar" class="bg-blue-600 h-1.5 rounded-full transition-all duration-500" style="width: 0%"></div>
               </div>
             </div>
 
@@ -809,13 +825,13 @@
             <div>
               <div class="flex justify-between items-baseline mb-1">
                 <span class="font-bold text-slate-800 dark:text-white text-xs">
-                  <span id="lp-suitable-val" class="text-sm font-extrabold text-emerald-600 dark:text-emerald-400">4</span>
+                  <span id="lp-suitable-val" class="text-sm font-extrabold text-emerald-600 dark:text-emerald-400">0</span>
                   <span class="text-[10px] text-slate-500 dark:text-slate-400 font-semibold uppercase ml-1">Qualified Roles</span>
                 </span>
-                <span class="text-[10px] text-slate-400" id="lp-suitable-sub">25% Gate Pass Rate</span>
+                <span class="text-[10px] text-slate-400" id="lp-suitable-sub">0% Gate Pass Rate</span>
               </div>
               <div class="w-full bg-slate-100 dark:bg-slate-800 h-1.5 rounded-full overflow-hidden">
-                <div id="lp-suitable-bar" class="bg-emerald-500 h-1.5 rounded-full transition-all duration-500" style="width: 25%"></div>
+                <div id="lp-suitable-bar" class="bg-emerald-500 h-1.5 rounded-full transition-all duration-500" style="width: 0%"></div>
               </div>
             </div>
 
@@ -823,13 +839,13 @@
             <div>
               <div class="flex justify-between items-baseline mb-1">
                 <span class="font-bold text-slate-800 dark:text-white text-xs">
-                  <span id="lp-applied-val" class="text-sm font-extrabold text-indigo-600 dark:text-indigo-400">1</span>
+                  <span id="lp-applied-val" class="text-sm font-extrabold text-indigo-600 dark:text-indigo-400">0</span>
                   <span class="text-[10px] text-slate-500 dark:text-slate-400 font-semibold uppercase ml-1">Applications</span>
                 </span>
-                <span class="text-[10px] text-slate-400" id="lp-applied-sub">1 Submitted</span>
+                <span class="text-[10px] text-slate-400" id="lp-applied-sub">0 Submitted</span>
               </div>
               <div class="w-full bg-slate-100 dark:bg-slate-800 h-1.5 rounded-full overflow-hidden">
-                <div id="lp-applied-bar" class="bg-indigo-600 h-1.5 rounded-full transition-all duration-500" style="width: 25%"></div>
+                <div id="lp-applied-bar" class="bg-indigo-600 h-1.5 rounded-full transition-all duration-500" style="width: 0%"></div>
               </div>
             </div>
 
@@ -4154,10 +4170,10 @@
       const p = data.active_profile || {};
       const jobs = state.jobs || [];
 
-      const discovered = t.total_discovered || jobs.length || 0;
-      const evaluated = t.evaluated || jobs.filter(j => j.evaluation !== undefined).length || 0;
-      const suitable = t.suitable || jobs.filter(j => j.status === 'SUITABLE' || (j.evaluation && j.evaluation.score > 7.0)).length || 0;
-      const applied = t.applied || jobs.filter(j => j.status === 'APPLIED').length || 0;
+      const discovered = (t.total_discovered !== undefined && t.total_discovered !== null) ? t.total_discovered : (jobs.length || 0);
+      const evaluated = (t.evaluated !== undefined && t.evaluated !== null) ? t.evaluated : (jobs.filter(j => j.evaluation !== undefined).length || 0);
+      const suitable = (t.suitable !== undefined && t.suitable !== null) ? t.suitable : (jobs.filter(j => j.status === 'SUITABLE' || (j.evaluation && j.evaluation.score > 7.0)).length || 0);
+      const applied = (t.applied !== undefined && t.applied !== null) ? t.applied : (jobs.filter(j => j.status === 'APPLIED').length || 0);
       const todayCount = t.today_applied_count || 0;
       const limit = c.daily_limit || 20;
       const targetsList = (p.preferences && p.preferences.priority_targets) || [];
@@ -6005,8 +6021,9 @@
 
     function renderPostSprintAnalytics(analytics) {
       const container = document.getElementById('analytics-container');
+      if (!container) return;
       if (!analytics || !analytics.top_missing_tags || analytics.top_missing_tags.length === 0) {
-        if (container) container.classList.add('hidden');
+        container.classList.add('hidden');
         return;
       }
       container.classList.remove('hidden');
@@ -6016,6 +6033,7 @@
       if (summaryEl) summaryEl.textContent = analytics.summary;
 
       const badgesCont = document.getElementById('analytics-tags-badges');
+      if (!badgesCont) return;
       badgesCont.innerHTML = analytics.top_missing_tags.map(item => {
         const safeTag = item.tag.replace(/"/g, '&quot;').replace(/'/g, "\\'");
         const relevanceClass = item.relevance === 'High'

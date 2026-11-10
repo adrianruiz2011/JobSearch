@@ -86,6 +86,7 @@ export interface TailoredApplication {
 
 export interface TrackedJob {
   job_id: string;
+  user_profile_key?: string;
   title: string;
   tailored_title?: string; // Strategic tailored candidate title matching ATS resume
   company: string;
@@ -155,6 +156,7 @@ export interface SprintOptions {
   totalMaxJobs?: number;
   timeframeDays?: number; // 7 (default), 15, or 30 days
   clearLogs?: boolean;
+  profileKey?: string;
 }
 
 export interface SprintProgress {

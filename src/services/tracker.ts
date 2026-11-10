@@ -185,12 +185,41 @@ export function getTrackerPathForProfile(profileKey: string = "primary_user"): s
 
   const profileTrackerPath = path.join(dir, `${profileKey}.json`);
 
-  // Migration: If primary_user tracker doesn't exist yet in trackers/ but legacy tracker.json exists, copy it
-  if (profileKey === "primary_user" && !fs.existsSync(profileTrackerPath) && fs.existsSync(CONFIG.TRACKER_PATH)) {
-    try {
-      fs.copyFileSync(CONFIG.TRACKER_PATH, profileTrackerPath);
-    } catch (err: any) {
-      console.warn(`[TrackerService] Failed to copy master tracker to ${profileTrackerPath}:`, err.message);
+  // Migration & Sync: If primary_user tracker exists or legacy tracker.json exists, ensure all jobs are synced
+  if (profileKey === "primary_user" && fs.existsSync(CONFIG.TRACKER_PATH)) {
+    if (!fs.existsSync(profileTrackerPath)) {
+      try {
+        fs.copyFileSync(CONFIG.TRACKER_PATH, profileTrackerPath);
+      } catch (err: any) {
+        console.warn(`[TrackerService] Failed to copy master tracker to ${profileTrackerPath}:`, err.message);
+      }
+    } else {
+      try {
+        const masterRaw = fs.readFileSync(CONFIG.TRACKER_PATH, "utf8");
+        const userRaw = fs.readFileSync(profileTrackerPath, "utf8");
+        const masterData = JSON.parse(masterRaw) as TrackerData;
+        const userData = JSON.parse(userRaw) as TrackerData;
+        let modified = false;
+        for (const job of masterData.jobs || []) {
+          const idx = userData.jobs.findIndex((j) => j.job_id === job.job_id);
+          if (idx < 0) {
+            userData.jobs.unshift(job);
+            modified = true;
+          } else {
+            // If user copy is missing evaluation or status was not suitable, update from master
+            if (job.status === "SUITABLE" && userData.jobs[idx].status !== "SUITABLE" && userData.jobs[idx].status !== "APPLIED") {
+              userData.jobs[idx] = { ...userData.jobs[idx], ...job };
+              modified = true;
+            }
+          }
+        }
+        if (modified) {
+          const service = new TrackerService(profileTrackerPath);
+          service.saveData(userData);
+        }
+      } catch (err: any) {
+        console.warn(`[TrackerService] Failed to sync master tracker into ${profileTrackerPath}:`, err.message);
+      }
     }
   }
 

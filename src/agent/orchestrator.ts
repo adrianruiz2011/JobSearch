@@ -1,6 +1,6 @@
 import { AIService } from "../services/ai.js";
 import { LinkedInMcpClient } from "../services/linkedin.js";
-import { TrackerService } from "../services/tracker.js";
+import { TrackerService, getTrackerForProfile } from "../services/tracker.js";
 import { ResumeEngine } from "../services/resumeEngine.js";
 import { getCandidateProfile } from "../services/profile.js";
 import { getActiveUserProfile } from "../configLoader.js";
@@ -77,16 +77,22 @@ export class SprintOrchestrator {
   private activeSprint: SprintProgress | null = null;
   private abortController: AbortController | null = null;
   private isStopRequested: boolean = false;
+  private customTrackerInjected: boolean = false;
 
   constructor(
     aiService = new AIService(),
     linkedin = new LinkedInMcpClient(),
-    tracker = new TrackerService(),
+    tracker?: TrackerService,
     resumeEngine = new ResumeEngine(aiService)
   ) {
     this.aiService = aiService;
     this.linkedin = linkedin;
-    this.tracker = tracker;
+    if (tracker) {
+      this.tracker = tracker;
+      this.customTrackerInjected = true;
+    } else {
+      this.tracker = new TrackerService();
+    }
     this.resumeEngine = resumeEngine;
   }
 
@@ -143,10 +149,15 @@ export class SprintOrchestrator {
       ? options.timeframeDays
       : 7;
 
+    const profileKey = options.profileKey || "primary_user";
+    if (options.profileKey || !this.customTrackerInjected) {
+      this.tracker = getTrackerForProfile(profileKey);
+    }
+
     const profile = getCandidateProfile();
     let activeUser: ActiveUserProfile | null = null;
     try {
-      activeUser = getActiveUserProfile();
+      activeUser = getActiveUserProfile(profileKey);
     } catch {
       // master_profile.yaml fallback
     }
@@ -317,6 +328,7 @@ export class SprintOrchestrator {
     totalMaxJobs?: number
   ) {
     const prefs = activeUser?.preferences;
+    const profileKey = activeUser?.profile_key || "primary_user";
     let totalProcessed = 0;
     let totalSuitable = 0;
     let totalFiltered = 0;
@@ -396,6 +408,7 @@ export class SprintOrchestrator {
               this.log(`🚫 Filtering out blacklisted title: "${title}" (matched: "${blacklistedTerm}")`);
               const filteredJob: TrackedJob = {
                 job_id: jobId,
+                user_profile_key: profileKey,
                 title: item.title || "Unknown",
                 company: item.company || "Unknown",
                 location: item.location || phase.location,
@@ -423,6 +436,7 @@ export class SprintOrchestrator {
               this.log(`🚫 Filtering out blacklisted company/agency: "${companyName}" (matched: "${blacklistedCompany}")`);
               const filteredJob: TrackedJob = {
                 job_id: jobId,
+                user_profile_key: profileKey,
                 title: item.title || "Unknown",
                 company: companyName,
                 location: item.location || phase.location,
@@ -476,6 +490,7 @@ export class SprintOrchestrator {
               this.log(`🚫 Filtering out ${filterLabel}: "${details.title}" at "${details.company}" (${details.location}, ${details.workplace_type || "Hybrid/On-site"})`);
               const filteredJob: TrackedJob = {
                 job_id: jobId,
+                user_profile_key: profileKey,
                 title: details.title,
                 company: details.company,
                 location: details.location,
@@ -572,6 +587,7 @@ export class SprintOrchestrator {
 
             const trackedJob: TrackedJob = {
               job_id: jobId,
+              user_profile_key: profileKey,
               title: details.title,
               company: details.company,
               location: details.location,
