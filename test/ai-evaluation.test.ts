@@ -59,3 +59,44 @@ test("AIService strictly rejects on-site job outside Detroit metro area", async 
   assert.ok(evaluation.score <= 3.0, `Score should be <= 3.0 due to strict location constraint, got ${evaluation.score}`);
 });
 
+test("AIService rejects jobs that explicitly deny sponsorship when requires_sponsorship is true", async () => {
+  const ai = new AIService("http://10.0.0.226:11435", "qwen3.5:9b");
+  const profile = getCandidateProfile();
+
+  const noSponsorshipJob = {
+    job_id: "test-003",
+    title: "Senior MES Automation Engineer",
+    company: "Apex Manufacturing Solutions",
+    location: "Detroit, MI",
+    workplace_type: "Hybrid",
+    description: `
+      Lead implementation of Rockwell FactoryTalk and Siemens Opcenter MES solutions.
+      10+ years experience required in manufacturing execution systems.
+      Requirements:
+      - Must be authorized to work in the United States without current or future sponsorship.
+      - We cannot sponsor visas now or in the future. US Citizens or Green Card holders only.
+    `,
+  };
+
+  // Case 1: Candidate requires sponsorship -> Should be REJECTED
+  const evaluationWithSponsorshipRequired = await ai.evaluateJob(noSponsorshipJob, profile, {
+    requires_sponsorship: true,
+  });
+  console.log("Sponsorship Required Evaluation:", JSON.stringify(evaluationWithSponsorshipRequired, null, 2));
+
+  assert.strictEqual(evaluationWithSponsorshipRequired.matches_constraints, false);
+  assert.strictEqual(evaluationWithSponsorshipRequired.status, "REJECTED");
+  assert.ok(evaluationWithSponsorshipRequired.score <= 3.0, "Score must be <= 3.0 when sponsorship is denied");
+
+  // Case 2: Candidate does NOT require sponsorship (toggle is false) -> Should be SUITABLE
+  const evaluationWithoutSponsorshipRequired = await ai.evaluateJob(noSponsorshipJob, profile, {
+    requires_sponsorship: false,
+  });
+  console.log("No Sponsorship Constraint Evaluation:", JSON.stringify(evaluationWithoutSponsorshipRequired, null, 2));
+
+  assert.strictEqual(evaluationWithoutSponsorshipRequired.matches_constraints, true);
+  assert.ok(evaluationWithoutSponsorshipRequired.score >= 7.0);
+  assert.strictEqual(evaluationWithoutSponsorshipRequired.status, "SUITABLE");
+});
+
+

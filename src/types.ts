@@ -19,6 +19,7 @@ export interface CandidateProfile {
     salary_expectation: string;
     notice_period: string;
     daily_application_limit: number;
+    requires_sponsorship?: boolean;
   };
   skills: {
     mes_platforms: string[];
@@ -184,6 +185,7 @@ export interface LinkedInAuth {
 export interface UserPreferences {
   remote_only?: boolean;
   work_models?: Array<"remote" | "hybrid" | "on-site" | string>;
+  requires_sponsorship?: boolean;
   location_radius_miles?: number;
   target_zip?: string;
   target_city_state?: string;

@@ -96,7 +96,26 @@ export class AIService {
     return data.message?.content || "";
   }
 
-  async evaluateJob(job: JobDetails, profile: CandidateProfile): Promise<JobEvaluation> {
+  async evaluateJob(
+    job: JobDetails,
+    profile: CandidateProfile,
+    preferences?: UserPreferences
+  ): Promise<JobEvaluation> {
+    const requiresSponsorship = Boolean(
+      preferences?.requires_sponsorship !== undefined
+        ? preferences.requires_sponsorship
+        : profile.work_preferences?.requires_sponsorship
+    );
+
+    let sponsorshipConstraint = "";
+    let sponsorshipCriteria = "";
+    if (requiresSponsorship) {
+      sponsorshipConstraint = `3. Visa Sponsorship: Candidate strictly REQUIRES visa sponsorship (e.g. H-1B, TN, Green Card sponsorship). If the job description explicitly prohibits or denies visa sponsorship (such as "Must be authorized to work in the United States without current or future sponsorship", "No visa sponsorship available", "We cannot sponsor", "No C2C or sponsorship", "US Citizens or Green Card holders only", "Must possess active security clearance with US citizenship required"), you MUST REJECT this position (matches_constraints MUST be false, score MUST NOT exceed 3.0, and status MUST be "REJECTED"). If the posting does not prohibit sponsorship or explicitly offers it, this constraint is satisfied.`;
+      sponsorshipCriteria = `AND 3) Candidate requires visa sponsorship: if the job description explicitly bars visa sponsorship or mandates US citizenship without sponsorship, matches_constraints MUST be false, score MUST NOT exceed 3.0, and status MUST be "REJECTED".`;
+    } else {
+      sponsorshipConstraint = `3. Visa Sponsorship: Not required. Candidate does not require visa sponsorship; do NOT reject or penalize this job based on visa sponsorship or citizenship requirements.`;
+    }
+
     const prompt = `
 You are the AI Hiring & Alignment Assessor for:
 Candidate: ${profile.candidate.name}
@@ -111,7 +130,7 @@ Databases: ${profile.skills.databases_and_tools.join(", ")}
 STRICT CANDIDATE HARD CONSTRAINTS:
 1. Work Model / Location: ${profile.work_preferences.strict_location_constraint}
 2. Title Blacklist: Reject if job title contains any of: ${profile.search_criteria.title_blacklist.join(", ")}
-
+${sponsorshipConstraint ? sponsorshipConstraint + "\n" : ""}
 JOB TO EVALUATE:
 Job ID: ${job.job_id}
 Title: ${job.title}
@@ -125,7 +144,7 @@ ${job.description.slice(0, 4000)}
 
 EVALUATION CRITERIA:
 - score: Float from 1.0 to 10.0 representing technical and seniority match.
-- matches_constraints: Boolean. True ONLY if: 1) Job is 100% Remote, OR 2) Job is located in Michigan (Detroit metro, Rochester Hills, Auburn Hills, Troy, Southfield, etc.) AND title is not blacklisted. If the position is on-site or hybrid in ANY OTHER STATE outside Michigan (e.g. OH, CA, FL, VT, TX, IL, WA, etc.), matches_constraints MUST be false, score MUST NOT exceed 3.0, and status MUST be "REJECTED".
+- matches_constraints: Boolean. True ONLY if: 1) Job is 100% Remote, OR 2) Job is located in Michigan (Detroit metro, Rochester Hills, Auburn Hills, Troy, Southfield, etc.) AND title is not blacklisted ${sponsorshipCriteria}. If the position is on-site or hybrid in ANY OTHER STATE outside Michigan (e.g. OH, CA, FL, VT, TX, IL, WA, etc.) ${requiresSponsorship ? "OR if the job explicitly denies visa sponsorship" : ""}, matches_constraints MUST be false, score MUST NOT exceed 3.0, and status MUST be "REJECTED".
 - fit_summary: 2-3 sentences explaining the assessment.
 - pros: List of 3-5 specific matching skills or experiences.
 - cons: List of any gaps, risks, or misalignment.
@@ -346,6 +365,11 @@ Respond ONLY with valid JSON in this exact structure:
     preferences?: UserPreferences,
     modelOverride?: string
   ): Promise<RecruiterTriageResult> {
+    const requiresSponsorship = Boolean(preferences?.requires_sponsorship);
+    const sponsorshipPrompt = requiresSponsorship
+      ? "3. Visa Sponsorship: Candidate strictly REQUIRES visa sponsorship (H-1B, TN, etc.). If the message states no sponsorship is offered or requires US citizenship without sponsorship, mark is_compliant = false."
+      : "";
+
     const prompt = `
 You are an executive talent agent evaluating an inbound recruiter message / InMail for candidate:
 Candidate: ${profile.candidate.name} (${profile.candidate.title}, 16+ years MES experience based in Rochester Hills, MI 48307).
@@ -353,7 +377,7 @@ Candidate: ${profile.candidate.name} (${profile.candidate.title}, 16+ years MES 
 CANDIDATE STRICT CONSTRAINTS:
 1. Seniority & Focus: Must be Senior MES Consultant, Lead / Solutions Specialist, or Architect. REJECT junior, intern, or entry-level positions.
 2. Work Model & Location: Must be 100% REMOTE or HYBRID within 30 miles of Detroit Metro / ZIP 48307. REJECT positions requiring on-site relocation outside Michigan.
-
+${sponsorshipPrompt ? sponsorshipPrompt + "\n" : ""}
 RECRUITER MESSAGE:
 """
 ${messageText.slice(0, 3000)}

@@ -68,14 +68,19 @@ export function getCandidateProfile(): CandidateProfile {
             "Candidate requires 100% Remote roles only. Strictly REJECT any position requiring on-site or hybrid presence outside home office.";
           parsed.search_criteria.target_locations = ["Remote"];
         } else {
+          const modelListDesc = (parsed.work_preferences.work_models || ["remote", "hybrid"]).join(", ");
           parsed.work_preferences.target_location = `${activeUser.user_metadata?.location || "Rochester Hills, MI"} (${zip}) / ${cityState} or 100% Remote`;
           parsed.work_preferences.strict_location_constraint =
-            `Candidate is strictly based in Michigan (Rochester Hills, MI / ${cityState}). Roles MUST be either 100% REMOTE or located in MICHIGAN (${cityState} metropolitan area or MI). Strictly REJECT any hybrid or on-site position located in any other state outside Michigan (e.g. OH, CA, FL, VT, TX, IL, etc.).`;
+            `Candidate is strictly based in Michigan (Rochester Hills, MI / ${cityState}). Allowed work models: ${modelListDesc}. Roles MUST be either 100% REMOTE, or HYBRID / ON-SITE located in MICHIGAN (${cityState} metropolitan area or MI). Hybrid and on-site roles within Michigan are fully acceptable. Strictly REJECT any hybrid or on-site position located in any other state outside Michigan (e.g. OH, CA, FL, VT, TX, IL, etc.).`;
           parsed.search_criteria.target_locations = ["Remote", cityState];
         }
 
         if (prefs.daily_application_limit) {
           parsed.work_preferences.daily_application_limit = prefs.daily_application_limit;
+        }
+
+        if (prefs.requires_sponsorship !== undefined) {
+          parsed.work_preferences.requires_sponsorship = Boolean(prefs.requires_sponsorship);
         }
       }
     }

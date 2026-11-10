@@ -540,8 +540,12 @@ app.post("/api/applications/process-linkedin", async (req, res) => {
 
     console.log(`[LinkedIn MCP Process] Scoring job "${details.title}" at "${details.company}" (${details.location}, ${details.workplace_type})...`);
     const profile = getCandidateProfile();
+    let activeUser = null;
+    try {
+      activeUser = getActiveUserProfile();
+    } catch {}
     const mustReevaluate = !existing?.evaluation || (details.workplace_type === "Remote" && !existing.evaluation.matches_constraints);
-    const evaluation: JobEvaluation = (mustReevaluate || !existing?.evaluation) ? await aiService.evaluateJob(details, profile) : existing.evaluation;
+    const evaluation: JobEvaluation = (mustReevaluate || !existing?.evaluation) ? await aiService.evaluateJob(details, profile, activeUser?.preferences) : existing.evaluation;
 
     const tailoredModel = model || "gemma4:e4b";
     let tailored = undefined;
@@ -1060,6 +1064,10 @@ app.post("/api/test/score", async (req, res) => {
   try {
     const { title, company, location, workplace_type, description } = req.body;
     const profile = getCandidateProfile();
+    let activeUser = null;
+    try {
+      activeUser = getActiveUserProfile();
+    } catch {}
     const evaluation = await aiService.evaluateJob(
       {
         job_id: "test-" + Date.now(),
@@ -1069,7 +1077,8 @@ app.post("/api/test/score", async (req, res) => {
         workplace_type: workplace_type || "Hybrid",
         description: description || "",
       },
-      profile
+      profile,
+      activeUser?.preferences
     );
 
     let tailored = null;
