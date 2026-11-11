@@ -136,8 +136,14 @@
         <span class="px-1.5 py-0.2 rounded-full bg-blue-100 dark:bg-blue-900/60 text-blue-700 dark:text-blue-300 text-[10px] font-mono border border-blue-200 dark:border-blue-700" id="nav-count-jobs">0</span>
       </button>
 
-      <button onclick="switchMenuTab('inmail')" id="nav-tab-inmail" class="nav-menu-btn shrink-0 px-4 py-2.5 rounded-t-lg text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-800/60 transition flex items-center space-x-1.5">
+      <button onclick="switchMenuTab('chats')" id="nav-tab-chats" class="nav-menu-btn shrink-0 px-4 py-2.5 rounded-t-lg text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-800/60 transition flex items-center space-x-1.5">
         <span>💬</span>
+        <span>Chats</span>
+        <span class="px-1.5 py-0.2 rounded-full bg-emerald-100 dark:bg-emerald-900/60 text-emerald-700 dark:text-emerald-300 text-[10px] font-mono border border-emerald-200 dark:border-emerald-700" id="nav-count-chats">0</span>
+      </button>
+
+      <button onclick="switchMenuTab('inmail')" id="nav-tab-inmail" class="nav-menu-btn shrink-0 px-4 py-2.5 rounded-t-lg text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-50 dark:hover:bg-slate-800/60 transition flex items-center space-x-1.5">
+        <span>⚡</span>
         <span>InMail Triage</span>
       </button>
 
@@ -674,6 +680,104 @@
 
       <div id="page-applications-container" class="space-y-4">
         <!-- Dynamically rendered by renderApplicationsPage() -->
+      </div>
+    </div>
+
+    <!-- ==================== PAGE: LINKEDIN CHATS & RECRUITER INBOX (#chats) ==================== -->
+    <div id="page-chats" class="hidden space-y-4">
+      <!-- Header bar with title, model selector, sync status, and action buttons -->
+      <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-5 shadow-sm space-y-4">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3 gap-3">
+          <div>
+            <h2 class="text-sm font-bold text-slate-800 dark:text-white uppercase tracking-wider flex items-center space-x-2">
+              <span>💬</span>
+              <span>LINKEDIN CHATS &amp; RECRUITER INBOX</span>
+            </h2>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Read LinkedIn conversations, evaluate recruiter intent, and compose AI-tailored replies</p>
+          </div>
+          <!-- Model Selector, Sync button & Status -->
+          <div class="flex items-center flex-wrap gap-2">
+            <div id="chats-mcp-status-pill" class="px-2.5 py-1 rounded-full text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700 flex items-center space-x-1.5 cursor-pointer" onclick="openLinkedInSessionModal()">
+              <span id="chats-mcp-status-dot" class="w-2 h-2 rounded-full bg-slate-400"></span>
+              <span id="chats-mcp-status-text">Checking Session...</span>
+            </div>
+            <button onclick="openLinkedInSessionModal()" id="btn-connect-session" class="px-3 py-1.5 rounded-lg bg-amber-500/10 hover:bg-amber-500/20 text-amber-700 dark:text-amber-300 border border-amber-300 dark:border-amber-700 text-xs font-bold transition flex items-center space-x-1.5 shadow-sm">
+              <span>🔑</span>
+              <span>Connect Session</span>
+            </button>
+            <button onclick="syncLinkedInChats()" id="btn-sync-chats" class="px-3 py-1.5 rounded-lg bg-blue-50 dark:bg-blue-900/40 hover:bg-blue-100 dark:hover:bg-blue-900/60 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-700 text-xs font-bold transition flex items-center space-x-1.5 shadow-sm">
+              <span id="chats-sync-icon">🔄</span>
+              <span>Sync LinkedIn</span>
+            </button>
+            <button onclick="openNewChatModal()" class="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold transition flex items-center space-x-1.5 shadow-sm">
+              <span>+</span>
+              <span>New Message</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Session Alert Banner if unauthenticated or expired -->
+        <div id="chats-session-alert-banner" class="hidden bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-700/60 rounded-lg p-3 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-amber-900 dark:text-amber-200 shadow-sm">
+          <div class="flex items-center space-x-2.5">
+            <span class="text-base">⚠️</span>
+            <div>
+              <span class="font-bold">LinkedIn Session Expired:</span>
+              <span id="chats-session-alert-msg" class="ml-1 text-slate-700 dark:text-slate-300">To sync your real LinkedIn messages and InMails, please connect your active session.</span>
+            </div>
+          </div>
+          <button onclick="openLinkedInSessionModal()" class="px-3 py-1 bg-amber-600 hover:bg-amber-500 text-white font-bold rounded-md text-xs transition shadow-sm whitespace-nowrap self-start sm:self-auto">
+            🔑 Connect Session
+          </button>
+        </div>
+
+        <!-- 4 KPI Cards for Chats -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
+          <div class="bg-slate-50 dark:bg-slate-950 p-3 rounded-lg border border-slate-200 dark:border-slate-800">
+            <span class="text-slate-400 uppercase text-[10px] font-bold block">CONVERSATIONS</span>
+            <span id="kpi-chats-total" class="text-xl font-bold text-slate-900 dark:text-white font-mono">0</span>
+          </div>
+          <div class="bg-slate-50 dark:bg-slate-950 p-3 rounded-lg border border-slate-200 dark:border-slate-800">
+            <span class="text-slate-400 uppercase text-[10px] font-bold block">UNREAD MESSAGES</span>
+            <span id="kpi-chats-unread" class="text-xl font-bold text-blue-600 dark:text-sky-400 font-mono">0</span>
+          </div>
+          <div class="bg-slate-50 dark:bg-slate-950 p-3 rounded-lg border border-slate-200 dark:border-slate-800">
+            <span class="text-slate-400 uppercase text-[10px] font-bold block">RECRUITER INMAILS</span>
+            <span id="kpi-chats-inmails" class="text-xl font-bold text-amber-600 dark:text-amber-400 font-mono">0</span>
+          </div>
+          <div class="bg-slate-50 dark:bg-slate-950 p-3 rounded-lg border border-slate-200 dark:border-slate-800">
+            <span class="text-slate-400 uppercase text-[10px] font-bold block">ACTIVE AI MODEL</span>
+            <span id="kpi-chats-model" class="text-lg font-bold text-emerald-600 dark:text-emerald-400 font-mono truncate block">Qwen 3.5 9B</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main 2-Panel Chat Split Window -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 min-h-[640px]">
+        <!-- Left Panel: Thread List (4 cols) -->
+        <div class="lg:col-span-4 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-4 shadow-sm flex flex-col justify-between space-y-3">
+          <!-- Search & Filter Controls -->
+          <div class="space-y-2.5 pb-2 border-b border-slate-100 dark:border-slate-800">
+            <div class="relative">
+              <input type="text" id="chats-search-input" oninput="filterChatThreads(this.value)" placeholder="Search recruiter or company..." class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg pl-8 pr-3 py-1.5 text-xs text-slate-800 dark:text-slate-200 focus:outline-none focus:border-blue-500 shadow-sm">
+              <span class="absolute left-2.5 top-2 text-slate-400 text-xs">🔍</span>
+            </div>
+            <div class="flex items-center space-x-1.5">
+              <button onclick="setChatFilter('all')" id="chats-filter-all" class="px-2.5 py-1 rounded text-[11px] font-bold bg-blue-600 text-white transition shadow-xs">All (<span id="chat-tab-count-all">0</span>)</button>
+              <button onclick="setChatFilter('unread')" id="chats-filter-unread" class="px-2.5 py-1 rounded text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 transition">Unread (<span id="chat-tab-count-unread">0</span>)</button>
+              <button onclick="setChatFilter('inmail')" id="chats-filter-inmail" class="px-2.5 py-1 rounded text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 transition">InMail (<span id="chat-tab-count-inmail">0</span>)</button>
+            </div>
+          </div>
+
+          <!-- Thread Items List (scrollable) -->
+          <div id="chats-threads-list" class="flex-1 overflow-y-auto space-y-1.5 max-h-[580px] pr-1">
+            <!-- Dynamically populated by renderChatThreads() -->
+          </div>
+        </div>
+
+        <!-- Right Panel: Active Chat Thread & AI Response Studio (8 cols) -->
+        <div id="chats-active-panel" class="lg:col-span-8 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-lg p-5 shadow-sm flex flex-col justify-between space-y-4">
+          <!-- Dynamically populated by renderActiveChatThread() -->
+        </div>
       </div>
     </div>
 
@@ -1388,6 +1492,162 @@
         <button onclick="closeRecruiterTriageModal()" class="px-4 py-2 rounded-xl bg-white hover:bg-slate-100 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-medium border border-slate-300 dark:border-slate-700 transition shadow-sm">
           Close
         </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- New LinkedIn Message Modal -->
+  <div id="new-chat-modal" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-lg w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+        <h3 class="text-base font-bold text-slate-900 dark:text-white flex items-center space-x-2">
+          <span>💬</span>
+          <span>Start New LinkedIn Chat / Outreach</span>
+        </h3>
+        <button onclick="closeNewChatModal()" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-lg select-none">✕</button>
+      </div>
+
+      <div class="space-y-3 text-xs">
+        <div>
+          <label class="block font-medium text-slate-700 dark:text-slate-300 mb-1">Recruiter or Contact Name *</label>
+          <input type="text" id="new-chat-name" placeholder="e.g. Rachel Adams" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2 text-slate-800 dark:text-slate-200 focus:outline-none focus:border-blue-500">
+        </div>
+        <div>
+          <label class="block font-medium text-slate-700 dark:text-slate-300 mb-1">Title / Headline</label>
+          <input type="text" id="new-chat-headline" placeholder="e.g. Lead Technical Recruiter at General Motors" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2 text-slate-800 dark:text-slate-200 focus:outline-none focus:border-blue-500">
+        </div>
+        <div>
+          <label class="block font-medium text-slate-700 dark:text-slate-300 mb-1">Company</label>
+          <input type="text" id="new-chat-company" placeholder="e.g. General Motors" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-2 text-slate-800 dark:text-slate-200 focus:outline-none focus:border-blue-500">
+        </div>
+        <div>
+          <label class="block font-medium text-slate-700 dark:text-slate-300 mb-1">Initial Inbound Message or Notes</label>
+          <textarea id="new-chat-message" rows="3" placeholder="Paste initial outreach message or note..." class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg p-2.5 text-slate-800 dark:text-slate-200 focus:outline-none focus:border-blue-500 resize-none leading-relaxed"></textarea>
+        </div>
+      </div>
+
+      <div class="flex items-center justify-end space-x-2 pt-2 border-t border-slate-100 dark:border-slate-800">
+        <button onclick="closeNewChatModal()" class="px-4 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-semibold transition">Cancel</button>
+        <button onclick="submitNewChat()" class="px-4 py-2 rounded-lg bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition shadow-sm">Create Conversation</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- LinkedIn Account Session Modal (#chats) -->
+  <div id="linkedin-session-modal" class="fixed inset-0 bg-slate-950/75 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-xl w-full p-6 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+        <h3 class="text-base font-bold text-slate-900 dark:text-white flex items-center space-x-2">
+          <span>🔑</span>
+          <span>Connect LinkedIn Account Session</span>
+        </h3>
+        <button onclick="closeLinkedInSessionModal()" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-lg select-none">✕</button>
+      </div>
+
+      <!-- Current Session Status Indicator -->
+      <div id="session-modal-status-card" class="p-3.5 rounded-xl border flex items-start space-x-3 bg-slate-50 dark:bg-slate-950 border-slate-200 dark:border-slate-800 text-xs">
+        <div id="session-modal-status-dot" class="w-3 h-3 rounded-full bg-slate-400 mt-0.5 shrink-0"></div>
+        <div class="space-y-1">
+          <div class="font-bold text-slate-900 dark:text-white flex items-center space-x-2">
+            <span id="session-modal-status-title">Checking session status...</span>
+          </div>
+          <p id="session-modal-status-desc" class="text-slate-500 dark:text-slate-400 text-[11px] leading-relaxed">
+            Testing connection to LinkedIn messaging and feed endpoints.
+          </p>
+        </div>
+      </div>
+
+      <!-- Connection Method Switcher Tabs -->
+      <div class="flex space-x-1.5 bg-slate-100 dark:bg-slate-800/80 p-1 rounded-xl text-xs font-semibold">
+        <button id="session-tab-btn-browser" onclick="switchSessionModalTab('browser')" class="flex-1 py-1.5 rounded-lg transition bg-white dark:bg-slate-900 text-blue-600 dark:text-sky-400 font-bold shadow-xs flex items-center justify-center space-x-1.5">
+          <span>🖥️</span>
+          <span>Automatic Browser Login (Recommended)</span>
+        </button>
+        <button id="session-tab-btn-manual" onclick="switchSessionModalTab('manual')" class="flex-1 py-1.5 rounded-lg transition text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white flex items-center justify-center space-x-1.5">
+          <span>📋</span>
+          <span>Paste Cookie (Advanced)</span>
+        </button>
+      </div>
+
+      <!-- Tab 1: Automatic Browser Login -->
+      <div id="session-tab-content-browser" class="space-y-3.5 text-xs">
+        <div class="bg-blue-50/70 dark:bg-blue-950/30 border border-blue-200 dark:border-blue-900/60 rounded-xl p-4 space-y-2.5 text-blue-950 dark:text-blue-200">
+          <div class="flex items-center space-x-2 font-bold text-blue-800 dark:text-blue-300">
+            <span class="text-base">🚀</span>
+            <span>Zero-Friction Browser Login</span>
+          </div>
+          <p class="text-[11px] leading-relaxed text-blue-900/90 dark:text-blue-200/90">
+            Click the button below to launch a Google Chrome browser window on your computer. Simply sign into LinkedIn with your email and password (or Google login). Our watcher will automatically detect your login, extract your session tokens, and connect the dashboard—no developer tools or manual copying required!
+          </p>
+        </div>
+
+        <!-- Launch Button & Live Watcher Status -->
+        <div class="p-4 bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl space-y-3 text-center">
+          <div id="session-watcher-box" class="hidden py-2 px-3 rounded-lg bg-emerald-50 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-emerald-800 dark:text-emerald-200 text-xs font-medium flex items-center justify-center space-x-2">
+            <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-ping shrink-0"></span>
+            <span id="session-watcher-text">Waiting for LinkedIn login in Chrome... Window is open!</span>
+          </div>
+
+          <button onclick="launchLinkedInBrowserLogin()" id="btn-launch-browser" class="w-full py-3 rounded-xl bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs shadow-md shadow-blue-500/20 transition flex items-center justify-center space-x-2">
+            <span id="launch-browser-icon">🌐</span>
+            <span id="launch-browser-text">Open Chrome Login Window</span>
+          </button>
+
+          <div class="text-[11px] text-slate-500 dark:text-slate-400">
+            <span>Or run directly from your terminal:</span>
+            <div class="mt-1 flex items-center justify-center space-x-1.5 font-mono text-[10px] bg-slate-100 dark:bg-slate-800 px-3 py-1.5 rounded-lg select-all border border-slate-200 dark:border-slate-700">
+              <code>npm run login:linkedin</code>
+              <button onclick="copyToClipboardText('npm run login:linkedin')" class="text-blue-600 dark:text-sky-400 hover:underline font-sans ml-2 font-bold">Copy</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tab 2: Manual Cookie Paste -->
+      <div id="session-tab-content-manual" class="hidden space-y-3 text-xs">
+        <!-- Instructions: How to obtain li_at -->
+        <div class="bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-xl p-3 space-y-1.5 text-xs text-slate-700 dark:text-slate-300">
+          <span class="font-bold block flex items-center space-x-1 text-slate-900 dark:text-white">
+            <span>💡</span>
+            <span>Manual Cookie Copy:</span>
+          </span>
+          <p class="text-[11px] text-slate-500 dark:text-slate-400">
+            In Chrome/Edge, press <kbd class="px-1 py-0.5 bg-white dark:bg-slate-800 border rounded font-mono text-[10px]">F12</kbd> ➔ <strong>Application</strong> ➔ <strong>Cookies</strong> ➔ <code class="font-mono">linkedin.com</code> ➔ Copy <code class="font-bold text-blue-600 font-mono">li_at</code> value.
+          </p>
+        </div>
+
+        <!-- Inputs -->
+        <div class="space-y-2.5">
+          <div>
+            <label class="block font-medium text-slate-700 dark:text-slate-300 mb-1 flex items-center justify-between">
+              <span>LinkedIn <code class="font-mono font-bold text-blue-600 dark:text-sky-400">li_at</code> Cookie *</span>
+              <span class="text-[11px] text-slate-400 font-normal">Primary token</span>
+            </label>
+            <textarea id="session-input-li-at" rows="2" placeholder="AQEDAQeSX... (Paste the full li_at string)" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg p-2 font-mono text-xs text-slate-800 dark:text-slate-200 focus:outline-none focus:border-blue-500 resize-none break-all"></textarea>
+          </div>
+          <div>
+            <label class="block font-medium text-slate-700 dark:text-slate-300 mb-1 flex items-center justify-between">
+              <span>LinkedIn <code class="font-mono font-bold">JSESSIONID</code> (Optional)</span>
+            </label>
+            <input type="text" id="session-input-jsessionid" placeholder='e.g. "ajax:1649419873007448798"' class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg px-3 py-1.5 font-mono text-xs text-slate-800 dark:text-slate-200 focus:outline-none focus:border-blue-500">
+          </div>
+        </div>
+
+        <button onclick="saveLinkedInSession()" id="btn-save-session" class="w-full py-2.5 rounded-xl bg-blue-600 hover:bg-blue-500 text-white text-xs font-bold transition shadow-sm flex items-center justify-center space-x-1.5">
+          <span id="session-save-icon">💾</span>
+          <span>Save &amp; Verify Token</span>
+        </button>
+      </div>
+
+      <!-- Feedback Area -->
+      <div id="session-feedback-msg" class="hidden p-2.5 rounded-lg text-xs font-medium"></div>
+
+      <!-- Modal Footer -->
+      <div class="flex items-center justify-between pt-2 border-t border-slate-100 dark:border-slate-800">
+        <button onclick="testCurrentLinkedInSession()" id="btn-test-session" class="px-3 py-1.5 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-semibold transition">
+          Test Status
+        </button>
+        <button onclick="closeLinkedInSessionModal()" class="px-4 py-2 rounded-lg bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-semibold transition">Close</button>
       </div>
     </div>
   </div>
@@ -2309,7 +2569,7 @@
       try {
         history.replaceState(null, null, '#' + tabId);
       } catch {}
-      const tabs = ['dashboard', 'jobs', 'companies', 'applications', 'inmail', 'login'];
+      const tabs = ['dashboard', 'jobs', 'companies', 'applications', 'chats', 'inmail', 'login'];
       tabs.forEach(t => {
         const pageEl = document.getElementById(`page-${t}`);
         const btnEl = document.getElementById(`nav-tab-${t}`);
@@ -2335,6 +2595,8 @@
         renderFullCompaniesPage();
       } else if (tabId === 'applications') {
         renderApplicationsPage();
+      } else if (tabId === 'chats') {
+        loadLinkedInChats();
       }
     }
 
@@ -2685,14 +2947,6 @@
                   <span>View Roles</span>
                   <span>→</span>
                 </button>
-              ` : `
-                <span class="text-[11px] text-slate-400 dark:text-slate-500 italic">No active roles in DB</span>
-              `}
-            </div>
-          </div>
-        `;
-      }).join('');
-    }
               ` : `
                 <span class="text-[11px] text-slate-400 dark:text-slate-500 italic">No active roles in DB</span>
               `}
@@ -3448,6 +3702,808 @@
       }
     }
 
+    // ==========================================
+    // LINKEDIN CHATS & RECRUITER INBOX (#chats)
+    // ==========================================
+
+    function escapeHtml(str) {
+      if (!str) return '';
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+    }
+
+    function formatTimeAgo(isoString) {
+      if (!isoString) return '';
+      const diffMs = Date.now() - new Date(isoString).getTime();
+      const mins = Math.floor(diffMs / (1000 * 60));
+      if (mins < 1) return 'Just now';
+      if (mins < 60) return `${mins}m ago`;
+      const hours = Math.floor(mins / 60);
+      if (hours < 24) return `${hours}h ago`;
+      const days = Math.floor(hours / 24);
+      if (days === 1) return 'Yesterday';
+      if (days < 7) return `${days}d ago`;
+      return new Date(isoString).toLocaleDateString([], { month: 'short', day: 'numeric' });
+    }
+
+    async function loadLinkedInChats(filter, search) {
+      if (filter) state.chatFilter = filter;
+      if (search !== undefined) state.chatSearchQuery = search;
+
+      const currentFilter = state.chatFilter || 'all';
+      const currentQuery = state.chatSearchQuery || '';
+
+      checkLinkedInSessionStatus();
+
+      try {
+        const url = `/api/linkedin/chats?filter=${encodeURIComponent(currentFilter)}&q=${encodeURIComponent(currentQuery)}`;
+        const res = await fetch(url);
+        const data = await res.json();
+
+        if (data.success) {
+          state.chatThreads = data.threads || [];
+
+          // Update KPI cards & tab counters
+          const kpiTotal = document.getElementById('kpi-chats-total');
+          const kpiUnread = document.getElementById('kpi-chats-unread');
+          const kpiInmails = document.getElementById('kpi-chats-inmails');
+          const kpiModel = document.getElementById('kpi-chats-model');
+          const navBadge = document.getElementById('nav-count-chats');
+          const countAll = document.getElementById('chat-tab-count-all');
+          const countUnread = document.getElementById('chat-tab-count-unread');
+          const countInmail = document.getElementById('chat-tab-count-inmail');
+
+          const unreadCount = data.unread_count || state.chatThreads.filter(t => t.unread).length;
+          const inmailCount = state.chatThreads.filter(t => t.is_inmail).length;
+
+          if (kpiTotal) kpiTotal.textContent = data.total_count ?? state.chatThreads.length;
+          if (kpiUnread) kpiUnread.textContent = unreadCount;
+          if (kpiInmails) kpiInmails.textContent = inmailCount;
+          if (kpiModel) kpiModel.textContent = formatAiModelName(state.chatModel || state.inmailModel || 'qwen3.5:9b');
+
+          if (navBadge) {
+            navBadge.textContent = unreadCount;
+            if (unreadCount > 0) {
+              navBadge.classList.remove('hidden');
+            } else {
+              navBadge.classList.add('hidden');
+            }
+          }
+
+          if (countAll) countAll.textContent = state.chatThreads.length;
+          if (countUnread) countUnread.textContent = unreadCount;
+          if (countInmail) countInmail.textContent = inmailCount;
+
+          renderChatThreads();
+
+          // Select thread: keep active thread if exists in list, else default to first
+          if (!state.activeThreadId || !state.chatThreads.some(t => t.thread_id === state.activeThreadId)) {
+            if (state.chatThreads.length > 0) {
+              selectChatThread(state.chatThreads[0].thread_id, false);
+            } else {
+              renderEmptyChatPanel();
+            }
+          } else {
+            const activeThread = state.chatThreads.find(t => t.thread_id === state.activeThreadId);
+            if (activeThread) renderActiveChatThread(activeThread);
+          }
+        }
+      } catch (err) {
+        console.error('Failed to load LinkedIn chats:', err);
+      }
+    }
+
+    function renderChatThreads() {
+      const container = document.getElementById('chats-threads-list');
+      if (!container) return;
+
+      if (!state.chatThreads || state.chatThreads.length === 0) {
+        container.innerHTML = `
+          <div class="py-12 text-center text-slate-400 dark:text-slate-500 text-xs">
+            <span class="text-3xl block mb-2">💬</span>
+            <p class="font-semibold">No LinkedIn chats match this filter</p>
+            <p class="text-[11px] mt-1 text-slate-400">Click "+ New Message" or "Sync LinkedIn" to check inbox.</p>
+          </div>
+        `;
+        return;
+      }
+
+      container.innerHTML = state.chatThreads.map(t => {
+        const isActive = t.thread_id === state.activeThreadId;
+        const initials = t.participant_avatar || (t.participant_name ? t.participant_name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase() : 'LI');
+        const timeAgo = formatTimeAgo(t.last_message_at);
+
+        return `
+          <div onclick="selectChatThread('${t.thread_id}')" class="p-3 rounded-xl border cursor-pointer transition flex items-start space-x-3 ${isActive ? 'bg-blue-50/80 dark:bg-blue-950/40 border-blue-300 dark:border-blue-700 shadow-xs' : 'bg-white dark:bg-slate-900 border-slate-100 dark:border-slate-800/80 hover:bg-slate-50 dark:hover:bg-slate-800/50'}">
+            <div class="relative shrink-0">
+              <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-blue-600 to-indigo-600 text-white font-bold text-xs flex items-center justify-center shadow-xs">
+                ${initials}
+              </div>
+              ${t.unread ? '<span class="absolute -top-0.5 -right-0.5 w-3 h-3 rounded-full bg-blue-600 ring-2 ring-white dark:ring-slate-900 animate-pulse"></span>' : ''}
+            </div>
+            <div class="min-w-0 flex-1">
+              <div class="flex items-center justify-between gap-1 mb-0.5">
+                <h4 class="text-xs font-bold ${isActive ? 'text-blue-900 dark:text-white' : 'text-slate-900 dark:text-slate-100'} truncate" title="${t.participant_name}">
+                  ${t.participant_name}
+                </h4>
+                <span class="text-[10px] text-slate-400 dark:text-slate-500 shrink-0 font-mono">${timeAgo}</span>
+              </div>
+              <div class="flex items-center space-x-1 mb-1">
+                ${t.participant_company ? `<span class="px-1.5 py-0.2 rounded text-[9px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">${t.participant_company}</span>` : ''}
+                ${t.is_inmail ? '<span class="px-1.5 py-0.2 rounded text-[9px] font-extrabold bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-300">InMail</span>' : ''}
+              </div>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400 line-clamp-2 leading-relaxed">
+                ${t.last_message || 'No message content'}
+              </p>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function setChatFilter(filter) {
+      state.chatFilter = filter;
+      const btnAll = document.getElementById('chats-filter-all');
+      const btnUnread = document.getElementById('chats-filter-unread');
+      const btnInmail = document.getElementById('chats-filter-inmail');
+
+      const activeClass = 'px-2.5 py-1 rounded text-[11px] font-bold bg-blue-600 text-white transition shadow-xs';
+      const inactiveClass = 'px-2.5 py-1 rounded text-[11px] font-semibold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 transition';
+
+      if (btnAll) btnAll.className = filter === 'all' ? activeClass : inactiveClass;
+      if (btnUnread) btnUnread.className = filter === 'unread' ? activeClass : inactiveClass;
+      if (btnInmail) btnInmail.className = filter === 'inmail' ? activeClass : inactiveClass;
+
+      loadLinkedInChats(filter);
+    }
+
+    function filterChatThreads(query) {
+      loadLinkedInChats(null, query);
+    }
+
+    async function selectChatThread(threadId, shouldFetch = true) {
+      state.activeThreadId = threadId;
+
+      if (shouldFetch) {
+        try {
+          const res = await fetch(`/api/linkedin/chats/${threadId}`);
+          const data = await res.json();
+          if (data.success && data.thread) {
+            // Update in local state
+            const idx = state.chatThreads.findIndex(t => t.thread_id === threadId);
+            if (idx !== -1) {
+              state.chatThreads[idx] = data.thread;
+            }
+            renderActiveChatThread(data.thread);
+            renderChatThreads();
+            return;
+          }
+        } catch (err) {
+          console.error('Error fetching thread:', err);
+        }
+      }
+
+      const activeThread = state.chatThreads.find(t => t.thread_id === threadId);
+      if (activeThread) {
+        activeThread.unread = false;
+        renderActiveChatThread(activeThread);
+        renderChatThreads();
+      }
+    }
+
+    function renderEmptyChatPanel() {
+      const container = document.getElementById('chats-active-panel');
+      if (!container) return;
+      container.innerHTML = `
+        <div class="h-full flex flex-col items-center justify-center py-20 text-center text-slate-400">
+          <span class="text-4xl mb-3">💬</span>
+          <h3 class="text-sm font-bold text-slate-700 dark:text-slate-200">Select a LinkedIn Conversation</h3>
+          <p class="text-xs text-slate-400 mt-1 max-w-sm">Choose an incoming recruiter message on the left or click "Sync LinkedIn" to read your latest InMail inbox.</p>
+        </div>
+      `;
+    }
+
+    function renderActiveChatThread(thread) {
+      const container = document.getElementById('chats-active-panel');
+      if (!container) return;
+
+      const activeModel = state.chatModel || state.inmailModel || 'qwen3.5:9b';
+      const cleanModelName = formatAiModelName(activeModel);
+      const initials = thread.participant_avatar || (thread.participant_name ? thread.participant_name.split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase() : 'LI');
+
+      const messagesHtml = (thread.messages || []).map(m => {
+        const isMe = m.is_from_candidate;
+        const timeFormatted = new Date(m.timestamp).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+
+        return `
+          <div class="flex flex-col ${isMe ? 'items-end' : 'items-start'} space-y-1">
+            <div class="flex items-center space-x-1.5 text-[10px] text-slate-400 dark:text-slate-500">
+              <span class="font-semibold">${isMe ? 'You' : m.sender_name}</span>
+              <span>•</span>
+              <span>${timeFormatted}</span>
+              ${isMe ? `<span class="text-emerald-500 text-[11px] font-bold" title="${m.status || 'delivered'}">✓</span>` : ''}
+            </div>
+            <div class="max-w-[85%] rounded-2xl px-4 py-2.5 text-xs leading-relaxed ${isMe ? 'bg-blue-600 text-white rounded-br-xs shadow-sm' : 'bg-slate-100 dark:bg-slate-800 text-slate-800 dark:text-slate-100 rounded-bl-xs border border-slate-200 dark:border-slate-700/80'}">
+              ${escapeHtml(m.text)}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      container.innerHTML = `
+        <!-- Active Chat Header -->
+        <div class="flex items-center justify-between border-b border-slate-100 dark:border-slate-800 pb-3">
+          <div class="flex items-center space-x-3 min-w-0">
+            <div class="w-10 h-10 rounded-full bg-gradient-to-tr from-blue-600 to-indigo-600 text-white font-bold text-xs flex items-center justify-center shadow-xs shrink-0">
+              ${initials}
+            </div>
+            <div class="min-w-0">
+              <div class="flex items-center space-x-2">
+                <h3 class="text-sm font-bold text-slate-900 dark:text-white truncate">${thread.participant_name}</h3>
+                ${thread.participant_company ? `<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300">${thread.participant_company}</span>` : ''}
+                ${thread.is_inmail ? '<span class="px-2 py-0.5 rounded text-[10px] font-extrabold bg-amber-100 dark:bg-amber-950 text-amber-700 dark:text-amber-300">InMail</span>' : ''}
+              </div>
+              <p class="text-[11px] text-slate-500 dark:text-slate-400 truncate mt-0.5">${thread.participant_headline || 'LinkedIn Member'}</p>
+            </div>
+          </div>
+          <div class="flex items-center space-x-2">
+            ${thread.participant_profile_url ? `
+              <a href="${thread.participant_profile_url}" target="_blank" class="px-2.5 py-1 rounded text-xs font-semibold text-blue-600 dark:text-sky-400 hover:underline flex items-center space-x-1">
+                <span>Profile</span>
+                <span>↗</span>
+              </a>
+            ` : ''}
+            <button onclick="loadLinkedInChats()" class="p-1.5 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition" title="Refresh conversation">🔄</button>
+          </div>
+        </div>
+
+        <!-- Messages History Stream -->
+        <div id="chats-messages-container" class="flex-1 overflow-y-auto space-y-3.5 pr-2 max-h-[340px] min-h-[220px]">
+          ${messagesHtml || '<div class="py-8 text-center text-xs text-slate-400">No messages yet in this conversation.</div>'}
+        </div>
+
+        <!-- AI Response Studio Card -->
+        <div class="bg-slate-50 dark:bg-slate-950 p-3.5 rounded-xl border border-slate-200 dark:border-slate-800 space-y-3 shadow-inner">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200 dark:border-slate-800 pb-2">
+            <div class="flex items-center space-x-2">
+              <span class="text-sm">🧠</span>
+              <span class="text-xs font-bold text-slate-900 dark:text-white uppercase tracking-wider">AI RESPONSE STUDIO</span>
+              <span class="text-[11px] font-mono font-bold text-emerald-600 dark:text-emerald-400">${cleanModelName}</span>
+            </div>
+            <!-- Quick Model Switcher -->
+            <div class="flex items-center space-x-1.5 text-xs">
+              <span class="text-[11px] text-slate-500">Model:</span>
+              <select id="chat-model-selector" onchange="onChatModelChange(this.value)" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded px-2 py-0.5 text-xs text-blue-600 dark:text-sky-400 font-bold focus:outline-none cursor-pointer">
+                <option value="qwen3.5:9b" ${activeModel === 'qwen3.5:9b' ? 'selected' : ''}>Qwen 3.5 9B</option>
+                <option value="gemma4:e4b" ${activeModel === 'gemma4:e4b' ? 'selected' : ''}>Gemma 4</option>
+                <option value="mimo-v2.6:latest" ${activeModel === 'mimo-v2.6:latest' ? 'selected' : ''}>Mimo v2.6</option>
+                <option value="qwen2.5-coder:7b-instruct" ${activeModel === 'qwen2.5-coder:7b-instruct' ? 'selected' : ''}>Qwen 2.5 Coder</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Response Tone Options -->
+          <div class="space-y-1.5">
+            <label class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400">Select Response Objective / Tone:</label>
+            <div class="flex flex-wrap gap-1.5 text-xs">
+              <button type="button" onclick="setChatTone('professional')" id="tone-btn-professional" class="px-2.5 py-1 rounded-lg text-xs font-semibold transition ${state.chatTone === 'professional' ? 'bg-blue-600 text-white shadow-xs' : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100'}">
+                ⚡ Professional
+              </button>
+              <button type="button" onclick="setChatTone('high_interest')" id="tone-btn-high_interest" class="px-2.5 py-1 rounded-lg text-xs font-semibold transition ${state.chatTone === 'high_interest' ? 'bg-blue-600 text-white shadow-xs' : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100'}">
+                🎯 High Interest (Request Call)
+              </button>
+              <button type="button" onclick="setChatTone('compensation')" id="tone-btn-compensation" class="px-2.5 py-1 rounded-lg text-xs font-semibold transition ${state.chatTone === 'compensation' ? 'bg-blue-600 text-white shadow-xs' : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100'}">
+                💰 Rate &amp; Comp
+              </button>
+              <button type="button" onclick="setChatTone('confirm_location')" id="tone-btn-confirm_location" class="px-2.5 py-1 rounded-lg text-xs font-semibold transition ${state.chatTone === 'confirm_location' ? 'bg-blue-600 text-white shadow-xs' : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100'}">
+                📍 Confirm Detroit/Remote
+              </button>
+              <button type="button" onclick="setChatTone('decline')" id="tone-btn-decline" class="px-2.5 py-1 rounded-lg text-xs font-semibold transition ${state.chatTone === 'decline' ? 'bg-blue-600 text-white shadow-xs' : 'bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100'}">
+                ✋ Polite Decline
+              </button>
+            </div>
+          </div>
+
+          <!-- Custom Instruction Input & Generate Button -->
+          <div class="flex items-center space-x-2">
+            <input type="text" id="chats-custom-instruction" placeholder="Optional custom note (e.g. 'Emphasize Kepware & Siemens Opcenter experience')..." class="flex-1 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-1.5 text-xs text-slate-800 dark:text-slate-200 focus:outline-none focus:border-blue-500">
+            <button onclick="generateAIChatReply()" id="btn-generate-chat-ai" class="px-4 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-xs transition flex items-center space-x-1.5 shrink-0">
+              <span id="chat-ai-gen-icon">⚡</span>
+              <span id="chat-ai-gen-text">Generate AI Reply</span>
+            </button>
+          </div>
+
+          <!-- Generated AI Draft Box (Hidden until generated) -->
+          <div id="chats-ai-draft-box" class="hidden p-3 rounded-lg bg-emerald-50/70 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800 text-xs space-y-2">
+            <div class="flex items-center justify-between text-emerald-800 dark:text-emerald-300">
+              <span class="font-bold flex items-center space-x-1">
+                <span>✓</span>
+                <span>AI Drafted Response</span>
+              </span>
+              <button onclick="insertAiDraftToComposer()" class="text-[11px] font-bold text-emerald-700 dark:text-emerald-300 hover:underline">
+                ⬇️ Copy to Reply Box
+              </button>
+            </div>
+            <div id="chats-ai-draft-text" class="text-slate-800 dark:text-slate-200 whitespace-pre-wrap leading-relaxed"></div>
+          </div>
+        </div>
+
+        <!-- Reply Composer & Send Area -->
+        <div class="space-y-2.5 pt-1 border-t border-slate-100 dark:border-slate-800">
+          <textarea id="chat-reply-input" rows="3" placeholder="Type your response to ${escapeHtml(thread.participant_name)} or generate one with AI above..." class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded-lg p-3 text-xs text-slate-800 dark:text-slate-200 focus:outline-none focus:border-blue-500 resize-none font-sans leading-relaxed"></textarea>
+
+          <div class="flex items-center justify-between text-xs">
+            <span class="text-[11px] text-slate-400">
+              Protected by candidate guardrails (Detroit/Remote &amp; Senior MES)
+            </span>
+            <div class="flex items-center space-x-2">
+              <button onclick="document.getElementById('chat-reply-input').value = ''" class="px-3 py-1.5 rounded text-xs text-slate-500 hover:text-slate-700 dark:hover:text-slate-300 transition">Clear</button>
+              <button onclick="sendChatReply()" id="btn-send-chat-reply" class="px-4 py-1.5 rounded-lg bg-blue-600 hover:bg-blue-500 text-white font-bold text-xs shadow-sm transition flex items-center space-x-1.5">
+                <span id="chat-send-icon">📤</span>
+                <span id="chat-send-text">Send via LinkedIn</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      // Auto scroll messages to bottom
+      const msgBox = document.getElementById('chats-messages-container');
+      if (msgBox) {
+        msgBox.scrollTop = msgBox.scrollHeight;
+      }
+    }
+
+    function setChatTone(tone) {
+      state.chatTone = tone;
+      const tones = ['professional', 'high_interest', 'compensation', 'confirm_location', 'decline'];
+      tones.forEach(t => {
+        const btn = document.getElementById(`tone-btn-${t}`);
+        if (btn) {
+          if (t === tone) {
+            btn.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold transition bg-blue-600 text-white shadow-xs';
+          } else {
+            btn.className = 'px-2.5 py-1 rounded-lg text-xs font-semibold transition bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-300 hover:bg-slate-100';
+          }
+        }
+      });
+    }
+
+    function onChatModelChange(modelName) {
+      state.chatModel = modelName;
+      const kpi = document.getElementById('kpi-chats-model');
+      if (kpi) kpi.textContent = formatAiModelName(modelName);
+      showToast(`AI Model set to ${formatAiModelName(modelName)}`, 'info');
+    }
+
+    async function generateAIChatReply() {
+      if (!state.activeThreadId) {
+        showToast('Please select a conversation first', 'error');
+        return;
+      }
+
+      const btn = document.getElementById('btn-generate-chat-ai');
+      const icon = document.getElementById('chat-ai-gen-icon');
+      const text = document.getElementById('chat-ai-gen-text');
+      const customInstruction = document.getElementById('chats-custom-instruction')?.value.trim() || '';
+      const modelSelector = document.getElementById('chat-model-selector');
+      const activeModel = modelSelector ? modelSelector.value : (state.chatModel || 'qwen3.5:9b');
+
+      if (btn) btn.disabled = true;
+      if (icon) icon.textContent = '⏳';
+      if (text) text.textContent = 'Generating with AI...';
+
+      try {
+        const res = await fetch(`/api/linkedin/chats/${state.activeThreadId}/ai-draft`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            tone: state.chatTone || 'professional',
+            custom_instruction: customInstruction,
+            model: activeModel,
+          })
+        });
+
+        const data = await res.json();
+        if (data.success && data.draft_reply) {
+          // Fill draft box & reply box
+          const draftBox = document.getElementById('chats-ai-draft-box');
+          const draftText = document.getElementById('chats-ai-draft-text');
+          const replyInput = document.getElementById('chat-reply-input');
+
+          if (draftBox && draftText) {
+            draftText.textContent = data.draft_reply;
+            draftBox.classList.remove('hidden');
+          }
+          if (replyInput) {
+            replyInput.value = data.draft_reply;
+            replyInput.focus();
+          }
+
+          showToast('✓ AI reply drafted!', 'success');
+        } else {
+          showToast('Could not draft reply: ' + (data.error || 'Unknown error'), 'error');
+        }
+      } catch (err) {
+        showToast('AI Generation failed: ' + err.message, 'error');
+      } finally {
+        if (btn) btn.disabled = false;
+        if (icon) icon.textContent = '⚡';
+        if (text) text.textContent = 'Generate AI Reply';
+      }
+    }
+
+    function insertAiDraftToComposer() {
+      const draftText = document.getElementById('chats-ai-draft-text')?.textContent;
+      const replyInput = document.getElementById('chat-reply-input');
+      if (draftText && replyInput) {
+        replyInput.value = draftText;
+        replyInput.focus();
+        showToast('✓ Draft inserted into reply composer', 'info');
+      }
+    }
+
+    async function sendChatReply() {
+      if (!state.activeThreadId) {
+        showToast('Please select a conversation thread first', 'error');
+        return;
+      }
+
+      const input = document.getElementById('chat-reply-input');
+      const text = input?.value.trim();
+      if (!text) {
+        showToast('Please type a reply or generate one with AI', 'warning');
+        return;
+      }
+
+      const activeThread = state.chatThreads.find(t => t.thread_id === state.activeThreadId);
+      const recipientName = activeThread?.participant_name || 'Recruiter';
+
+      if (!confirm(`Are you sure you want to send this message to ${recipientName} on LinkedIn?`)) {
+        return;
+      }
+
+      const btn = document.getElementById('btn-send-chat-reply');
+      const icon = document.getElementById('chat-send-icon');
+      const btnText = document.getElementById('chat-send-text');
+
+      if (btn) btn.disabled = true;
+      if (icon) icon.textContent = '⏳';
+      if (btnText) btnText.textContent = 'Sending...';
+
+      try {
+        const res = await fetch(`/api/linkedin/chats/${state.activeThreadId}/send`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message: text })
+        });
+
+        const data = await res.json();
+        if (data.success) {
+          if (input) input.value = '';
+          const draftBox = document.getElementById('chats-ai-draft-box');
+          if (draftBox) draftBox.classList.add('hidden');
+
+          showToast(`✓ Message sent to ${recipientName}!`, 'success');
+          // Reload thread messages
+          selectChatThread(state.activeThreadId, true);
+        } else {
+          showToast(`Error sending: ${data.error || 'Failed to dispatch'}`, 'error');
+        }
+      } catch (err) {
+        showToast(`Send failed: ${err.message}`, 'error');
+      } finally {
+        if (btn) btn.disabled = false;
+        if (icon) icon.textContent = '📤';
+        if (btnText) btnText.textContent = 'Send via LinkedIn';
+      }
+    }
+
+    function switchSessionModalTab(tab) {
+      const btnBrowser = document.getElementById('session-tab-btn-browser');
+      const btnManual = document.getElementById('session-tab-btn-manual');
+      const contentBrowser = document.getElementById('session-tab-content-browser');
+      const contentManual = document.getElementById('session-tab-content-manual');
+
+      if (tab === 'browser') {
+        if (btnBrowser) btnBrowser.className = 'flex-1 py-1.5 rounded-lg transition bg-white dark:bg-slate-900 text-blue-600 dark:text-sky-400 font-bold shadow-xs flex items-center justify-center space-x-1.5';
+        if (btnManual) btnManual.className = 'flex-1 py-1.5 rounded-lg transition text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white flex items-center justify-center space-x-1.5';
+        if (contentBrowser) contentBrowser.classList.remove('hidden');
+        if (contentManual) contentManual.classList.add('hidden');
+      } else {
+        if (btnBrowser) btnBrowser.className = 'flex-1 py-1.5 rounded-lg transition text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white flex items-center justify-center space-x-1.5';
+        if (btnManual) btnManual.className = 'flex-1 py-1.5 rounded-lg transition bg-white dark:bg-slate-900 text-blue-600 dark:text-sky-400 font-bold shadow-xs flex items-center justify-center space-x-1.5';
+        if (contentBrowser) contentBrowser.classList.add('hidden');
+        if (contentManual) contentManual.classList.remove('hidden');
+      }
+    }
+
+    let sessionWatcherTimer = null;
+
+    async function launchLinkedInBrowserLogin() {
+      const btn = document.getElementById('btn-launch-browser');
+      const icon = document.getElementById('launch-browser-icon');
+      const text = document.getElementById('launch-browser-text');
+      const watcherBox = document.getElementById('session-watcher-box');
+      const watcherText = document.getElementById('session-watcher-text');
+
+      if (btn) btn.disabled = true;
+      if (icon) icon.className = 'animate-spin inline-block';
+      if (text) text.textContent = 'Launching Chrome...';
+      if (watcherBox) watcherBox.classList.remove('hidden');
+
+      try {
+        const res = await fetch('/api/linkedin/launch-browser', { method: 'POST' });
+        const data = await res.json();
+
+        if (data.launched) {
+          showToast('✓ Chrome login window launched! Please log in.', 'info', 4000);
+          if (watcherText) watcherText.textContent = 'Chrome launched! Log in with your LinkedIn credentials...';
+        } else {
+          // Running on remote host
+          showToast(data.message || 'Run npm run login:linkedin in your Mac terminal', 'info', 5000);
+          if (watcherText) watcherText.textContent = 'Watcher active! Run `npm run login:linkedin` in your Mac terminal.';
+        }
+
+        // Start watcher polling
+        if (sessionWatcherTimer) clearInterval(sessionWatcherTimer);
+        let checks = 0;
+        sessionWatcherTimer = setInterval(async () => {
+          checks++;
+          const statusRes = await fetch('/api/linkedin/session');
+          const statusData = await statusRes.json();
+
+          if (statusData.authenticated) {
+            clearInterval(sessionWatcherTimer);
+            sessionWatcherTimer = null;
+            if (watcherText) watcherText.textContent = `✓ Logged in as ${statusData.candidate_name || 'LinkedIn User'}!`;
+            showToast(`✓ LinkedIn session connected! (${statusData.candidate_name || 'Connected'})`, 'success');
+            await testCurrentLinkedInSession();
+            await checkLinkedInSessionStatus();
+            setTimeout(() => {
+              closeLinkedInSessionModal();
+              syncLinkedInChats();
+            }, 1000);
+          } else if (checks > 120) { // 5 minutes timeout
+            clearInterval(sessionWatcherTimer);
+            sessionWatcherTimer = null;
+            if (watcherBox) watcherBox.classList.add('hidden');
+            if (btn) btn.disabled = false;
+            if (icon) icon.className = 'inline-block';
+            if (text) text.textContent = 'Open Chrome Login Window';
+          }
+        }, 2500);
+
+      } catch (err) {
+        showToast('Error: ' + err.message, 'error');
+        if (btn) btn.disabled = false;
+        if (icon) icon.className = 'inline-block';
+        if (text) text.textContent = 'Open Chrome Login Window';
+      }
+    }
+
+    function copyToClipboardText(str) {
+      if (navigator.clipboard) {
+        navigator.clipboard.writeText(str).then(() => showToast('Copied to clipboard!', 'success'));
+      } else {
+        showToast(str, 'info');
+      }
+    }
+
+    async function checkLinkedInSessionStatus() {
+      const statusText = document.getElementById('chats-mcp-status-text');
+      const statusPill = document.getElementById('chats-mcp-status-pill');
+      const statusDot = document.getElementById('chats-mcp-status-dot');
+      const banner = document.getElementById('chats-session-alert-banner');
+      const bannerMsg = document.getElementById('chats-session-alert-msg');
+
+      try {
+        const res = await fetch('/api/linkedin/session');
+        const data = await res.json();
+
+        if (data.authenticated) {
+          if (statusText) statusText.textContent = data.candidate_name ? `LinkedIn: ${data.candidate_name}` : 'LinkedIn Connected';
+          if (statusPill) statusPill.className = 'px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 flex items-center space-x-1.5 cursor-pointer shadow-sm';
+          if (statusDot) statusDot.className = 'w-2 h-2 rounded-full bg-emerald-500 animate-pulse';
+          if (banner) banner.classList.add('hidden');
+        } else {
+          if (statusText) statusText.textContent = 'Session Expired / Connect';
+          if (statusPill) statusPill.className = 'px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-300 dark:border-amber-700 flex items-center space-x-1.5 cursor-pointer shadow-sm';
+          if (statusDot) statusDot.className = 'w-2 h-2 rounded-full bg-amber-500';
+          if (banner) banner.classList.remove('hidden');
+          if (bannerMsg && data.reason) bannerMsg.textContent = data.reason;
+        }
+        return data;
+      } catch (err) {
+        if (statusText) statusText.textContent = 'Session Offline';
+        return null;
+      }
+    }
+
+    async function openLinkedInSessionModal() {
+      const modal = document.getElementById('linkedin-session-modal');
+      if (modal) modal.classList.remove('hidden');
+      await testCurrentLinkedInSession();
+    }
+
+    function closeLinkedInSessionModal() {
+      const modal = document.getElementById('linkedin-session-modal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    async function testCurrentLinkedInSession() {
+      const title = document.getElementById('session-modal-status-title');
+      const desc = document.getElementById('session-modal-status-desc');
+      const dot = document.getElementById('session-modal-status-dot');
+      const card = document.getElementById('session-modal-status-card');
+
+      if (title) title.textContent = 'Testing LinkedIn session validity...';
+      if (dot) dot.className = 'w-3 h-3 rounded-full bg-blue-500 animate-spin mt-0.5 shrink-0';
+
+      try {
+        const res = await fetch('/api/linkedin/session');
+        const data = await res.json();
+
+        if (data.authenticated) {
+          if (title) title.textContent = `Connected: ${data.candidate_name || 'Active LinkedIn User'}`;
+          if (desc) desc.textContent = `${data.candidate_headline || 'Professional'} • Valid session token verified with LinkedIn API.`;
+          if (dot) dot.className = 'w-3 h-3 rounded-full bg-emerald-500 mt-0.5 shrink-0';
+          if (card) card.className = 'p-3.5 rounded-xl border flex items-start space-x-3 bg-emerald-50/70 dark:bg-emerald-950/30 border-emerald-200 dark:border-emerald-800 text-xs text-emerald-900 dark:text-emerald-200';
+        } else {
+          if (title) title.textContent = data.status === 'missing' ? 'No Session Configured' : 'Session Expired or Revoked';
+          if (desc) desc.textContent = data.reason || 'Please paste your fresh li_at cookie from your browser to authenticate.';
+          if (dot) dot.className = 'w-3 h-3 rounded-full bg-red-500 mt-0.5 shrink-0';
+          if (card) card.className = 'p-3.5 rounded-xl border flex items-start space-x-3 bg-amber-50 dark:bg-amber-950/30 border-amber-200 dark:border-amber-800 text-xs text-amber-900 dark:text-amber-200';
+        }
+      } catch (err) {
+        if (title) title.textContent = 'Unable to reach backend session service';
+        if (desc) desc.textContent = err.message;
+        if (dot) dot.className = 'w-3 h-3 rounded-full bg-red-500 mt-0.5 shrink-0';
+      }
+    }
+
+    async function saveLinkedInSession() {
+      const liAtInput = document.getElementById('session-input-li-at');
+      const jsessionIdInput = document.getElementById('session-input-jsessionid');
+      const saveBtn = document.getElementById('btn-save-session');
+      const icon = document.getElementById('session-save-icon');
+      const msgBox = document.getElementById('session-feedback-msg');
+
+      const li_at = liAtInput?.value.trim();
+      const jsessionid = jsessionIdInput?.value.trim();
+
+      if (!li_at || li_at.length < 15) {
+        showToast('Please paste a valid li_at cookie string (starts with AQED...)', 'warning');
+        if (liAtInput) liAtInput.focus();
+        return;
+      }
+
+      if (saveBtn) saveBtn.disabled = true;
+      if (icon) icon.className = 'animate-spin inline-block';
+      if (msgBox) {
+        msgBox.className = 'p-2.5 rounded-lg text-xs font-medium bg-blue-50 text-blue-800 dark:bg-blue-950/40 dark:text-blue-200 block';
+        msgBox.textContent = 'Saving and validating LinkedIn session...';
+      }
+
+      try {
+        const res = await fetch('/api/linkedin/session', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ li_at, jsessionid }),
+        });
+        const data = await res.json();
+
+        if (data.authenticated) {
+          if (msgBox) {
+            msgBox.className = 'p-2.5 rounded-lg text-xs font-medium bg-emerald-50 text-emerald-800 dark:bg-emerald-950/40 dark:text-emerald-200 block';
+            msgBox.textContent = `✓ Successfully verified! Connected to ${data.candidate_name || 'LinkedIn'}.`;
+          }
+          showToast(`✓ LinkedIn session active (${data.candidate_name || 'Connected'})`, 'success');
+          await testCurrentLinkedInSession();
+          await checkLinkedInSessionStatus();
+          setTimeout(() => {
+            closeLinkedInSessionModal();
+            syncLinkedInChats();
+          }, 800);
+        } else {
+          if (msgBox) {
+            msgBox.className = 'p-2.5 rounded-lg text-xs font-medium bg-red-50 text-red-800 dark:bg-red-950/40 dark:text-red-200 block';
+            msgBox.textContent = `⚠️ LinkedIn rejected this cookie: ${data.reason || 'Verification failed'}`;
+          }
+          showToast('LinkedIn verification failed: Check cookie value', 'error');
+        }
+      } catch (err) {
+        if (msgBox) {
+          msgBox.className = 'p-2.5 rounded-lg text-xs font-medium bg-red-50 text-red-800 dark:bg-red-950/40 dark:text-red-200 block';
+          msgBox.textContent = `Network error: ${err.message}`;
+        }
+        showToast('Failed to save session: ' + err.message, 'error');
+      } finally {
+        if (saveBtn) saveBtn.disabled = false;
+        if (icon) icon.className = 'inline-block';
+      }
+    }
+
+    async function syncLinkedInChats() {
+      if (state.chatSyncInProgress) return;
+      state.chatSyncInProgress = true;
+
+      const icon = document.getElementById('chats-sync-icon');
+      const statusText = document.getElementById('chats-mcp-status-text');
+      const statusPill = document.getElementById('chats-mcp-status-pill');
+
+      if (icon) icon.classList.add('animate-spin');
+      if (statusText) statusText.textContent = 'Syncing LinkedIn...';
+
+      try {
+        const res = await fetch('/api/linkedin/chats/sync', { method: 'POST' });
+        const data = await res.json();
+
+        if (data.success) {
+          if (data.mcp_status === 'connected') {
+            if (statusText) statusText.textContent = 'LinkedIn MCP Connected';
+            if (statusPill) statusPill.className = 'px-2.5 py-1 rounded-full text-[11px] font-semibold bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 flex items-center space-x-1.5 shadow-sm';
+            showToast(`✓ Synced ${data.synced_count} conversations from LinkedIn`, 'success');
+          } else {
+            if (statusText) statusText.textContent = 'Session Expired';
+            if (statusPill) statusPill.className = 'px-2.5 py-1 rounded-full text-[11px] font-semibold bg-amber-50 dark:bg-amber-950/40 text-amber-700 dark:text-amber-300 border border-amber-300 dark:border-amber-700 flex items-center space-x-1.5 shadow-sm';
+            showToast(data.notice || 'LinkedIn session expired - Click Connect Session', 'warning', 4500);
+          }
+          await checkLinkedInSessionStatus();
+          await loadLinkedInChats();
+        }
+      } catch (err) {
+        showToast('Sync error: ' + err.message, 'error');
+      } finally {
+        state.chatSyncInProgress = false;
+        if (icon) icon.classList.remove('animate-spin');
+      }
+    }
+
+    function openNewChatModal() {
+      const modal = document.getElementById('new-chat-modal');
+      if (modal) modal.classList.remove('hidden');
+    }
+
+    function closeNewChatModal() {
+      const modal = document.getElementById('new-chat-modal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    async function submitNewChat() {
+      const name = document.getElementById('new-chat-name')?.value.trim();
+      const headline = document.getElementById('new-chat-headline')?.value.trim();
+      const company = document.getElementById('new-chat-company')?.value.trim();
+      const message = document.getElementById('new-chat-message')?.value.trim();
+
+      if (!name) {
+        showToast('Contact name is required', 'warning');
+        return;
+      }
+
+      const threadId = 'thread-custom-' + Date.now();
+      try {
+        const res = await fetch(`/api/linkedin/chats/${threadId}/send`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ message: message || 'Initiated conversation on LinkedIn' })
+        });
+        const data = await res.json();
+        if (data.success) {
+          closeNewChatModal();
+          showToast(`✓ Started conversation with ${name}!`, 'success');
+          state.activeThreadId = threadId;
+          await loadLinkedInChats();
+        }
+      } catch (err) {
+        showToast('Failed to create chat: ' + err.message, 'error');
+      }
+    }
+
     function onInMailModelChange(modelName) {
       state.inmailModel = modelName;
       const cleanName = formatAiModelName(modelName);
@@ -3601,7 +4657,7 @@
       currentFilter: 'SUITABLE',
       applicationsTabFilter: 'ALL',
       applicationsSearchQuery: '',
-      companyViewFilter: 'targets',
+      companyViewFilter: 'all',
       status: {},
       isTerminalOpen: false,
       expandedCards: new Set(),
@@ -3610,7 +4666,14 @@
       tablePage: 1,
       tablePageSize: 10,
       sortColumn: 'score',
-      sortDirection: 'desc'
+      sortDirection: 'desc',
+      chatThreads: [],
+      activeThreadId: null,
+      chatFilter: 'all',
+      chatSearchQuery: '',
+      chatTone: 'professional',
+      chatModel: null,
+      chatSyncInProgress: false
     };
 
     // Card Window Controls (Minimize & Dismiss)

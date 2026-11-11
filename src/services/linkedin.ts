@@ -440,6 +440,46 @@ export class LinkedInMcpClient {
   public async getEasyApplyForm(jobId: string): Promise<any> {
     return await this.callTool("get_easy_apply_form", { job_id: jobId });
   }
+
+  /**
+   * Fetch recent messaging conversations/inbox from LinkedIn via MCP.
+   */
+  public async getInbox(limit: number = 20): Promise<any> {
+    return await this.callTool("get_inbox", { limit });
+  }
+
+  /**
+   * Read a specific messaging conversation thread from LinkedIn via MCP.
+   */
+  public async getConversation(options: { threadId?: string; username?: string; maxMessages?: number }): Promise<any> {
+    const args: Record<string, unknown> = {};
+    if (options.threadId) args.thread_id = options.threadId;
+    if (options.username) args.linkedin_username = options.username;
+    if (options.maxMessages) args.max_messages = options.maxMessages;
+    return await this.callTool("get_conversation", args);
+  }
+
+  /**
+   * Reply inside an existing LinkedIn messaging thread (InMail or standard conversation).
+   */
+  public async replyToConversation(threadId: string, message: string, confirmSend: boolean = true): Promise<any> {
+    return await this.callTool("reply_to_conversation", {
+      thread_id: threadId,
+      message,
+      confirm_send: confirmSend,
+    });
+  }
+
+  /**
+   * Send a new message to a LinkedIn user via profile URL or username.
+   */
+  public async sendMessage(username: string, message: string, confirmSend: boolean = true): Promise<any> {
+    return await this.callTool("send_message", {
+      linkedin_username: username,
+      message,
+      confirm_send: confirmSend,
+    });
+  }
 }
 
 /**

@@ -7,6 +7,8 @@ import { AIService } from "../services/ai.js";
 import { LinkedInMcpClient, extractLinkedInJobId } from "../services/linkedin.js";
 import { TrackerService, getTrackerForProfile } from "../services/tracker.js";
 import { getCandidateProfile } from "../services/profile.js";
+import { chatService } from "../services/chat.js";
+import { linkedInSessionManager } from "../services/linkedinSession.js";
 import { SprintOrchestrator } from "../agent/orchestrator.js";
 import { getActiveUserProfile, loadMultiUserConfig, setActiveProfile, updateUserProfile, addTagsToProfile } from "../configLoader.js";
 import { extractResumeText } from "../services/resumeParser.js";
@@ -1144,6 +1146,171 @@ app.post("/api/recruiter/triage", async (req, res) => {
   }
 });
 
+// ==========================================
+// LinkedIn Chats & Messaging API (#chats)
+// ==========================================
+
+// Get LinkedIn Authentication & Session Status
+app.get("/api/linkedin/session", async (req, res) => {
+  try {
+    const status = await linkedInSessionManager.testSession();
+    res.json({
+      success: true,
+      ...status,
+    });
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Update LinkedIn Session credentials (li_at, JSESSIONID)
+app.post("/api/linkedin/session", async (req, res) => {
+  try {
+    const { li_at, jsessionid } = req.body || {};
+    if (!li_at || typeof li_at !== "string" || li_at.trim().length < 15) {
+      return res.status(400).json({ error: "Valid li_at cookie is required (typically starts with AQED...)" });
+    }
+
+    const result = await linkedInSessionManager.saveSession(li_at, jsessionid);
+    res.json({
+      success: true,
+      ...result,
+    });
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Launch desktop browser for auto-capture if running locally on macOS
+app.post("/api/linkedin/launch-browser", (req, res) => {
+  try {
+    if (process.platform === "darwin") {
+      import("node:child_process").then(({ spawn }) => {
+        const child = spawn("node", ["scripts/linkedin-login.mjs"], {
+          detached: true,
+          stdio: "ignore",
+          env: { ...process.env, DASHBOARD_URL: `http://localhost:${CONFIG.PORT}` },
+        });
+        child.unref();
+        res.json({ success: true, launched: true, message: "Chrome login window launched on your desktop!" });
+      });
+    } else {
+      res.json({
+        success: false,
+        is_remote: true,
+        message: "Server is running on remote host 10.0.0.132. Run 'npm run login:linkedin' in your local Mac terminal to open Chrome and auto-sync.",
+      });
+    }
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Get all LinkedIn chat threads
+app.get("/api/linkedin/chats", (req, res) => {
+  try {
+    const filter = (req.query.filter as any) || "all";
+    const q = req.query.q as string;
+    const threads = chatService.getThreads(filter, q);
+    const unreadCount = chatService.getThreads("unread").length;
+    res.json({
+      success: true,
+      threads,
+      total_count: threads.length,
+      unread_count: unreadCount,
+    });
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Get specific LinkedIn chat thread and mark as read
+app.get("/api/linkedin/chats/:threadId", (req, res) => {
+  try {
+    const { threadId } = req.params;
+    const thread = chatService.getThread(threadId, true);
+    if (!thread) {
+      return res.status(404).json({ error: `Thread ${threadId} not found` });
+    }
+    res.json({ success: true, thread });
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Sync latest inbox threads from LinkedIn MCP
+app.post("/api/linkedin/chats/sync", async (req, res) => {
+  try {
+    const syncRes = await chatService.syncWithLinkedInMcp(linkedinClient);
+    res.json({
+      success: true,
+      ...syncRes,
+    });
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Generate AI response draft for a LinkedIn chat thread
+app.post("/api/linkedin/chats/:threadId/ai-draft", async (req, res) => {
+  try {
+    const { threadId } = req.params;
+    const { tone, custom_instruction, model } = req.body || {};
+
+    const thread = chatService.getThread(threadId, false);
+    if (!thread) {
+      return res.status(404).json({ error: `Thread ${threadId} not found` });
+    }
+
+    const profile = getCandidateProfile();
+    let activeUser = null;
+    try {
+      activeUser = getActiveUserProfile();
+    } catch {}
+
+    const draft = await aiService.generateChatReply({
+      threadHistory: thread.messages,
+      candidateProfile: profile,
+      preferences: activeUser?.preferences,
+      tone: tone || "professional",
+      customInstruction: custom_instruction,
+      modelOverride: model,
+    });
+
+    res.json(draft);
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+// Send a reply to a LinkedIn chat thread
+app.post("/api/linkedin/chats/:threadId/send", async (req, res) => {
+  try {
+    const { threadId } = req.params;
+    const { message } = req.body || {};
+
+    if (!message || typeof message !== "string" || !message.trim()) {
+      return res.status(400).json({ error: "Message text is required" });
+    }
+
+    let activeUser = null;
+    try {
+      activeUser = getActiveUserProfile();
+    } catch {}
+    const candidateName = activeUser?.user_metadata?.full_name || "Jose Adrian Ruiz Diaz";
+
+    const sendRes = await chatService.sendReply(threadId, message.trim(), candidateName, linkedinClient);
+    res.json({
+      success: true,
+      message: sendRes.message,
+      mcp_sent: sendRes.mcp_sent,
+      mcp_error: sendRes.error,
+    });
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 // Record recruiter reply / outreach interaction
 app.post("/api/jobs/:id/recruiter-reply", (req, res) => {
   try {
@@ -1365,28 +1532,7 @@ app.post("/api/companies/clean", (req: any, res) => {
   }
 });
 
-// Authenticate session / login
-app.post("/api/auth/login", (req, res) => {
-  try {
-    const { username, password } = req.body || {};
-    if (!username || !password) {
-      return res.status(400).json({ error: "Username and password are required" });
-    }
-    const active = getActiveUserProfile();
-    res.json({
-      success: true,
-      user: {
-        username,
-        full_name: active.user_metadata?.full_name || "Jose Adrian Ruiz Diaz",
-        email: active.user_metadata?.email || "adrian_ruiz@hotmail.com",
-        location: active.user_metadata?.location || "Rochester Hills, MI 48307",
-      },
-      token: "jwt_" + Buffer.from(username + ":" + Date.now()).toString("base64").slice(0, 32),
-    });
-  } catch (err: any) {
-    res.status(500).json({ error: err.message });
-  }
-});
+
 
 // Password recovery / reset
 app.post("/api/auth/reset-password", (req, res) => {

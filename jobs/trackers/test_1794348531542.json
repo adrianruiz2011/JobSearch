@@ -1,0 +1,15 @@
+{
+  "version": "1.0",
+  "last_updated": "2026-11-10T22:08:51.572Z",
+  "stats": {
+    "total_discovered": 0,
+    "evaluated": 0,
+    "suitable": 0,
+    "applied": 0,
+    "rejected": 0,
+    "skipped": 0,
+    "today_applied_count": 0,
+    "today_date": "2026-11-10"
+  },
+  "jobs": []
+}

@@ -8,6 +8,8 @@ import {
   MissingTagMetric,
   RecruiterTriageResult,
   UserPreferences,
+  AIChatTone,
+  AIChatDraftResponse,
 } from "../types.js";
 
 interface ChatMessage {
@@ -481,6 +483,99 @@ Respond ONLY with valid JSON in this exact structure:
         extracted_company: "Recruiter",
         draft_response: "Thank you for connecting. I am available for senior MES solutions consulting opportunities in Detroit Metro or Remote.",
         analyzed_at: new Date().toISOString(),
+      };
+    }
+  }
+
+  /**
+   * Generates a context-aware AI reply for a LinkedIn conversation thread.
+   */
+  public async generateChatReply(options: {
+    threadHistory: Array<{ sender_name: string; is_from_candidate: boolean; text: string; timestamp?: string }>;
+    candidateProfile: CandidateProfile;
+    preferences?: UserPreferences;
+    tone?: AIChatTone;
+    customInstruction?: string;
+    modelOverride?: string;
+  }): Promise<AIChatDraftResponse> {
+    const {
+      threadHistory,
+      candidateProfile,
+      preferences,
+      tone = "professional",
+      customInstruction = "",
+      modelOverride,
+    } = options;
+
+    const candidate = candidateProfile.candidate;
+    const historyFormatted = threadHistory
+      .slice(-10) // Focus on last 10 exchanges
+      .map((m) => `[${m.is_from_candidate ? candidate.name : m.sender_name || "Recruiter"}]: ${m.text}`)
+      .join("\n\n");
+
+    const sponsorshipNote = (preferences?.visa_sponsorship || preferences?.requires_sponsorship)
+      ? "Note: Candidate benefits from visa sponsorship (TN / H-1B) if required by the employer."
+      : "";
+
+    const toneInstructions: Record<AIChatTone, string> = {
+      professional: "Balanced, executive, and concise. Express interest, briefly emphasize relevant MES leadership / integration experience, and suggest discussing further.",
+      high_interest: "High enthusiasm and ready to move fast. Explicitly request the full Job Description / scope of work and propose 2-3 times for a brief 15-minute introductory call.",
+      compensation: "Polite yet direct compensation inquiry. Inquire regarding the target base salary range or hourly C2C / W2 billing rate before scheduling next steps.",
+      confirm_location: "Location and work model verification. Confirm if the role is 100% Remote or Hybrid within Detroit Metro (Rochester Hills, MI area), clarifying non-relocation outside Michigan.",
+      decline: "Courteous, relationship-preserving decline. Graciously decline this specific role while welcoming future connections for Senior MES Architecture or Lead Consultant opportunities in Michigan or Remote."
+    };
+
+    const prompt = `
+You are an executive talent agent drafting a high-converting LinkedIn message reply on behalf of:
+Candidate: ${candidate.name} (${candidate.title}, 16+ years of manufacturing execution systems experience, based in Rochester Hills, MI 48307).
+Core Platforms: Siemens SIMATIC IT / Opcenter, GE Proficy Plant Applications, Rockwell FactoryTalk, Kepware OPC UA, SAP ERP integrations.
+Target Roles: Senior MES Consultant, Lead MES Engineer, MES Architect, Manufacturing Systems Lead.
+Target Locations: 100% Remote or Hybrid within Detroit Metro (MI). Non-relocation out of state.
+${sponsorshipNote}
+
+SELECTED REPLY GOAL & TONE: "${tone.toUpperCase()}"
+Guidance: ${toneInstructions[tone]}
+
+${customInstruction ? `USER'S CUSTOM GUIDANCE / OVERRIDE:\n"${customInstruction}"\n` : ""}
+
+LINKEDIN CONVERSATION HISTORY:
+${historyFormatted || "[No prior messages - Initial outreach response]"}
+
+Draft a concise, natural, professional LinkedIn message. Keep it under 150 words. Do NOT include placeholder brackets like [Your Name] or [Phone] — use "${candidate.name}".
+
+Respond ONLY with valid JSON in this exact structure:
+{
+  "draft_reply": "Hi Sarah, thank you for reaching out...",
+  "intent_summary": "Summary of what recruiter is offering/asking",
+  "rationale": "Why this response works best for candidate objectives"
+}
+`;
+
+    const modelToUse = modelOverride || this.getModel();
+    const raw = await this.callChat([
+      { role: "system", content: "You are an expert executive talent agent. Always respond with valid JSON." },
+      { role: "user", content: prompt }
+    ], 0.3, modelToUse);
+
+    try {
+      const cleaned = raw.replace(/^```json\s*/m, "").replace(/\s*```$/m, "").trim();
+      const parsed = JSON.parse(cleaned);
+      return {
+        success: true,
+        draft_reply: parsed.draft_reply || `Hi, thank you for connecting. I am very interested in learning more about this MES role. Could you please share the job description? Best, ${candidate.name}`,
+        tone,
+        model_used: modelToUse,
+        intent_summary: parsed.intent_summary || "Recruiter inquiry regarding MES role",
+        rationale: parsed.rationale || "Direct professional acknowledgment aligned with candidate profile",
+      };
+    } catch {
+      return {
+        success: true,
+        draft_reply: `Hi, thank you for reaching out regarding this opportunity. With over 16 years leading MES and industrial automation architectures across Michigan, I would be interested in reviewing the job description. Please feel free to send it over. Best regards, ${candidate.name}`,
+        tone,
+        model_used: modelToUse,
+        intent_summary: "Inbound recruiter outreach",
+        rationale: "Default executive fallback response",
       };
     }
   }

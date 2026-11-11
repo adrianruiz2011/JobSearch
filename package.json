@@ -10,6 +10,7 @@
     "dev:ui": "tsx src/ui/server.ts",
     "mcp": "tsx src/mcp/server.ts",
     "sprint": "tsx src/cli/run-sprint.ts",
+    "login:linkedin": "node scripts/linkedin-login.mjs",
     "test": "tsx --test test/**/*.test.ts"
   },
   "repository": {

@@ -328,5 +328,60 @@ export interface OptimizedResumeData {
   certifications: string[];
 }
 
+// ==========================================
+// LinkedIn Chat & Messaging Types (#chats)
+// ==========================================
+
+export interface LinkedInChatMessage {
+  id: string;
+  sender_name: string;
+  sender_headline?: string;
+  sender_avatar?: string;
+  is_from_candidate: boolean;
+  text: string;
+  timestamp: string;
+  status?: "sent" | "delivered" | "read" | "failed";
+}
+
+export interface LinkedInChatThread {
+  thread_id: string;
+  participant_name: string;
+  participant_headline: string;
+  participant_company?: string;
+  participant_avatar?: string;
+  participant_profile_url?: string;
+  last_message: string;
+  last_message_at: string;
+  unread: boolean;
+  is_inmail: boolean;
+  messages: LinkedInChatMessage[];
+  ai_suggested_reply?: string;
+  ai_suggested_intent?: string;
+}
+
+export type AIChatTone =
+  | "professional"
+  | "high_interest"
+  | "compensation"
+  | "confirm_location"
+  | "decline";
+
+export interface AIChatDraftRequest {
+  thread_id: string;
+  tone?: AIChatTone;
+  custom_instruction?: string;
+  model?: string;
+}
+
+export interface AIChatDraftResponse {
+  success: boolean;
+  draft_reply: string;
+  tone: AIChatTone;
+  model_used: string;
+  intent_summary?: string;
+  rationale?: string;
+}
+
+
 
 
