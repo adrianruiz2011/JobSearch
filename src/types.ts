@@ -21,6 +21,8 @@ export interface CandidateProfile {
     daily_application_limit: number;
     requires_sponsorship?: boolean;
     visa_sponsorship?: boolean;
+    nationwide_us?: boolean;
+    open_to_relocation?: boolean;
   };
   skills: {
     mes_platforms: string[];
@@ -193,6 +195,8 @@ export interface UserPreferences {
   work_models?: Array<"remote" | "hybrid" | "on-site" | string>;
   requires_sponsorship?: boolean;
   visa_sponsorship?: boolean;
+  nationwide_us?: boolean;
+  open_to_relocation?: boolean;
   location_radius_miles?: number;
   target_zip?: string;
   target_city_state?: string;

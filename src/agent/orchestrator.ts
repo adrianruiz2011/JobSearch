@@ -22,7 +22,8 @@ export function isLocationCompliant(
     title?: string;
     description?: string;
   },
-  strictRemoteOnly: boolean = false
+  strictRemoteOnly: boolean = false,
+  options?: { isNationwideUS?: boolean; localTarget?: string }
 ): { compliant: boolean; reason?: string } {
   const loc = (job.location || "").toLowerCase().trim();
   const workplace = (job.workplace_type || "").toLowerCase().trim();
@@ -50,22 +51,44 @@ export function isLocationCompliant(
   if (strictRemoteOnly) {
     return {
       compliant: false,
-      reason: `Location "${job.location || "Unspecified"}" (${job.workplace_type || "Hybrid/On-site"}) is not remote. Remote-Only sprint phase requires 100% Remote roles.`,
+      reason: `Location "${job.location || "Unspecified"}" (${job.workplace_type || "Hybrid/On-site"}) is not remote. Remote sprint phase requires 100% Remote roles.`,
     };
   }
 
-  // 2. If it is Hybrid or On-site, it MUST be located in Michigan
-  const isMichigan =
-    /\b(mi|michigan)\b/i.test(loc) ||
+  // 2. Nationwide USA: open to any location in USA with visa sponsorship
+  if (options?.isNationwideUS) {
+    const isInternational =
+      /\b(argentina|brazil|mexico|spain|españa|uk|united kingdom|london|ireland|dublin|singapore|taiwan|india|china|japan|australia|germany|france|canada|netherlands|poland|italy)\b/i.test(loc) ||
+      /\b(argentina|spain|ireland|singapore|taiwan|australia)\b/i.test(desc);
+
+    if (isInternational) {
+      return {
+        compliant: false,
+        reason: `Location "${job.location || "Unspecified"}" is outside the United States. Candidate requires US-based opportunities.`,
+      };
+    }
+    return { compliant: true };
+  }
+
+  // 3. Local Target Matching (Target city/state or Michigan)
+  const target = (options?.localTarget || "Detroit, MI").toLowerCase();
+  const targetParts = target.split(",").map((s) => s.trim().toLowerCase());
+  const targetCity = targetParts[0] || "detroit";
+  const targetState = targetParts[1] || "mi";
+
+  const isTargetCompliant =
+    loc.includes(targetCity) ||
+    loc.includes(targetState) ||
+    (/\b(mi|michigan)\b/i.test(loc) && target.includes("mi")) ||
     /\b(detroit|auburn hills|rochester hills|troy|dearborn|ann arbor|grand rapids|warren|sterling heights|livonia|farmington hills|southfield|novi|plymouth|pontiac|flint|lansing|kalamazoo|birmingham|bloomfield|canton|clinton township|shelby township|macomb)\b/i.test(loc);
 
-  if (isMichigan) {
+  if (isTargetCompliant) {
     return { compliant: true };
   }
 
   return {
     compliant: false,
-    reason: `Location "${job.location || "Unspecified"}" (${job.workplace_type || "Hybrid/On-site"}) violates geographic constraint. Candidate strictly requires 100% Remote OR roles located in Michigan.`,
+    reason: `Location "${job.location || "Unspecified"}" (${job.workplace_type || "Hybrid/On-site"}) violates geographic constraint. Candidate requires roles located in ${options?.localTarget || "Michigan"} or 100% Remote.`,
   };
 }
 
@@ -167,19 +190,40 @@ export class SprintOrchestrator {
       ? activeUser.job_search_tags
       : profile.search_criteria.keywords;
 
-    const keywords = options.keywords || loadedSearchTags;
-    
-    // Multi-Phase Execution Strategy:
-    // Phase 1: Local Michigan (Detroit Metro / Nearby within radius)
-    // Phase 2: Remote-Only (100% Remote, executed strictly AFTER local Michigan search completes)
     const prefs = activeUser?.preferences;
-    const localTarget = prefs?.target_city_state || (prefs?.target_zip ? `${prefs.target_zip}` : "Detroit, MI");
+    const hasVisaReq = Boolean(prefs?.visa_sponsorship || prefs?.requires_sponsorship);
+    const isNationwideUS = Boolean(
+      prefs?.nationwide_us ||
+      prefs?.target_city_state === "United States" ||
+      profile.work_preferences?.nationwide_us ||
+      (hasVisaReq && (!prefs?.work_models || prefs?.work_models.length === 0 || !prefs?.target_city_state || prefs?.target_city_state === "United States"))
+    );
+
+    const baseKeywords = options.keywords || loadedSearchTags;
+    const keywords: string[] = [];
+    for (const kw of baseKeywords) {
+      if (hasVisaReq && !kw.toLowerCase().includes("sponsorship")) {
+        const sponsorKw = `${kw} sponsorship`;
+        if (!keywords.includes(sponsorKw)) keywords.push(sponsorKw);
+      }
+      if (!keywords.includes(kw)) keywords.push(kw);
+    }
+
+    const localTarget = isNationwideUS
+      ? "United States"
+      : prefs?.target_city_state || (prefs?.target_zip ? `${prefs.target_zip}` : "Detroit, MI");
+
+    const rawWorkModels = prefs?.work_models;
+    const hasSpecifiedModels = Array.isArray(rawWorkModels) && rawWorkModels.length > 0;
+    
     const wantsRemote = Boolean(
       prefs?.remote_only ||
-      prefs?.work_models?.includes("remote") ||
-      !prefs
+      (hasSpecifiedModels ? rawWorkModels.includes("remote") : true)
     );
-    const wantsLocal = !prefs?.remote_only;
+    const wantsLocal = Boolean(
+      !prefs?.remote_only &&
+      (isNationwideUS || (hasSpecifiedModels ? (rawWorkModels.includes("hybrid") || rawWorkModels.includes("on-site")) : true))
+    );
 
     interface SprintPhase {
       name: string;
@@ -196,11 +240,22 @@ export class SprintOrchestrator {
           isRemoteOnly: loc.toLowerCase() === "remote",
         });
       }
+    } else if (isNationwideUS) {
+      phases.push({
+        name: "Phase 1: Nationwide USA (Any Location in US with Visa Sponsorship)",
+        location: "United States",
+        isRemoteOnly: false,
+      });
+      phases.push({
+        name: "Phase 2: US Remote Only (100% Remote with Visa Sponsorship)",
+        location: "Remote",
+        isRemoteOnly: true,
+      });
     } else {
-      // Phase 1: Local Michigan first
+      // Phase 1: Local first
       if (wantsLocal) {
         phases.push({
-          name: `Phase 1: Local Michigan & Nearby (${localTarget})`,
+          name: `Phase 1: Local & Nearby (${localTarget})`,
           location: localTarget,
           isRemoteOnly: false,
         });
@@ -245,10 +300,17 @@ export class SprintOrchestrator {
     this.log(`⏱️ Timeframe Filter: Past ${timeframeDays} Days (${timeframeDays === 7 ? "Default" : timeframeDays === 30 ? "Expanded / New Candidates" : "Extended"})`);
     if (activeUser) {
       this.log(`📎 Resume: ${activeUser.resume_path} (${activeUser.resume_exists ? "Verified on disk" : "Pending upload"})`);
-      const prefSummary = prefs?.remote_only
+      let prefSummary = isNationwideUS
+        ? "Nationwide USA Target (Any Location in US & Remote with Visa Sponsorship)"
+        : prefs?.remote_only
         ? "100% Remote Only"
-        : `Phase 1: Local Michigan (${prefs?.target_city_state || "Detroit, MI"}) ➔ Phase 2: Remote Follow-Up`;
+        : (wantsLocal && wantsRemote)
+        ? `Phase 1: Local (${localTarget}) ➔ Phase 2: Remote Follow-Up`
+        : wantsRemote
+        ? "100% Remote Only"
+        : `Local Only (${localTarget})`;
       this.log(`⚙️ Search Preferences: ${prefSummary}`);
+      this.log(`🛂 Work Authorization: ${hasVisaReq ? "Visa Sponsorship REQUIRED (Targeting roles across USA offering visa sponsorship)" : "Standard / No Sponsorship Required"}`);
     }
     this.log(`🎯 Active Search Tags: ${keywords.join(" | ")}`);
     this.log(`📍 Execution Order: ${phases.map((p) => p.name).join(" ➔ ")} (Quota: up to ${maxJobsPerPhase} evaluated jobs per phase)`);
@@ -329,6 +391,17 @@ export class SprintOrchestrator {
   ) {
     const prefs = activeUser?.preferences;
     const profileKey = activeUser?.profile_key || "primary_user";
+    const hasVisaReq = Boolean(prefs?.visa_sponsorship || prefs?.requires_sponsorship);
+    const isNationwideUS = Boolean(
+      prefs?.nationwide_us ||
+      prefs?.target_city_state === "United States" ||
+      profile.work_preferences?.nationwide_us ||
+      (hasVisaReq && (!prefs?.work_models || prefs?.work_models.length === 0 || !prefs?.target_city_state || prefs?.target_city_state === "United States"))
+    );
+    const localTarget = isNationwideUS
+      ? "United States"
+      : prefs?.target_city_state || (prefs?.target_zip ? `${prefs.target_zip}` : "Detroit, MI");
+
     let totalProcessed = 0;
     let totalSuitable = 0;
     let totalFiltered = 0;
@@ -350,7 +423,7 @@ export class SprintOrchestrator {
 
       this.log(`\n============================================================`);
       this.log(`🚀 [${phase.name}] Starting Phase ${phaseNum}/${totalPhases}`);
-      this.log(`📍 Location Target: "${phase.location}" | Filter Mode: ${phase.isRemoteOnly ? "Strictly 100% Remote" : "Michigan On-Site / Hybrid / Local"}`);
+      this.log(`📍 Location Target: "${phase.location}" | Filter Mode: ${phase.isRemoteOnly ? "Strictly 100% US Remote" : (isNationwideUS ? "Nationwide USA (Any Location in US with Visa Sponsorship)" : `${localTarget} On-Site / Hybrid / Local`)}`);
       this.log(`🎯 Quota: up to ${maxJobsPerPhase} evaluated jobs for this phase`);
       this.log(`============================================================\n`);
 
@@ -359,7 +432,7 @@ export class SprintOrchestrator {
         if (phaseProcessed >= maxJobsPerPhase) break;
         if (totalMaxJobs && totalProcessed >= totalMaxJobs) break;
 
-        const phaseTag = phase.isRemoteOnly ? "Remote" : "Local MI";
+        const phaseTag = phase.isRemoteOnly ? "Remote" : (isNationwideUS ? "USA Wide" : "Local");
         this.activeSprint!.current_keyword = `${kw} [${phaseTag}]`;
         this.log(`🔍 [${phaseTag}] Searching LinkedIn for "${kw}" in "${phase.location}" (past ${timeframeDays} days)...`);
 
@@ -383,15 +456,12 @@ export class SprintOrchestrator {
             }
 
             // Remote Phase Fast Pre-Filter:
-            // If in Remote-Only phase, skip roles whose raw metadata is explicitly on-site outside Michigan
             if (phase.isRemoteOnly) {
               const rawWorkplace = (item.workplace_type || "").toLowerCase().trim();
               const rawLoc = (item.location || "").toLowerCase().trim();
               const isStrictlyOnsite =
                 rawWorkplace === "on-site" &&
-                !rawLoc.includes("remote") &&
-                !rawLoc.includes("mi") &&
-                !rawLoc.includes("michigan");
+                !rawLoc.includes("remote");
 
               if (isStrictlyOnsite) {
                 this.log(`⏩ [Fast-Skip Remote] ${item.title || "Job"} at ${item.company || "Company"} (${item.location}) is on-site. Skipping detail fetch.`);
@@ -483,10 +553,10 @@ export class SprintOrchestrator {
 
             if (this.isStopped()) break;
 
-            // Strict Location Constraint Check: Must be 100% Remote (if remote phase) OR in Michigan
-            const locCheck = isLocationCompliant(details, phase.isRemoteOnly);
+            // Strict Location Constraint Check: Remote, Nationwide US, or Local
+            const locCheck = isLocationCompliant(details, phase.isRemoteOnly, { isNationwideUS, localTarget });
             if (!locCheck.compliant) {
-              const filterLabel = phase.isRemoteOnly ? "non-Remote job in Remote Phase" : "non-Michigan / non-Remote job";
+              const filterLabel = phase.isRemoteOnly ? "non-Remote job in Remote Phase" : (isNationwideUS ? "non-US job" : "geographic-mismatch job");
               this.log(`🚫 Filtering out ${filterLabel}: "${details.title}" at "${details.company}" (${details.location}, ${details.workplace_type || "Hybrid/On-site"})`);
               const filteredJob: TrackedJob = {
                 job_id: jobId,

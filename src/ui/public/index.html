@@ -1858,15 +1858,39 @@
                   <input type="checkbox" id="pref-model-onsite" onchange="updateDynamicConstraintPreview()" class="rounded bg-white dark:bg-slate-800 border-slate-300 dark:border-slate-700 text-emerald-500 focus:ring-0">
                   <span class="text-slate-800 dark:text-slate-200 font-medium">On-Site</span>
                 </label>
-                <label class="flex items-center space-x-2 px-3 py-1.5 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-slate-300 dark:hover:border-slate-700 cursor-pointer shadow-sm" title="Target jobs that can provide or support visa sponsorship (reject roles explicitly barring sponsorship)">
-                  <input type="checkbox" id="pref-sponsorship" onchange="updateDynamicConstraintPreview()" class="rounded bg-white dark:bg-slate-800 border-slate-300 dark:border-slate-700 text-emerald-500 focus:ring-0">
-                  <span class="text-slate-800 dark:text-slate-200 font-medium">🛂 Visa Sponsorship</span>
-                </label>
               </div>
               <label class="flex items-center space-x-2 mt-2 pt-1">
                 <input type="checkbox" id="pref-remote-only" onchange="toggleRemoteOnly(this.checked)" class="rounded bg-white dark:bg-slate-800 border-slate-300 dark:border-slate-700 text-emerald-500 focus:ring-0">
                 <span class="text-slate-600 dark:text-slate-300 font-medium">Strict Remote Only (Ignore local metro radius)</span>
               </label>
+
+              <!-- Dedicated Work Authorization / Visa Sponsorship Card -->
+              <div class="p-3 rounded-xl bg-purple-50 dark:bg-purple-950/30 border border-purple-200 dark:border-purple-800/40 mt-3 space-y-2">
+                <label class="flex items-start space-x-2.5 cursor-pointer">
+                  <input type="checkbox" id="pref-sponsorship" onchange="updateDynamicConstraintPreview()" class="mt-0.5 rounded w-4 h-4 text-purple-600 focus:ring-purple-500 border-purple-300 dark:border-purple-700 bg-white dark:bg-slate-900">
+                  <div class="space-y-0.5">
+                    <span class="font-bold text-xs text-purple-900 dark:text-purple-200 flex items-center gap-1.5">
+                      <span>🛂</span> Require Visa Sponsorship Support (H-1B, TN, Green Card)
+                    </span>
+                    <p class="text-[11px] text-purple-700 dark:text-purple-400 leading-relaxed">
+                      AI gate will strictly reject roles stating "no sponsorship", "without sponsorship", or requiring US Citizenship without visa support.
+                    </p>
+                  </div>
+                </label>
+                <div class="pt-2 border-t border-purple-200/70 dark:border-purple-800/50">
+                  <label class="flex items-start space-x-2.5 cursor-pointer">
+                    <input type="checkbox" id="pref-nationwide" onchange="updateDynamicConstraintPreview()" class="mt-0.5 rounded w-4 h-4 text-purple-600 focus:ring-purple-500 border-purple-300 dark:border-purple-700 bg-white dark:bg-slate-900">
+                    <div class="space-y-0.5">
+                      <span class="font-bold text-xs text-purple-900 dark:text-purple-200 flex items-center gap-1">
+                        <span>🇺🇸</span> Open to Any Location in USA (Nationwide Sponsorship Target)
+                      </span>
+                      <p class="text-[11px] text-purple-700 dark:text-purple-400 leading-relaxed">
+                        Target roles anywhere in the United States (all 50 states + US Remote) that offer visa sponsorship, rather than restricting only to local Michigan.
+                      </p>
+                    </div>
+                  </label>
+                </div>
+              </div>
             </div>
 
             <!-- Target Location & Proximity -->
@@ -1889,6 +1913,8 @@
                   <label class="block text-slate-600 dark:text-slate-400 mb-1">Metro / City Target:</label>
                   <input type="text" id="pref-city" list="us-cities-list" oninput="updateDynamicConstraintPreview()" placeholder="e.g. Detroit, MI" class="w-full bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 rounded-lg px-3 py-1.5 text-slate-900 dark:text-white text-xs font-medium focus:outline-none focus:border-emerald-500 shadow-sm">
                   <datalist id="us-cities-list">
+                    <option value="United States (Nationwide)">
+                    <option value="United States">
                     <option value="Atlanta, GA">
                     <option value="Austin, TX">
                     <option value="Baltimore, MD">
@@ -6621,15 +6647,22 @@
 
         // Populate Preferences
         const prefs = p.preferences || {};
-        const models = Array.isArray(prefs.work_models) ? prefs.work_models.map(m => m.toLowerCase()) : ['remote', 'hybrid'];
+        const hasExplicitModels = Array.isArray(prefs.work_models);
+        const models = hasExplicitModels ? prefs.work_models.map(m => m.toLowerCase()) : ['remote', 'hybrid'];
         document.getElementById('pref-model-remote').checked = models.includes('remote');
         document.getElementById('pref-model-hybrid').checked = models.includes('hybrid');
         document.getElementById('pref-model-onsite').checked = models.includes('on-site');
-        document.getElementById('pref-sponsorship').checked = Boolean(prefs.visa_sponsorship ?? prefs.requires_sponsorship);
+        const hasVisaSponsor = Boolean(prefs.visa_sponsorship ?? prefs.requires_sponsorship);
+        document.getElementById('pref-sponsorship').checked = hasVisaSponsor;
+        document.getElementById('pref-nationwide').checked = Boolean(
+          prefs.nationwide_us ||
+          prefs.target_city_state === 'United States' ||
+          (hasVisaSponsor && (models.length === 0 || prefs.target_city_state === 'United States'))
+        );
         document.getElementById('pref-remote-only').checked = Boolean(prefs.remote_only);
 
         document.getElementById('pref-zip').value = prefs.target_zip || '48307';
-        document.getElementById('pref-city').value = prefs.target_city_state || 'Detroit, MI';
+        document.getElementById('pref-city').value = prefs.target_city_state || (document.getElementById('pref-nationwide').checked ? 'United States' : 'Detroit, MI');
         document.getElementById('pref-radius').value = prefs.location_radius_miles || 30;
         if (document.getElementById('pref-ai-model')) {
           document.getElementById('pref-ai-model').value = prefs.ai_model || 'qwen3.5:9b';
@@ -6661,26 +6694,37 @@
       const isRemoteOnly = document.getElementById('pref-remote-only').checked;
       const isHybrid = document.getElementById('pref-model-hybrid').checked;
       const isOnsite = document.getElementById('pref-model-onsite').checked;
-      const requiresSponsorship = document.getElementById('pref-sponsorship')?.checked;
+      const isRemote = document.getElementById('pref-model-remote').checked;
+      const requiresSponsorship = Boolean(document.getElementById('pref-sponsorship')?.checked);
       const zip = document.getElementById('pref-zip').value.trim() || '48307';
-      const city = document.getElementById('pref-city').value.trim() || 'Detroit, MI';
+      const cityRaw = (document.getElementById('pref-city').value || '').trim();
+      const isNationwide = Boolean(
+        document.getElementById('pref-nationwide')?.checked ||
+        cityRaw.toLowerCase().includes('united states') ||
+        (requiresSponsorship && !isRemote && !isHybrid && !isOnsite)
+      );
+      const city = cityRaw || (isNationwide ? 'United States' : 'Detroit, MI');
       const radius = document.getElementById('pref-radius').value.trim() || '30';
 
       const scopeEl = document.getElementById('preview-search-scope');
       const ruleEl = document.getElementById('preview-strict-rule');
 
       const sponsorshipNote = requiresSponsorship
-        ? ' | 🛂 Visa Sponsorship: Job can provide visa sponsorship (reject postings barring sponsorship or mandating US Citizenship without sponsorship).'
+        ? ' | 🛂 Visa Sponsorship: REQUIRED (AI gate strictly rejects roles explicitly barring sponsorship or mandating US Citizenship without visa support).'
         : '';
 
-      if (isRemoteOnly) {
+      if (isNationwide) {
+        scopeEl.textContent = '🎯 Search Queries: "United States" (Nationwide USA & US Remote with Visa Sponsorship)';
+        ruleEl.textContent = `🛡️ Strict AI Rule: Seeking visa sponsorship across ANY location in USA (all 50 US States, Remote, Hybrid, On-site with relocation). Accept all US locations; reject non-US roles.${sponsorshipNote}`;
+      } else if (isRemoteOnly) {
         scopeEl.textContent = '🎯 Search Queries: "Remote" postings only';
         ruleEl.textContent = `🛡️ Strict AI Rule: Candidate requires 100% Remote. Reject any on-site/hybrid presence (score ≤ 3/10).${sponsorshipNote}`;
       } else {
-        const locations = ['Remote'];
+        const locations = [];
+        if (isRemote) locations.push('Remote');
         if (isHybrid || isOnsite) locations.push(city || zip);
-        scopeEl.textContent = `🎯 Search Queries: ${locations.join(' + ')}`;
-        ruleEl.textContent = `🛡️ Strict AI Rule: Candidate is based in ${zip}. Must be 100% Remote OR Hybrid within a ${radius}-mile radius of ${zip} (${city}). Reject on-site outside this radius (score ≤ 3/10).${sponsorshipNote}`;
+        scopeEl.textContent = `🎯 Search Queries: ${locations.length > 0 ? locations.join(' + ') : 'National / Unrestricted'}`;
+        ruleEl.textContent = `🛡️ Strict AI Rule: Candidate is based in ${zip}. Allowed models: ${[isRemote && 'Remote', isHybrid && 'Hybrid', isOnsite && 'On-site'].filter(Boolean).join(', ') || 'Any'}. Radius: ${radius} miles.${sponsorshipNote}`;
       }
     }
 
@@ -6867,10 +6911,16 @@
       statusMsg.textContent = 'Saving preferences...';
       statusMsg.className = 'text-xs text-sky-400 font-medium';
 
-      const workModels = [];
+      let workModels = [];
       if (document.getElementById('pref-model-remote').checked) workModels.push('remote');
       if (document.getElementById('pref-model-hybrid').checked) workModels.push('hybrid');
       if (document.getElementById('pref-model-onsite').checked) workModels.push('on-site');
+
+      const requiresSponsorship = Boolean(document.getElementById('pref-sponsorship')?.checked);
+      const isNationwide = Boolean(
+        document.getElementById('pref-nationwide')?.checked ||
+        (requiresSponsorship && workModels.length === 0)
+      );
 
       const updates = {
         user_metadata: {
@@ -6882,10 +6932,11 @@
         preferences: {
           remote_only: document.getElementById('pref-remote-only').checked,
           work_models: workModels,
-          requires_sponsorship: Boolean(document.getElementById('pref-sponsorship')?.checked),
-          visa_sponsorship: Boolean(document.getElementById('pref-sponsorship')?.checked),
+          requires_sponsorship: requiresSponsorship,
+          visa_sponsorship: requiresSponsorship,
+          nationwide_us: isNationwide,
           target_zip: document.getElementById('pref-zip').value.trim() || '48307',
-          target_city_state: document.getElementById('pref-city').value.trim() || 'Detroit, MI',
+          target_city_state: isNationwide ? 'United States' : (document.getElementById('pref-city').value.trim() || 'Detroit, MI'),
           location_radius_miles: parseInt(document.getElementById('pref-radius').value, 10) || 30,
           ai_model: document.getElementById('pref-ai-model')?.value || 'qwen3.5:9b',
         },

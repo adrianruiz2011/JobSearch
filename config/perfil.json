@@ -20,12 +20,12 @@
       "preferences": {
         "remote_only": false,
         "target_state": "MI",
-        "work_models": [
-          "remote",
-          "hybrid"
-        ],
+        "work_models": [],
+        "visa_sponsorship": true,
+        "requires_sponsorship": true,
+        "nationwide_us": true,
         "target_zip": "48307",
-        "target_city_state": "Detroit, MI",
+        "target_city_state": "United States",
         "location_radius_miles": 30,
         "daily_application_limit": 20,
         "company_blacklist": [

@@ -237,17 +237,19 @@ export class LinkedInMcpClient {
     }
 
     const seconds = (timeframeDays || 7) * 86400;
-    const isRemoteSearch = location?.toLowerCase().includes("remote") || location?.toLowerCase() === "united states";
+    const isRemoteOnly = location?.toLowerCase() === "remote";
+    const searchLoc = isRemoteOnly ? "United States" : (location || "United States");
+    const isRemoteSearch = isRemoteOnly || searchLoc.toLowerCase().includes("remote") || searchLoc.toLowerCase() === "united states";
     const args: Record<string, unknown> = {
       keywords,
       timeframe: `${timeframeDays || 7}d`,
       f_TPR: `r${seconds}`,
       date_posted: (timeframeDays || 7) <= 1 ? "past-24h" : (timeframeDays || 7) <= 7 ? "past-week" : "past-month",
     };
-    if (isRemoteSearch) {
+    if (isRemoteOnly) {
       args.f_WT = "2";
     }
-    if (location) args.location = location;
+    args.location = searchLoc;
 
     try {
       const res = await this.callTool("search_jobs", args);
@@ -275,9 +277,11 @@ export class LinkedInMcpClient {
   public async searchJobsFallback(keywords: string, location?: string, timeframeDays: number = 7): Promise<any[]> {
     try {
       const params = new URLSearchParams({ keywords });
-      if (location) params.append("location", location);
-      const isRemoteSearch = location?.toLowerCase().includes("remote") || location?.toLowerCase() === "united states";
-      if (isRemoteSearch) {
+      const isRemoteOnly = location?.toLowerCase() === "remote";
+      const searchLoc = isRemoteOnly ? "United States" : (location || "United States");
+      const isRemoteSearch = isRemoteOnly || searchLoc.toLowerCase().includes("remote");
+      params.append("location", searchLoc);
+      if (isRemoteOnly) {
         params.append("f_WT", "2");
       }
       if (timeframeDays) {

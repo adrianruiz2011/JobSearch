@@ -110,14 +110,33 @@ export class AIService {
       (profile.work_preferences?.visa_sponsorship ?? profile.work_preferences?.requires_sponsorship)
     );
 
+    const isNationwideUS = Boolean(
+      preferences?.nationwide_us ||
+      preferences?.target_city_state === "United States" ||
+      profile.work_preferences?.nationwide_us ||
+      (sponsorshipRequired && (!preferences?.work_models || preferences?.work_models.length === 0 || !preferences?.target_city_state || preferences?.target_city_state === "United States"))
+    );
+
     let sponsorshipConstraint = "";
     let sponsorshipCriteria = "";
     if (sponsorshipRequired) {
-      sponsorshipConstraint = `3. Visa Sponsorship: The job MUST be open to or able to provide visa sponsorship (e.g. H-1B, TN, Green Card sponsorship). If the job description explicitly prohibits or denies visa sponsorship (such as "Must be authorized to work in the United States without current or future sponsorship", "No visa sponsorship available", "We cannot sponsor", "No C2C or sponsorship", "US Citizens or Green Card holders only", "Must possess active security clearance with US citizenship required"), you MUST REJECT this position (matches_constraints MUST be false, score MUST NOT exceed 3.0, and status MUST be "REJECTED"). If the posting states visa sponsorship is provided/supported or does not prohibit it, this constraint is satisfied.`;
-      sponsorshipCriteria = `AND 3) Visa Sponsorship: Job can provide visa sponsorship (if the job description explicitly bars visa sponsorship or mandates US citizenship without sponsorship, matches_constraints MUST be false, score MUST NOT exceed 3.0, and status MUST be "REJECTED").`;
+      sponsorshipConstraint = `3. Visa Sponsorship: The candidate STRICTLY REQUIRES visa sponsorship support (H-1B, TN, or Green Card). The job posting MUST have an explicit, affirmative relationship with visa or immigration sponsorship (e.g. stating "visa sponsorship is available", "immigration sponsorship may be available / considered", "willing to sponsor", "open to H-1B / TN", "sponsorship provided"). If the job description explicitly prohibits visa sponsorship (such as "Must be authorized to work in the United States without current or future sponsorship", "No visa sponsorship available", "We cannot sponsor", "No C2C or sponsorship", "US Citizens or Green Card holders only", "Must possess active security clearance with US citizenship required") OR if the job description has NO mention, relation, or discussion of visa/immigration sponsorship whatsoever, you MUST REJECT this position (matches_constraints MUST be false, score MUST NOT exceed 3.0, and status MUST be "REJECTED"). Only mark matches_constraints as true if the posting provides an affirmative indication that visa or immigration sponsorship is offered or supported.`;
+      sponsorshipCriteria = `AND 3) Visa Sponsorship: Job posting must explicitly confirm or indicate visa / immigration sponsorship availability (if the job description has no relation to sponsorship, is silent on sponsorship, or explicitly denies visa sponsorship, matches_constraints MUST be false, score MUST NOT exceed 3.0, and status MUST be "REJECTED").`;
     } else {
       sponsorshipConstraint = `3. Visa Sponsorship: Not required. Candidate does not require visa sponsorship; do NOT reject or penalize this job based on visa sponsorship or citizenship requirements.`;
     }
+
+    const locationConstraintDesc = isNationwideUS
+      ? "Candidate is open to positions at ANY location in the United States (all 50 US States, Remote, Hybrid, or On-site with relocation/sponsorship). Roles MUST be located in the United States. Reject any position located outside the USA."
+      : profile.work_preferences.strict_location_constraint;
+
+    const locationCriteriaDesc = isNationwideUS
+      ? "1) Job is located in the United States (any US state / nationwide, 100% Remote, Hybrid, or On-site)"
+      : `1) Job is 100% Remote, OR 2) Job is located in ${preferences?.target_city_state || "Michigan"} metropolitan area`;
+
+    const locationRejectionNote = isNationwideUS
+      ? "If the position is located outside the United States (e.g. Europe, Asia, Latin America)"
+      : "If the position is on-site or hybrid in any other state outside the target location";
 
     const prompt = `
 You are the AI Hiring & Alignment Assessor for:
@@ -131,7 +150,7 @@ Enterprise: ${profile.skills.enterprise_integration.join(", ")}
 Databases: ${profile.skills.databases_and_tools.join(", ")}
 
 STRICT CANDIDATE HARD CONSTRAINTS:
-1. Work Model / Location: ${profile.work_preferences.strict_location_constraint}
+1. Work Model / Location: ${locationConstraintDesc}
 2. Title Blacklist: Reject if job title contains any of: ${profile.search_criteria.title_blacklist.join(", ")}
 ${sponsorshipConstraint ? sponsorshipConstraint + "\n" : ""}
 JOB TO EVALUATE:
@@ -147,7 +166,7 @@ ${job.description.slice(0, 4000)}
 
 EVALUATION CRITERIA:
 - score: Float from 1.0 to 10.0 representing technical and seniority match.
-- matches_constraints: Boolean. True ONLY if: 1) Job is 100% Remote, OR 2) Job is located in Michigan (Detroit metro, Rochester Hills, Auburn Hills, Troy, Southfield, etc.) AND title is not blacklisted ${sponsorshipCriteria}. If the position is on-site or hybrid in ANY OTHER STATE outside Michigan (e.g. OH, CA, FL, VT, TX, IL, WA, etc.) ${sponsorshipRequired ? "OR if the job explicitly denies visa sponsorship" : ""}, matches_constraints MUST be false, score MUST NOT exceed 3.0, and status MUST be "REJECTED".
+- matches_constraints: Boolean. True ONLY if: ${locationCriteriaDesc} AND title is not blacklisted ${sponsorshipCriteria}. ${locationRejectionNote} ${sponsorshipRequired ? "OR if the job description has no relation to visa sponsorship or explicitly denies visa sponsorship" : ""}, matches_constraints MUST be false, score MUST NOT exceed 3.0, and status MUST be "REJECTED".
 - salary: String or null. If salary, compensation, or hourly pay rate is mentioned in the job description (e.g. "$120,000 - $140,000 / yr", "$65 - $80 / hr", "$150k - $175k", "$130k+", "Competitive"), extract it concisely. If none is mentioned, return null.
 - fit_summary: 2-3 sentences explaining the assessment.
 - pros: List of 3-5 specific matching skills or experiences.
