@@ -535,7 +535,7 @@
           </div>
           <div class="bg-slate-50 dark:bg-slate-950 p-3 rounded-lg border border-slate-200 dark:border-slate-800">
             <span class="text-slate-400 uppercase text-[10px] font-bold block">🎯 PRIORITY TARGETS</span>
-            <span id="kpi-comp-tracked" class="text-xl font-bold text-blue-600 dark:text-sky-400 font-mono">11</span>
+            <span id="kpi-comp-tracked" class="text-xl font-bold text-blue-600 dark:text-sky-400 font-mono">0</span>
           </div>
           <div class="bg-slate-50 dark:bg-slate-950 p-3 rounded-lg border border-slate-200 dark:border-slate-800">
             <span class="text-slate-400 uppercase text-[10px] font-bold block">DISCOVERED IN JOBS</span>
@@ -559,7 +559,7 @@
             <button type="button" id="btn-comp-targets" onclick="setCompanyViewFilter('targets')" class="px-3.5 py-1.5 rounded-lg text-xs font-semibold transition flex items-center space-x-1.5 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 border border-slate-200 dark:border-slate-700">
               <span>🎯</span>
               <span>Priority Targets</span>
-              <span id="badge-comp-targets-count" class="ml-1 px-1.5 py-0.2 rounded-full text-[10px] bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300 font-mono">11</span>
+              <span id="badge-comp-targets-count" class="ml-1 px-1.5 py-0.2 rounded-full text-[10px] bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-300 font-mono">0</span>
             </button>
           </div>
 
@@ -2735,9 +2735,12 @@
     }
 
     async function cleanCompanies() {
-      if (!confirm(`🧹 Clean Non-Favorite Companies?\n\n• Companies marked as Favorites (⭐) and jobs marked as favorites will be PRESERVED.\n• All non-favorite companies and their matching opportunities will be removed from your database.\n\nDo you want to proceed?`)) {
-        return;
-      }
+      const favCompanies = (state.status?.active_profile?.preferences?.favorite_companies || []);
+      const favCount = favCompanies.length;
+      const confirmMsg = favCount > 0
+        ? `🧹 Clean Non-Favorite Companies?\n\n• Your ${favCount} favorite company(ies) (⭐) will be PRESERVED.\n• All non-favorite companies and their matching opportunities will be removed from your database.\n\nDo you want to proceed?`
+        : `🧹 Clean All Companies?\n\n• No companies are marked as favorites (⭐).\n• All companies and associated opportunities will be removed from your database so you can start clean.\n\nDo you want to proceed?`;
+      if (!confirm(confirmMsg)) return;
 
       try {
         const res = await fetch('/api/companies/clean', {
@@ -2747,10 +2750,17 @@
         const data = await res.json();
         if (data.success) {
           showToast(`🧹 Clean completed: Removed ${data.removed_companies} companies (${data.removed_jobs} jobs). Preserved ${data.protected_companies_count} favorite companies.`, 'success', 4000);
-          await fetchStatus();
-          await fetchJobs();
+          if (state.status?.active_profile?.preferences) {
+            state.status.active_profile.preferences.priority_targets = data.priority_targets || [];
+          }
+          const remainingNorm = (data.remaining_companies || []).map(c => c.toLowerCase().trim());
+          state.jobs = (state.jobs || []).filter(j => remainingNorm.includes((j.company || '').toLowerCase().trim()));
           renderFullCompaniesPage();
           renderTargetCompanies();
+          renderJobs();
+          renderApplicationsPage();
+          await fetchStatus();
+          await fetchJobs();
         } else {
           showToast(data.error || 'Failed to clean companies', 'error');
         }
@@ -2778,10 +2788,9 @@
     function renderFullCompaniesPage() {
       const container = document.getElementById('page-companies-grid');
       if (!container) return;
-      const targets = state.status?.active_profile?.preferences?.priority_targets || [
-        "Deloitte", "Capgemini", "Accenture", "EY", "Rockwell Automation",
-        "Siemens", "General Motors", "Ford", "Stellantis", "Panasonic Energy", "North Point Technology"
-      ];
+      const targets = Array.isArray(state.status?.active_profile?.preferences?.priority_targets)
+        ? state.status.active_profile.preferences.priority_targets
+        : [];
 
       // Aggregate all unique companies from state.jobs
       const allDiscoveredMap = new Map();
@@ -5106,17 +5115,16 @@
     function renderTargetCompanies() {
       const container = document.getElementById('target-companies-grid');
       if (!container) return;
-      const targets = state.status?.active_profile?.preferences?.priority_targets || [
-        "Deloitte", "Capgemini", "Accenture", "EY", "Rockwell Automation",
-        "Siemens", "General Motors", "Ford", "Stellantis", "Panasonic Energy", "North Point Technology"
-      ];
+      const targets = Array.isArray(state.status?.active_profile?.preferences?.priority_targets)
+        ? state.status.active_profile.preferences.priority_targets
+        : [];
 
       // Calculate total unique companies (targets + jobs)
       const allCompaniesSet = new Set(targets.map(t => t.toLowerCase().trim()));
       (state.jobs || []).forEach(j => {
         if (j.company) allCompaniesSet.add(j.company.toLowerCase().trim());
       });
-      const totalCompaniesCount = allCompaniesSet.size || targets.length;
+      const totalCompaniesCount = allCompaniesSet.size;
 
       const kpiComp = document.getElementById('stat-kpi-companies');
       if (kpiComp) kpiComp.textContent = totalCompaniesCount;
@@ -5365,7 +5373,7 @@
       jobs.forEach(j => {
         if (j.company) allCompaniesSet.add(j.company.toLowerCase().trim());
       });
-      const targetsCount = allCompaniesSet.size || targetsList.length || 11;
+      const targetsCount = allCompaniesSet.size;
       const interviews = jobs.filter(j => j.application_stage === 'Interview' || (j.notes && j.notes.toLowerCase().includes('interview'))).length;
 
       const quotaPct = Math.min(100, Math.round((todayCount / limit) * 100));
@@ -5384,7 +5392,7 @@
 
       setVal('cp-companies-val', targetsCount);
       setVal('cp-companies-sub', 'OEMs & Tier-1 Tier');
-      setWidth('cp-companies-bar', 100);
+      setWidth('cp-companies-bar', targetsCount > 0 ? 100 : 0);
 
       setVal('cp-suitable-val', suitable);
       setVal('cp-suitable-sub', `${matchPct}% AI Gate Pass Rate`);
@@ -5405,7 +5413,7 @@
 
       setVal('lp-companies-val', targetsCount);
       setVal('lp-companies-sub', 'OEMs & Leaders');
-      setWidth('lp-companies-bar', 100);
+      setWidth('lp-companies-bar', targetsCount > 0 ? 100 : 0);
 
       setVal('lp-suitable-val', suitable);
       setVal('lp-suitable-sub', `${matchPct}% Gate Pass Rate`);
@@ -6182,16 +6190,27 @@
     }
 
     async function clearMatchedJobsUI() {
+      const totalJobs = (state.jobs || []).length;
+      if (totalJobs === 0) {
+        showToast('Board is already clean (0 jobs)', 'info');
+        return;
+      }
       const favCount = (state.jobs || []).filter(j => Boolean(j.is_favorite)).length;
-      const confirmMsg = favCount > 0
-        ? `Clean all matched and filtered results? Your ${favCount} starred favorite(s) ⭐ will NOT be deleted.`
-        : 'Clean all matched and filtered results from the board? (Tip: Star ⭐ any job to protect it from deletion)';
+      const appliedCount = (state.jobs || []).filter(j => j.status === 'APPLIED').length;
+
+      const confirmMsg = `🧹 Clean all jobs & applications?\n\n• Removing ${totalJobs} jobs (${appliedCount} application(s), ${favCount} favorite(s))\n• This will clear all jobs, applications, and discovered opportunities across all pages so you can run a fresh sprint test.\n\nDo you want to proceed?`;
       if (!confirm(confirmMsg)) return;
+
       try {
-        const res = await fetch('/api/jobs/clear-matched', { method: 'POST' });
+        const res = await fetch('/api/jobs/clear-all', { method: 'POST' });
         const data = await res.json();
         if (data.success) {
-          showToast(`🧹 Results cleaned. ${favCount > 0 ? favCount + ' starred favorites protected.' : ''}`, 'success', 3000);
+          showToast(`🧹 All jobs and applications cleared (${data.removed_count || 0} removed)`, 'success', 3000);
+          state.jobs = [];
+          renderJobs();
+          renderApplicationsPage();
+          renderFullCompaniesPage();
+          renderTargetCompanies();
           await fetchStatus();
           await fetchJobs();
         }

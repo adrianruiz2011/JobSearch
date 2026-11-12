@@ -201,5 +201,25 @@ This document serves as the permanent, single source of truth for all architectu
 * **Regression Prevention Rule**:
   Do not conflate search query job titles (`job_search_tags`) with resume keywords. Keep job search tags dedicated strictly to job titles/roles used for LinkedIn querying.
 
+---
+
+### ERR-009: Clean Functionality Persistence Across All Pages & Zombie Job Resurrection Loop
+* **Symptom & Trigger**:
+  After clicking clean on jobs or companies, jobs, applications, and companies were reappearing after page reload, background polling, or server restart. Under "Current Progress", "11 TARGET COMPANIES" was displayed with a 100% blue bar even when the top card showed 0 companies.
+* **Root Cause Analysis**:
+  1. `getTrackerPathForProfile(profileKey)` in `src/services/tracker.ts` had a legacy migration loop that read `CONFIG.TRACKER_PATH` (`jobs/tracker.json`) and compared it to `primary_user.json`. Whenever `primary_user.json` was cleaned to 0 jobs, the code thought the 11 legacy jobs in `tracker.json` were "missing" and resurrected all 11 jobs into `primary_user.json`.
+  2. The frontend Clean Jobs button was calling `/api/jobs/clear-matched`, which explicitly protected applied jobs (`if (j.status === "APPLIED") return true;`), preventing the applied job at FORTNA from being cleared during test sprints.
+  3. In `src/ui/public/index.html`, `targetsCount` in `updateCurrentProgressUI` had a fallback `allCompaniesSet.size || targetsList.length || 11;`. When `allCompaniesSet.size` was 0, it fell back to `11` and forced a 100% progress bar.
+  4. Non-favorite companies with applied jobs were protected from deletion in `cleanCompanies`, preventing a total clean state.
+* **Exact Fix & Files Changed**:
+  - `src/services/tracker.ts`: Removed the legacy migration loop in `getTrackerPathForProfile()`; synchronized `saveData()` to write to both `primary_user.json` and `tracker.json`; updated `cleanCompanies()` to only protect favorited companies or jobs with `is_favorite: true`; implemented `clearAllJobs()` to wipe all jobs and reset all statistics to 0.
+  - `src/ui/server.ts`: Updated `/api/companies/clean` to clean priority targets down to only protected favorites and return `priority_targets` and `remaining_companies`; registered `/api/jobs/clear-all` to wipe all jobs and applications.
+  - `src/ui/public/index.html`: Updated `clearMatchedJobsUI()` to call `/api/jobs/clear-all` with clear confirmation dialog; removed `|| 11` fallback and set progress bars to 0% when target count is 0.
+  - `jobs/tracker.json`: Reset legacy tracker file to 0 jobs.
+  - `docs/FIXES_AND_ERRORS_LOG.md`: Documented incident and root cause.
+* **Regression Prevention Rule**:
+  Never maintain a secondary file synchronization loop that unshifts "missing" records back into a profile tracker. When a user requests a clean operation (`clear-all` or `clean-companies`), all state stores (profile tracker, legacy tracker, and in-memory caches) must be wiped synchronously and persist across reloads and server restarts.
+
+
 
 

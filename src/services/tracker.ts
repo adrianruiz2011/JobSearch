@@ -52,6 +52,15 @@ export class TrackerService {
     data.last_updated = new Date().toISOString();
     this.recalculateStats(data);
     fs.writeFileSync(this.filePath, JSON.stringify(data, null, 2), "utf8");
+
+    // Keep legacy tracker.json in sync if modifying primary_user
+    if (this.filePath.endsWith("primary_user.json") && fs.existsSync(CONFIG.TRACKER_PATH)) {
+      try {
+        fs.writeFileSync(CONFIG.TRACKER_PATH, JSON.stringify(data, null, 2), "utf8");
+      } catch (err: any) {
+        console.warn(`[TrackerService] Failed to sync ${CONFIG.TRACKER_PATH}:`, err.message);
+      }
+    }
   }
 
   public getJob(jobId: string): TrackedJob | undefined {
@@ -181,9 +190,6 @@ export class TrackerService {
       // 2. If job itself is favorited, protect it
       if (preserveFavorites && j.is_favorite) return true;
 
-      // 3. Keep applied jobs
-      if (j.status === "APPLIED") return true;
-
       return false;
     });
 
@@ -214,40 +220,13 @@ export function getTrackerPathForProfile(profileKey: string = "primary_user"): s
 
   const profileTrackerPath = path.join(dir, `${profileKey}.json`);
 
-  // Migration & Sync: If primary_user tracker exists or legacy tracker.json exists, ensure all jobs are synced
+  // One-time Initial Migration: Only if profile tracker does NOT exist yet, copy from legacy tracker.json
   if (profileKey === "primary_user" && fs.existsSync(CONFIG.TRACKER_PATH)) {
     if (!fs.existsSync(profileTrackerPath)) {
       try {
         fs.copyFileSync(CONFIG.TRACKER_PATH, profileTrackerPath);
       } catch (err: any) {
         console.warn(`[TrackerService] Failed to copy master tracker to ${profileTrackerPath}:`, err.message);
-      }
-    } else {
-      try {
-        const masterRaw = fs.readFileSync(CONFIG.TRACKER_PATH, "utf8");
-        const userRaw = fs.readFileSync(profileTrackerPath, "utf8");
-        const masterData = JSON.parse(masterRaw) as TrackerData;
-        const userData = JSON.parse(userRaw) as TrackerData;
-        let modified = false;
-        for (const job of masterData.jobs || []) {
-          const idx = userData.jobs.findIndex((j) => j.job_id === job.job_id);
-          if (idx < 0) {
-            userData.jobs.unshift(job);
-            modified = true;
-          } else {
-            // If user copy is missing evaluation or status was not suitable, update from master
-            if (job.status === "SUITABLE" && userData.jobs[idx].status !== "SUITABLE" && userData.jobs[idx].status !== "APPLIED") {
-              userData.jobs[idx] = { ...userData.jobs[idx], ...job };
-              modified = true;
-            }
-          }
-        }
-        if (modified) {
-          const service = new TrackerService(profileTrackerPath);
-          service.saveData(userData);
-        }
-      } catch (err: any) {
-        console.warn(`[TrackerService] Failed to sync master tracker into ${profileTrackerPath}:`, err.message);
       }
     }
   }

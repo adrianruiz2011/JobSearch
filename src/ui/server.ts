@@ -1522,10 +1522,10 @@ app.post("/api/companies/clean", (req: any, res) => {
       ? (active.preferences.favorite_companies as string[])
       : [];
 
-    // Also protect companies that have favorited jobs or applied jobs in tracker
+    // Also protect companies that have favorited jobs in tracker
     const tracker = getTracker(req);
     const data = tracker.getData();
-    const favJobCompanies = data.jobs.filter((j) => j.is_favorite || j.status === "APPLIED").map((j) => j.company).filter(Boolean);
+    const favJobCompanies = data.jobs.filter((j) => j.is_favorite).map((j) => j.company).filter(Boolean);
     const protectedCompanies = Array.from(new Set([...currentFavs, ...favJobCompanies]));
 
     // Clean from tracker
@@ -1556,6 +1556,8 @@ app.post("/api/companies/clean", (req: any, res) => {
       remaining_jobs: result.remaining_jobs,
       remaining_companies_count: remainingCompanies.length,
       protected_companies_count: protectedCompanies.length,
+      priority_targets: updatedTargets,
+      remaining_companies: remainingCompanies,
     });
   } catch (err: any) {
     res.status(500).json({ error: err.message });
