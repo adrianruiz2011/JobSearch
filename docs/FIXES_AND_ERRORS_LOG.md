@@ -153,3 +153,4 @@ This document serves as the permanent, single source of truth for all architectu
   - `src/ui/public/index.html`
 * **Regression Prevention Rule**:
   External authenticated APIs must always surface clear connection state banners and validate session cookie freshness.
+
