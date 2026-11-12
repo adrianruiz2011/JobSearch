@@ -37,19 +37,8 @@
           "Teksystems",
           "Aerotek"
         ],
-        "priority_targets": [
-          "Deloitte",
-          "Capgemini",
-          "Accenture",
-          "EY",
-          "Rockwell Automation",
-          "Siemens",
-          "General Motors",
-          "Ford",
-          "Stellantis",
-          "Panasonic Energy",
-          "North Point Technology"
-        ]
+        "priority_targets": [],
+        "favorite_companies": []
       },
       "role": "admin",
       "auth": {
