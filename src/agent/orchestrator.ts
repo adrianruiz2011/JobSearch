@@ -7,6 +7,7 @@ import { getActiveUserProfile } from "../configLoader.js";
 import {
   SprintProgress,
   SprintOptions,
+  QueuedSprint,
   TrackedJob,
   JobDetails,
   ActiveUserProfile,
@@ -101,6 +102,7 @@ export class SprintOrchestrator {
   private abortController: AbortController | null = null;
   private isStopRequested: boolean = false;
   private customTrackerInjected: boolean = false;
+  private sprintQueue: QueuedSprint[] = [];
 
   constructor(
     aiService = new AIService(),
@@ -117,6 +119,109 @@ export class SprintOrchestrator {
       this.tracker = new TrackerService();
     }
     this.resumeEngine = resumeEngine;
+  }
+
+  public isSprintRunning(): boolean {
+    return Boolean(this.activeSprint && this.activeSprint.status === "running");
+  }
+
+  public getQueue(): QueuedSprint[] {
+    return [...this.sprintQueue];
+  }
+
+  public clearQueue(): { removed_count: number } {
+    const count = this.sprintQueue.length;
+    this.sprintQueue = [];
+    this.log(`🧹 Sprint queue cleared (${count} items removed).`);
+    return { removed_count: count };
+  }
+
+  public removeFromQueue(id: string): boolean {
+    const idx = this.sprintQueue.findIndex((q) => q.id === id);
+    if (idx >= 0) {
+      const removed = this.sprintQueue.splice(idx, 1)[0];
+      this.log(`🗑️ Removed ${removed.source.toUpperCase()} sprint (${removed.id}) from queue.`);
+      return true;
+    }
+    return false;
+  }
+
+  public enqueueSprint(
+    options: SprintOptions = {},
+    source: "cron" | "manual" = "manual"
+  ): { queued: boolean; queuePosition: number; item: QueuedSprint; message: string } {
+    const profileKey = options.profileKey || "primary_user";
+
+    // Deduplication for cron sprints
+    if (source === "cron") {
+      const existing = this.sprintQueue.find((q) => q.source === "cron" && q.profileKey === profileKey);
+      if (existing) {
+        const queuePosition = this.sprintQueue.indexOf(existing) + 1;
+        return {
+          queued: true,
+          queuePosition,
+          item: existing,
+          message: `Scheduled 8-hour cron sprint is already queued at position #${queuePosition}.`,
+        };
+      }
+    }
+
+    const item: QueuedSprint = {
+      id: `queue_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
+      source,
+      profileKey,
+      options,
+      enqueued_at: new Date().toISOString(),
+    };
+
+    this.sprintQueue.push(item);
+    const queuePosition = this.sprintQueue.length;
+    this.log(`📥 [Queue] Enqueued ${source.toUpperCase()} sprint for "${profileKey}" (Position #${queuePosition} in queue).`);
+
+    return {
+      queued: true,
+      queuePosition,
+      item,
+      message: `Sprint added to queue (Position #${queuePosition}). It will run automatically once the running sprint finishes.`,
+    };
+  }
+
+  public scheduleQueueCheck(delayMs: number = 1500): void {
+    setTimeout(() => {
+      this.triggerNextQueuedSprint().catch((err) => {
+        console.error("[SprintOrchestrator] Error processing next queued sprint:", err);
+      });
+    }, delayMs);
+  }
+
+  public async triggerNextQueuedSprint(): Promise<void> {
+    if (this.sprintQueue.length === 0) {
+      return;
+    }
+    if (this.isSprintRunning()) {
+      return;
+    }
+
+    const nextItem = this.sprintQueue.shift();
+    if (!nextItem) return;
+
+    this.log(`\n============================================================`);
+    this.log(`🔄 [Queue Manager] Executing queued ${nextItem.source.toUpperCase()} sprint for profile "${nextItem.profileKey}"... (${this.sprintQueue.length} remaining in queue)`);
+    this.log(`============================================================\n`);
+
+    this.isStopRequested = false;
+    this.abortController = null;
+
+    try {
+      await this.startSprint({
+        ...nextItem.options,
+        profileKey: nextItem.profileKey,
+        clearLogs: false,
+      });
+    } catch (err: any) {
+      this.log(`❌ [Queue Manager] Failed to start queued sprint: ${err.message}`);
+      this.scheduleQueueCheck(2000);
+    }
   }
 
   public isStopped(): boolean {
@@ -316,20 +421,27 @@ export class SprintOrchestrator {
     this.log(`📍 Execution Order: ${phases.map((p) => p.name).join(" ➔ ")} (Quota: up to ${maxJobsPerPhase} evaluated jobs per phase)`);
 
     // Run asynchronously
-    this.runSprintLoop(keywords, phases, maxJobsPerPhase, timeframeDays, profile, activeUser, options.totalMaxJobs).catch((err) => {
-      this.log(`❌ Sprint encountered error: ${err.message}`);
-      if (this.activeSprint) {
-        this.activeSprint.status = "error";
-        this.activeSprint.error = err.message;
-        this.activeSprint.completed_at = new Date().toISOString();
-      }
-    });
+    this.runSprintLoop(keywords, phases, maxJobsPerPhase, timeframeDays, profile, activeUser, options.totalMaxJobs)
+      .catch((err) => {
+        this.log(`❌ Sprint encountered error: ${err.message}`);
+        if (this.activeSprint) {
+          this.activeSprint.status = "error";
+          this.activeSprint.error = err.message;
+          this.activeSprint.completed_at = new Date().toISOString();
+        }
+      })
+      .finally(() => {
+        this.scheduleQueueCheck();
+      });
 
     return this.activeSprint;
   }
 
-  public stopSprint(): void {
+  public stopSprint(clearQueue: boolean = false): void {
     this.isStopRequested = true;
+    if (clearQueue) {
+      this.clearQueue();
+    }
     if (this.abortController) {
       try {
         this.abortController.abort();

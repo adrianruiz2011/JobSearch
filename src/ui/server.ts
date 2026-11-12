@@ -10,6 +10,7 @@ import { getCandidateProfile } from "../services/profile.js";
 import { chatService } from "../services/chat.js";
 import { linkedInSessionManager } from "../services/linkedinSession.js";
 import { SprintOrchestrator } from "../agent/orchestrator.js";
+import { SchedulerService } from "../services/scheduler.js";
 import { getActiveUserProfile, loadMultiUserConfig, setActiveProfile, updateUserProfile, addTagsToProfile } from "../configLoader.js";
 import { extractResumeText } from "../services/resumeParser.js";
 import { ResumeEngine } from "../services/resumeEngine.js";
@@ -86,6 +87,7 @@ const resumeEngine = new ResumeEngine(aiService);
 const trackerService = new TrackerService();
 const linkedinClient = new LinkedInMcpClient();
 const orchestrator = new SprintOrchestrator(aiService, linkedinClient, trackerService, resumeEngine);
+const scheduler = new SchedulerService(orchestrator);
 
 // Serve static frontend files (check dist/ui/public and src/ui/public)
 let publicDir = path.resolve(__dirname, "public");
@@ -137,6 +139,11 @@ app.get("/api/status", async (req: any, res) => {
       authenticated: Boolean(req.userProfileKey),
     },
     sprint: orchestrator.getProgress(),
+    scheduler: {
+      ...scheduler.getState(),
+      queue: orchestrator.getQueue(),
+      is_running: orchestrator.isSprintRunning(),
+    },
   });
 });
 
@@ -1064,6 +1071,28 @@ app.post("/api/sprint/start", async (req, res) => {
     const { keywords, locations, maxJobs, timeframeDays, clearLogs } = req.body || {};
     const parsedTimeframe = timeframeDays ? parseInt(String(timeframeDays), 10) : 7;
     const profileKey = (req as any).userProfileKey || req.body?.profileKey || "primary_user";
+
+    // If a sprint is already currently running, enqueue it!
+    if (orchestrator.isSprintRunning()) {
+      const queueResult = orchestrator.enqueueSprint({
+        keywords,
+        locations,
+        maxJobs,
+        timeframeDays: parsedTimeframe,
+        profileKey,
+        clearLogs: false,
+      }, "manual");
+
+      return res.json({
+        success: true,
+        queued: true,
+        queuePosition: queueResult.queuePosition,
+        queueId: queueResult.item.id,
+        message: queueResult.message,
+        sprint: orchestrator.getProgress(),
+      });
+    }
+
     const progress = await orchestrator.startSprint({
       keywords,
       locations,
@@ -1072,7 +1101,7 @@ app.post("/api/sprint/start", async (req, res) => {
       clearLogs: clearLogs !== false,
       profileKey,
     });
-    res.json({ success: true, sprint: progress });
+    res.json({ success: true, queued: false, sprint: progress });
   } catch (err: any) {
     res.status(400).json({ error: err.message });
   }
@@ -1088,12 +1117,70 @@ app.post("/api/sprint/clear-logs", (req, res) => {
 });
 
 app.post("/api/sprint/stop", (req, res) => {
-  orchestrator.stopSprint();
+  const clearQueue = Boolean(req.body?.clearQueue);
+  orchestrator.stopSprint(clearQueue);
   res.json({ success: true, sprint: orchestrator.getProgress() });
 });
 
 app.get("/api/sprint/progress", (req, res) => {
   res.json(orchestrator.getProgress());
+});
+
+// Queue endpoints
+app.get("/api/sprint/queue", (req, res) => {
+  res.json({
+    queue: orchestrator.getQueue(),
+    is_running: orchestrator.isSprintRunning(),
+  });
+});
+
+app.post("/api/sprint/queue/clear", (req, res) => {
+  const result = orchestrator.clearQueue();
+  res.json({ success: true, ...result });
+});
+
+app.delete("/api/sprint/queue/:id", (req, res) => {
+  const success = orchestrator.removeFromQueue(req.params.id);
+  res.json({ success });
+});
+
+// Scheduler APIs (Default 8-hour Cadence & Queue)
+app.get("/api/scheduler", (req, res) => {
+  res.json({
+    ...scheduler.getState(),
+    queue: orchestrator.getQueue(),
+    is_running: orchestrator.isSprintRunning(),
+  });
+});
+
+app.post("/api/scheduler/config", (req, res) => {
+  try {
+    const { enabled, interval_hours } = req.body || {};
+    const updated = scheduler.updateConfig({ enabled, interval_hours });
+    res.json({
+      success: true,
+      scheduler: updated,
+      queue: orchestrator.getQueue(),
+      is_running: orchestrator.isSprintRunning(),
+    });
+  } catch (err: any) {
+    res.status(400).json({ error: err.message });
+  }
+});
+
+app.post("/api/scheduler/trigger", async (req, res) => {
+  try {
+    const result = await scheduler.triggerNow();
+    res.json({
+      success: true,
+      ...result,
+      scheduler: scheduler.getState(),
+      queue: orchestrator.getQueue(),
+      is_running: orchestrator.isSprintRunning(),
+    });
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
+  }
 });
 
 // Post-Sprint Missing Tag Analytics API (FR-TH-03)

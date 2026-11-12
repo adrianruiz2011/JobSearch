@@ -361,6 +361,16 @@
               <div class="flex items-center space-x-2">
                 <span class="font-bold text-sm text-slate-900 dark:text-white">Autonomous Opportunity Sprint</span>
                 <span id="sprint-status-badge" class="text-[11px] px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400 border border-slate-200 dark:border-slate-700">Idle</span>
+                <!-- Cron Schedule Badge -->
+                <button type="button" onclick="openSprintConfigModal()" id="cron-schedule-badge" class="text-[11px] px-2.5 py-0.5 rounded-full bg-blue-500/10 text-blue-600 dark:text-sky-400 border border-blue-500/20 hover:border-blue-500/40 transition flex items-center space-x-1 cursor-pointer" title="Configured Cron: Runs every 8 hours. Click to manage schedule.">
+                  <span>⏰ Every 8h</span>
+                  <span id="cron-next-run-txt" class="text-[10px] text-slate-400 font-mono hidden sm:inline ml-0.5"></span>
+                </button>
+                <!-- Queue Badge -->
+                <button type="button" onclick="openSprintConfigModal()" id="sprint-queue-badge" class="hidden text-[11px] px-2.5 py-0.5 rounded-full bg-amber-500/10 text-amber-500 border border-amber-500/30 hover:border-amber-500/50 transition flex items-center space-x-1 cursor-pointer" title="Sprints waiting in queue. Click to manage.">
+                  <span>📥 Queue:</span>
+                  <span id="sprint-queue-count" class="font-bold">0</span>
+                </button>
               </div>
               <p class="text-[11px] text-slate-500 dark:text-slate-400 hidden sm:block">Automated candidate matching &amp; pre-submission ATS resume tailoring</p>
             </div>
@@ -1163,6 +1173,78 @@
           <div class="flex items-center space-x-2">
             <input type="number" id="modal-sprint-max-jobs" value="15" min="1" max="50" class="w-20 bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-lg px-2.5 py-1.5 text-slate-900 dark:text-white font-mono text-xs focus:outline-none focus:border-emerald-500 shadow-sm">
             <span class="text-slate-500 text-[11px]">roles</span>
+          </div>
+        </div>
+
+        <!-- Automated Scheduled Sprints (Cron) & Execution Queue -->
+        <div class="bg-slate-50 dark:bg-slate-950 p-4 rounded-xl border border-slate-200 dark:border-slate-800 text-slate-800 dark:text-slate-200 space-y-3">
+          <div class="flex items-center justify-between">
+            <div class="flex items-center space-x-2">
+              <span class="text-base">⏰</span>
+              <div>
+                <span class="font-bold text-slate-800 dark:text-white">Automated Cron Job (Default: Every 8 Hours)</span>
+                <p class="text-slate-500 dark:text-slate-400 text-[11px]">Periodically scans LinkedIn &amp; queues execution if another sprint is running</p>
+              </div>
+            </div>
+            <label class="relative inline-flex items-center cursor-pointer">
+              <input type="checkbox" id="scheduler-enabled-toggle" onchange="toggleSchedulerEnabled(this.checked)" checked class="sr-only peer">
+              <div class="w-9 h-5 bg-slate-200 peer-focus:outline-none rounded-full peer dark:bg-slate-700 peer-checked:after:translate-x-full peer-checked:after:border-white after:content-[''] after:absolute after:top-[2px] after:left-[2px] after:bg-white after:border-slate-300 after:border after:rounded-full after:h-4 after:w-4 after:transition-all dark:border-slate-600 peer-checked:bg-emerald-500"></div>
+            </label>
+          </div>
+
+          <!-- Cadence Options -->
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 pt-1">
+            <button type="button" onclick="selectSchedulerInterval(4)" id="btn-sched-4" class="p-2 rounded-lg border text-center transition border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 text-[11px]">
+              <span class="font-bold block">Every 4h</span>
+              <span class="text-[9px] text-slate-400">Aggressive</span>
+            </button>
+            <button type="button" onclick="selectSchedulerInterval(8)" id="btn-sched-8" class="p-2 rounded-lg border text-center transition border-emerald-500 bg-emerald-50 dark:bg-emerald-500/10 text-emerald-950 dark:text-white text-[11px] font-bold shadow-sm">
+              <span class="font-bold block">Every 8h</span>
+              <span class="text-[9px] text-emerald-600 dark:text-emerald-300">Default Cadence</span>
+            </button>
+            <button type="button" onclick="selectSchedulerInterval(12)" id="btn-sched-12" class="p-2 rounded-lg border text-center transition border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 text-[11px]">
+              <span class="font-bold block">Every 12h</span>
+              <span class="text-[9px] text-slate-400">Twice Daily</span>
+            </button>
+            <button type="button" onclick="selectSchedulerInterval(24)" id="btn-sched-24" class="p-2 rounded-lg border text-center transition border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 text-slate-700 dark:text-slate-300 text-[11px]">
+              <span class="font-bold block">Every 24h</span>
+              <span class="text-[9px] text-slate-400">Daily Digest</span>
+            </button>
+          </div>
+
+          <!-- Cron Telemetry & Trigger Now -->
+          <div class="bg-white dark:bg-slate-900 p-3 rounded-lg border border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 text-[11px]">
+            <div>
+              <span class="text-slate-500 dark:text-slate-400">Next Scheduled Run:</span>
+              <span id="sched-next-run" class="font-mono font-bold text-slate-800 dark:text-slate-200 ml-1">Calculating...</span>
+            </div>
+            <div class="flex items-center space-x-2">
+              <span class="text-slate-500 dark:text-slate-400">Last Execution:</span>
+              <span id="sched-last-run" class="font-mono text-slate-700 dark:text-slate-300">None yet</span>
+              <button type="button" onclick="triggerScheduledSprintNow()" class="px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-[10px] font-semibold border border-slate-200 dark:border-slate-700 transition" title="Run cron sprint now or queue if busy">
+                ▶ Trigger Now
+              </button>
+            </div>
+          </div>
+
+          <!-- Live Execution Queue -->
+          <div class="bg-white dark:bg-slate-900 p-3 rounded-lg border border-slate-200 dark:border-slate-800 space-y-2">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center space-x-1.5">
+                <span class="text-xs">📥</span>
+                <span class="font-bold text-slate-800 dark:text-white text-[11px]">Sprint Execution Queue:</span>
+                <span id="sched-queue-badge" class="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400">0 queued</span>
+              </div>
+              <button type="button" id="btn-clear-queue" onclick="clearSprintQueueUI()" class="hidden text-[10px] text-red-500 hover:underline">
+                Clear Queue
+              </button>
+            </div>
+            <p id="sched-queue-desc" class="text-[10px] text-slate-500 dark:text-slate-400">
+              When a sprint is running, newly triggered scheduled or manual sprints wait here and run automatically in order.
+            </p>
+            <div id="sched-queue-list" class="space-y-1.5 hidden pt-1">
+              <!-- Dynamically populated queue items -->
+            </div>
           </div>
         </div>
 
@@ -5291,6 +5373,11 @@
           }
         }
 
+        // Automated Scheduler & Queue telemetry
+        if (data.scheduler) {
+          updateSchedulerUI(data.scheduler);
+        }
+
         // Active Profile & Resume status
         if (data.active_profile && !data.active_profile.error) {
           const p = data.active_profile;
@@ -5996,6 +6083,10 @@
       if (modalMax) modalMax.value = curMax;
       
       updateModalTimeframeButtons(curTf);
+      if (state.status?.scheduler) {
+        updateSchedulerUI(state.status.scheduler);
+      }
+      fetchSchedulerStatus();
       const modal = document.getElementById('sprint-config-modal');
       if (modal) modal.classList.remove('hidden');
     }
@@ -6003,6 +6094,229 @@
     function closeSprintConfigModal() {
       const modal = document.getElementById('sprint-config-modal');
       if (modal) modal.classList.add('hidden');
+    }
+
+    async function fetchSchedulerStatus() {
+      try {
+        const res = await fetch('/api/scheduler');
+        const data = await res.json();
+        updateSchedulerUI(data);
+      } catch (err) {
+        console.warn('Failed to fetch scheduler status:', err);
+      }
+    }
+
+    function updateSchedulerUI(sched) {
+      if (!sched) return;
+      state.scheduler = sched;
+
+      // 1. Toolbar schedule badge
+      const schedBadge = document.getElementById('cron-schedule-badge');
+      const nextTxt = document.getElementById('cron-next-run-txt');
+      if (schedBadge) {
+        const firstSpan = schedBadge.querySelector('span');
+        if (sched.enabled) {
+          schedBadge.className = 'text-[11px] px-2.5 py-0.5 rounded-full bg-blue-500/10 text-blue-600 dark:text-sky-400 border border-blue-500/20 hover:border-blue-500/40 transition flex items-center space-x-1 cursor-pointer';
+          schedBadge.title = `Configured Cron: Runs every ${sched.interval_hours} hours. Click to manage schedule.`;
+          if (firstSpan) firstSpan.textContent = `⏰ Every ${sched.interval_hours}h`;
+        } else {
+          schedBadge.className = 'text-[11px] px-2.5 py-0.5 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-500 border border-slate-200 dark:border-slate-700 transition flex items-center space-x-1 cursor-pointer';
+          schedBadge.title = 'Automated Cron Sprints are paused. Click to enable.';
+          if (firstSpan) firstSpan.textContent = '⏰ Cron Paused';
+        }
+      }
+
+      if (nextTxt) {
+        if (sched.enabled && sched.next_run) {
+          const diffMs = new Date(sched.next_run).getTime() - Date.now();
+          if (diffMs > 0) {
+            const diffHrs = Math.floor(diffMs / (3600 * 1000));
+            const diffMins = Math.floor((diffMs % (3600 * 1000)) / (60 * 1000));
+            nextTxt.textContent = `(in ${diffHrs > 0 ? diffHrs + 'h ' : ''}${diffMins}m)`;
+          } else {
+            nextTxt.textContent = '(Due now)';
+          }
+        } else {
+          nextTxt.textContent = '';
+        }
+      }
+
+      // 2. Toolbar queue badge
+      const qBadge = document.getElementById('sprint-queue-badge');
+      const qCount = document.getElementById('sprint-queue-count');
+      const queueList = Array.isArray(sched.queue) ? sched.queue : [];
+      if (qBadge && qCount) {
+        qCount.textContent = queueList.length;
+        if (queueList.length > 0) {
+          qBadge.classList.remove('hidden');
+        } else {
+          qBadge.classList.add('hidden');
+        }
+      }
+
+      // 3. Modal elements
+      const toggle = document.getElementById('scheduler-enabled-toggle');
+      if (toggle) toggle.checked = Boolean(sched.enabled);
+
+      [4, 8, 12, 24].forEach(hours => {
+        const btn = document.getElementById(`btn-sched-${hours}`);
+        if (btn) {
+          if (sched.interval_hours === hours) {
+            btn.className = 'p-2 rounded-lg border text-center transition border-emerald-500 bg-emerald-50 dark:bg-emerald-500/10 text-emerald-950 dark:text-white text-[11px] font-bold shadow-sm';
+          } else {
+            btn.className = 'p-2 rounded-lg border text-center transition border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 hover:border-slate-300 dark:hover:border-slate-700 text-slate-700 dark:text-slate-300 text-[11px]';
+          }
+        }
+      });
+
+      const nextRunElem = document.getElementById('sched-next-run');
+      if (nextRunElem) {
+        if (!sched.enabled) {
+          nextRunElem.textContent = 'Paused (Disabled)';
+        } else if (sched.next_run) {
+          nextRunElem.textContent = new Date(sched.next_run).toLocaleString([], {
+            month: 'short',
+            day: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit'
+          });
+        }
+      }
+
+      const lastRunElem = document.getElementById('sched-last-run');
+      if (lastRunElem) {
+        if (sched.last_run) {
+          lastRunElem.textContent = new Date(sched.last_run).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) + (sched.last_status ? ` (${sched.last_status})` : '');
+        } else {
+          lastRunElem.textContent = 'None yet';
+        }
+      }
+
+      // Queue in modal
+      const qModalBadge = document.getElementById('sched-queue-badge');
+      const qClearBtn = document.getElementById('btn-clear-queue');
+      const qListContainer = document.getElementById('sched-queue-list');
+      const qDesc = document.getElementById('sched-queue-desc');
+
+      if (qModalBadge) {
+        qModalBadge.textContent = `${queueList.length} queued`;
+        qModalBadge.className = queueList.length > 0
+          ? 'px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500/10 text-amber-500 border border-amber-500/30'
+          : 'px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-400';
+      }
+
+      if (qClearBtn) {
+        if (queueList.length > 0) qClearBtn.classList.remove('hidden');
+        else qClearBtn.classList.add('hidden');
+      }
+
+      if (qListContainer && qDesc) {
+        if (queueList.length > 0) {
+          qDesc.classList.add('hidden');
+          qListContainer.classList.remove('hidden');
+          qListContainer.innerHTML = queueList.map((item, idx) => `
+            <div class="flex items-center justify-between p-2 rounded-lg bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 text-[11px]">
+              <div class="flex items-center space-x-2">
+                <span class="w-5 h-5 rounded-full bg-blue-500/10 text-blue-600 dark:text-sky-400 flex items-center justify-center font-bold text-[10px]">#${idx + 1}</span>
+                <div>
+                  <span class="font-bold text-slate-800 dark:text-white uppercase tracking-wider text-[10px]">${item.source} Sprint</span>
+                  <span class="text-slate-400 text-[10px] ml-1">(${item.profileKey})</span>
+                  <div class="text-[9px] text-slate-500 dark:text-slate-400">Enqueued: ${new Date(item.enqueued_at).toLocaleTimeString()}</div>
+                </div>
+              </div>
+              <button type="button" onclick="removeQueueItem('${item.id}')" class="text-slate-400 hover:text-red-500 transition px-1.5 py-0.5 rounded text-[10px]">
+                ✕ Remove
+              </button>
+            </div>
+          `).join('');
+        } else {
+          qListContainer.classList.add('hidden');
+          qDesc.classList.remove('hidden');
+          qDesc.textContent = 'Queue is currently empty. Running sprints will complete, and any new triggers while busy will automatically line up here.';
+        }
+      }
+    }
+
+    async function toggleSchedulerEnabled(enabled) {
+      try {
+        const res = await fetch('/api/scheduler/config', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ enabled })
+        });
+        const data = await res.json();
+        if (data.success) {
+          updateSchedulerUI(data.scheduler);
+          showToast(enabled ? `⏰ Automated Cron Sprints enabled (cadence: every ${data.scheduler.interval_hours}h)` : '⏸️ Automated Cron Sprints paused', 'info');
+        }
+      } catch (err) {
+        showToast('Failed to update scheduler: ' + err.message, 'error');
+      }
+    }
+
+    async function selectSchedulerInterval(interval_hours) {
+      try {
+        const res = await fetch('/api/scheduler/config', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ interval_hours })
+        });
+        const data = await res.json();
+        if (data.success) {
+          updateSchedulerUI(data.scheduler);
+          showToast(`⏰ Scheduled cadence updated to every ${interval_hours} hours.`, 'success');
+        }
+      } catch (err) {
+        showToast('Failed to update cadence: ' + err.message, 'error');
+      }
+    }
+
+    async function triggerScheduledSprintNow() {
+      try {
+        showToast('⚡ Triggering scheduled sprint...', 'info');
+        const res = await fetch('/api/scheduler/trigger', { method: 'POST' });
+        const data = await res.json();
+        if (data.success) {
+          if (data.queued) {
+            showToast(`📥 ${data.message}`, 'info', 6000);
+          } else {
+            showToast('🚀 ' + data.message, 'success', 4000);
+          }
+          updateSchedulerUI(data.scheduler);
+          await fetchStatus();
+        }
+      } catch (err) {
+        showToast('Trigger error: ' + err.message, 'error');
+      }
+    }
+
+    async function clearSprintQueueUI() {
+      if (!confirm('Clear all queued sprints?')) return;
+      try {
+        const res = await fetch('/api/sprint/queue/clear', { method: 'POST' });
+        const data = await res.json();
+        if (data.success) {
+          showToast(`🧹 Sprint queue cleared (${data.removed_count || 0} removed)`, 'info');
+          await fetchSchedulerStatus();
+          await fetchStatus();
+        }
+      } catch (err) {
+        showToast('Clear queue error: ' + err.message, 'error');
+      }
+    }
+
+    async function removeQueueItem(id) {
+      try {
+        const res = await fetch(`/api/sprint/queue/${id}`, { method: 'DELETE' });
+        const data = await res.json();
+        if (data.success) {
+          showToast('Removed item from sprint queue', 'info');
+          await fetchSchedulerStatus();
+          await fetchStatus();
+        }
+      } catch (err) {
+        showToast('Remove queue error: ' + err.message, 'error');
+      }
     }
 
     function selectModalTimeframe(val) {
@@ -6093,6 +6407,18 @@
         const startData = await res.json();
         if (!res.ok || startData.error) {
           throw new Error(startData.error || 'Failed to start sprint');
+        }
+
+        if (startData.queued) {
+          if (btnStart) btnStart.classList.remove('hidden');
+          if (btnStop) btnStop.classList.add('hidden');
+          if (typeof showToast === 'function') {
+            showToast(`📥 A sprint is already running! Your manual sprint was added to the queue (Position #${startData.queuePosition}) and will run automatically once the running sprint completes.`, 'info', 6000);
+          }
+        } else {
+          if (typeof showToast === 'function') {
+            showToast('⚡ Opportunity Sprint launched successfully!', 'success', 3000);
+          }
         }
 
         await fetchStatus();

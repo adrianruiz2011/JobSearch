@@ -175,6 +175,27 @@ export interface SprintProgress {
   error?: string;
 }
 
+export interface QueuedSprint {
+  id: string;
+  source: "cron" | "manual";
+  profileKey: string;
+  options: SprintOptions;
+  enqueued_at: string;
+}
+
+export interface SchedulerConfig {
+  enabled: boolean;
+  interval_hours: number;
+}
+
+export interface SchedulerState extends SchedulerConfig {
+  last_run: string | null;
+  next_run: string | null;
+  last_status: "idle" | "running" | "queued" | "completed" | "error";
+  last_message?: string;
+  run_count: number;
+}
+
 // Multi-User Profile Configuration (config/perfil.json)
 export interface UserMetadata {
   full_name: string;
