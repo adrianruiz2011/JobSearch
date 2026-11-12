@@ -405,22 +405,6 @@
             <button onclick="clearSprintLogs()" class="hover:text-slate-800 dark:hover:text-slate-200 text-[11px]">Clear Logs</button>
           </div>
           <pre id="terminal-output" class="mono text-xs text-emerald-400 h-40 overflow-y-auto space-y-1 select-text bg-slate-900 p-3 rounded-xl border border-slate-800"></pre>
-
-          <!-- Post-Sprint Analytics Card -->
-          <div id="analytics-container" class="hidden mt-3 p-3.5 bg-amber-500/10 border border-amber-500/20 rounded-xl space-y-2">
-            <div class="flex items-center justify-between text-xs">
-              <span class="font-bold text-amber-400 flex items-center space-x-1.5">
-                <span>📊</span>
-                <span>Post-Sprint Keyword Recommendations (Boost ATS Score &gt; 7.0)</span>
-              </span>
-              <button id="btn-add-all-analytics-tags" onclick="addAllAnalyticsTags()" class="px-2.5 py-1 rounded bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 text-xs font-semibold border border-amber-500/30 transition">
-                <span id="btn-add-all-analytics-text">+ Add All Recommended Tags</span>
-              </button>
-            </div>
-            <p id="analytics-summary-text" class="text-xs text-slate-300"></p>
-            <div id="analytics-tags-badges" class="flex flex-wrap gap-2 pt-1"></div>
-            <div id="analytics-feedback" class="text-xs text-emerald-400 hidden"></div>
-          </div>
         </div>
       </div>
     </div>
@@ -7245,121 +7229,8 @@
       }
     }
 
-    // FR-TH-03: Post-Sprint Missing Tag Analytics
-    let currentAnalyticsTags = [];
-
     function renderPostSprintAnalytics(analytics) {
-      const container = document.getElementById('analytics-container');
-      if (!container) return;
-      if (!analytics || !analytics.top_missing_tags || analytics.top_missing_tags.length === 0) {
-        container.classList.add('hidden');
-        return;
-      }
-      container.classList.remove('hidden');
-
-      currentAnalyticsTags = analytics.top_missing_tags.map(t => t.tag);
-      const summaryEl = document.getElementById('analytics-summary-text');
-      if (summaryEl) summaryEl.textContent = analytics.summary;
-
-      const badgesCont = document.getElementById('analytics-tags-badges');
-      if (!badgesCont) return;
-      badgesCont.innerHTML = analytics.top_missing_tags.map(item => {
-        const safeTag = item.tag.replace(/"/g, '&quot;').replace(/'/g, "\\'");
-        const relevanceClass = item.relevance === 'High'
-          ? 'bg-rose-500/10 text-rose-300 border-rose-500/30'
-          : (item.relevance === 'Medium' ? 'bg-amber-500/10 text-amber-300 border-amber-500/30' : 'bg-slate-800 text-slate-300 border-slate-700');
-        
-        return `
-          <button type="button" onclick="addSingleAnalyticsTag('${safeTag}', this)" class="analytics-tag-pill px-3 py-1.5 rounded-lg ${relevanceClass} border hover:border-amber-400 text-xs font-medium transition flex items-center space-x-1.5 shadow-sm" title="Filtered across ${item.count} role(s). Click to add to profile tags.">
-            <span>⭐ Add</span>
-            <span class="font-bold">${item.tag}</span>
-            <span class="ml-1 px-1.5 py-0.2 rounded bg-black/40 text-[10px] font-mono">${item.count}</span>
-          </button>
-        `;
-      }).join('');
-    }
-
-    async function addAllAnalyticsTags() {
-      if (!currentAnalyticsTags || currentAnalyticsTags.length === 0) return;
-      const targetProfileKey = editingProfileKey || (allProfilesData && allProfilesData.active_profile) || 'primary_user';
-      const btn = document.getElementById('btn-add-all-analytics-tags');
-      const btnText = document.getElementById('btn-add-all-analytics-text');
-      const feedback = document.getElementById('analytics-feedback');
-
-      if (btn) btn.disabled = true;
-      if (btnText) btnText.textContent = "Adding...";
-
-      try {
-        const res = await fetch(`/api/profiles/${targetProfileKey}/tags/add`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ tags: currentAnalyticsTags })
-        });
-        const data = await res.json();
-        if (data.success) {
-          if (btnText) btnText.textContent = `✓ Added (${data.added_count}) Tags!`;
-          if (btn) btn.className = "px-3 py-1.5 rounded-lg bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-xs font-semibold flex items-center space-x-1.5";
-          
-          document.querySelectorAll('.analytics-tag-pill').forEach(p => {
-            p.className = "px-3 py-1.5 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 text-xs font-medium flex items-center space-x-1.5 cursor-default";
-            const firstSpan = p.querySelector('span:first-child');
-            if (firstSpan) firstSpan.textContent = '✓';
-            p.disabled = true;
-          });
-
-          if (feedback) {
-            feedback.textContent = `✓ Successfully added ${data.added_count} top missing tag(s) to "${targetProfileKey}". Match scores will be recalculated on next sprint.`;
-            feedback.classList.remove('hidden');
-          }
-
-          if (Array.isArray(data.job_search_tags)) {
-            modalTags = [...data.job_search_tags];
-            renderModalTags();
-          }
-          await fetchProfiles();
-          await fetchStatus();
-        }
-      } catch (err) {
-        console.error("Error adding analytics tags:", err);
-        if (btn) btn.disabled = false;
-        if (btnText) btnText.textContent = "Add All Top Tags to Profile";
-      }
-    }
-
-    async function addSingleAnalyticsTag(tag, el) {
-      const targetProfileKey = editingProfileKey || (allProfilesData && allProfilesData.active_profile) || 'primary_user';
-      const feedback = document.getElementById('analytics-feedback');
-      if (el) el.disabled = true;
-
-      try {
-        const res = await fetch(`/api/profiles/${targetProfileKey}/tags/add`, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ tag })
-        });
-        const data = await res.json();
-        if (data.success) {
-          if (el) {
-            el.className = "px-3 py-1.5 rounded-lg bg-emerald-500/15 text-emerald-300 border border-emerald-500/40 text-xs font-medium flex items-center space-x-1.5 cursor-default";
-            const firstSpan = el.querySelector('span:first-child');
-            if (firstSpan) firstSpan.textContent = '✓';
-            el.title = "Added to profile search tags";
-          }
-          if (feedback) {
-            feedback.textContent = `✓ Added "${tag}" to profile "${targetProfileKey}".`;
-            feedback.classList.remove('hidden');
-          }
-          if (Array.isArray(data.job_search_tags)) {
-            modalTags = [...data.job_search_tags];
-            renderModalTags();
-          }
-          await fetchProfiles();
-          await fetchStatus();
-        }
-      } catch (err) {
-        console.error("Error adding single analytics tag:", err);
-        if (el) el.disabled = false;
-      }
+      // Disabled: Job Search Tags are used exclusively for search queries & job titles.
     }
 
     function copyToClipboard(elementId) {

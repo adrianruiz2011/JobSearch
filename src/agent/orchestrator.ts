@@ -714,11 +714,6 @@ export class SprintOrchestrator {
       } else {
         this.log(`🏁 Sprint complete! Processed ${totalProcessed} jobs across all ${phases.length} phases, found ${totalSuitable} high-confidence matches (> 7.0), ${totalFiltered} filtered out.`);
       }
-
-      if (analytics.top_missing_tags.length > 0) {
-        this.log(`📊 [FR-TH-03] Post-Sprint Missing Tag Analytics:`);
-        this.log(`   ${analytics.summary}`);
-      }
     }
   }
 }

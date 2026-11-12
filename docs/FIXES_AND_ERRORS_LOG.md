@@ -15,6 +15,7 @@ This document serves as the permanent, single source of truth for all architectu
 | **ERR-005** | Company Directory | Target company count stuck at 11 regardless of discovered companies; no cleanup mechanism | **RESOLVED** | 2026-11-10 |
 | **ERR-006** | LinkedIn InMail & Chats | Sync button only retrieved mock dummy data instead of live recruiter conversations | **RESOLVED** | 2026-11-11 |
 | **ERR-007** | Company Directory | Deleting a company did not remove it because jobs remained in tracker and card lacked delete button | **RESOLVED** | 2026-11-11 |
+| **ERR-008** | Sprint UI / Job Search Tags | Removed post-sprint keyword recommendation card that incorrectly added keywords into search tags | **RESOLVED** | 2026-11-11 |
 
 ---
 
@@ -180,5 +181,25 @@ This document serves as the permanent, single source of truth for all architectu
   - `docs/FIXES_AND_ERRORS_LOG.md`
 * **Regression Prevention Rule**:
   When deleting an entity (such as a company), all dependent cascading records (tracker jobs, active state caches, and target/favorite lists) must be purged in tandem so the entity cannot be revived by dynamic discovery aggregations.
+
+---
+
+### ERR-008: Removed Post-Sprint Keyword Recommendations from Terminal UI
+
+* **Symptoms**:
+  Under the Sprint terminal output, an amber card displayed *"Post-Sprint Keyword Recommendations (Boost ATS Score > 7.0)"* with a button to *"Add All Recommended Tags"*. Adding these tags polluted `job_search_tags` with generic keywords that did not increase match rates and interfered with clean job title searches.
+* **Root Cause**:
+  Job Search Tags (`job_search_tags`) are strictly intended as search query terms/job titles for discovering listings on LinkedIn. Recommending arbitrary missing keywords to be added to search tags falsely implied it would boost ATS match scores when evaluated by the AI model.
+* **Resolution**:
+  - Removed the `analytics-container` card and its tag badges completely from the UI.
+  - Disabled `renderPostSprintAnalytics`, `addAllAnalyticsTags`, and `addSingleAnalyticsTag` in `src/ui/public/index.html`.
+  - Removed the `Post-Sprint Missing Tag Analytics` logging lines from `src/agent/orchestrator.ts`.
+* **Affected Files**:
+  - `src/ui/public/index.html`
+  - `src/agent/orchestrator.ts`
+  - `docs/FIXES_AND_ERRORS_LOG.md`
+* **Regression Prevention Rule**:
+  Do not conflate search query job titles (`job_search_tags`) with resume keywords. Keep job search tags dedicated strictly to job titles/roles used for LinkedIn querying.
+
 
 
