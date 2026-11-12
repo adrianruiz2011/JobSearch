@@ -58,3 +58,4 @@ Whenever modifying code:
 * **Debugging**: Follow [`debugging-and-error-recovery`](file:///Users/adrian/Development/JobSearch/.agents/skills/debugging-and-error-recovery/SKILL.md) (Stop-the-Line rule).
 * **Documentation**: Follow [`documentation-and-adrs`](file:///Users/adrian/Development/JobSearch/.agents/skills/documentation-and-adrs/SKILL.md) for technical decisions.
 * **Testing**: Follow [`test-driven-development`](file:///Users/adrian/Development/JobSearch/.agents/skills/test-driven-development/SKILL.md) to add regression test coverage.
+

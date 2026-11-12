@@ -2765,6 +2765,8 @@
           showToast(`🧹 Clean completed: Removed ${data.removed_companies} companies (${data.removed_jobs} jobs). Preserved ${data.protected_companies_count} favorite companies.`, 'success', 4000);
           await fetchStatus();
           await fetchJobs();
+          renderFullCompaniesPage();
+          renderTargetCompanies();
         } else {
           showToast(data.error || 'Failed to clean companies', 'error');
         }
@@ -2947,11 +2949,18 @@
                       <h3 class="font-bold text-sm text-slate-900 dark:text-white truncate group-hover:text-blue-600 transition" title="${c.name}">${c.name}</h3>
                       ${c.isFavorite ? '<span class="text-amber-500 text-xs shrink-0" title="Favorite Company (Protected from clean)">⭐</span>' : (c.isTarget ? '<span class="text-blue-500 text-xs shrink-0" title="Priority Target">🎯</span>' : '')}
                     </div>
-                    <!-- Favorite Toggle Button -->
-                    <button onclick="toggleFavoriteCompany('${safeName}', event)" class="px-2 py-0.5 rounded-md text-[11px] font-bold transition flex items-center space-x-1 shrink-0 ${c.isFavorite ? 'bg-amber-100 dark:bg-amber-950/70 text-amber-700 dark:text-amber-300 border border-amber-400 dark:border-amber-500 shadow-xs' : 'bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-amber-600 dark:text-slate-400 dark:hover:text-amber-400 border border-slate-200 dark:border-slate-700 hover:border-amber-300'}" title="${c.isFavorite ? '⭐ Favorite (Won\'t delete on Clean). Click to un-favorite.' : '☆ Click to mark as Favorite (Protects from Clean)'}">
-                      <span>${c.isFavorite ? '⭐' : '☆'}</span>
-                      <span>${c.isFavorite ? 'Favorite' : 'Favorite'}</span>
-                    </button>
+                    <div class="flex items-center space-x-1 shrink-0">
+                      <!-- Favorite Toggle Button -->
+                      <button onclick="toggleFavoriteCompany('${safeName}', event)" class="px-2 py-0.5 rounded-md text-[11px] font-bold transition flex items-center space-x-1 shrink-0 ${c.isFavorite ? 'bg-amber-100 dark:bg-amber-950/70 text-amber-700 dark:text-amber-300 border border-amber-400 dark:border-amber-500 shadow-xs' : 'bg-slate-100 dark:bg-slate-800 text-slate-500 hover:text-amber-600 dark:text-slate-400 dark:hover:text-amber-400 border border-slate-200 dark:border-slate-700 hover:border-amber-300'}" title="${c.isFavorite ? '⭐ Favorite (Won\'t delete on Clean). Click to un-favorite.' : '☆ Click to mark as Favorite (Protects from Clean)'}">
+                        <span>${c.isFavorite ? '⭐' : '☆'}</span>
+                        <span class="hidden sm:inline">${c.isFavorite ? 'Favorite' : 'Favorite'}</span>
+                      </button>
+                      <!-- Delete Company Button -->
+                      <button onclick="deleteTargetCompany('${safeName}', event)" class="px-2 py-0.5 rounded-md text-[11px] font-semibold transition flex items-center space-x-1 shrink-0 bg-slate-100 hover:bg-rose-50 dark:bg-slate-800 dark:hover:bg-rose-950/40 text-slate-400 hover:text-rose-600 dark:text-slate-500 dark:hover:text-rose-400 border border-slate-200 dark:border-slate-700 hover:border-rose-300 dark:hover:border-rose-700/50" title="Delete ${c.name} and remove its jobs from database">
+                        <span>🗑️</span>
+                        <span class="hidden sm:inline">Delete</span>
+                      </button>
+                    </div>
                   </div>
                   <p class="text-xs text-slate-500 dark:text-slate-400 truncate mt-0.5">${c.industry}</p>
                   <p class="text-[11px] text-slate-400 dark:text-slate-500 truncate">📍 ${c.hq}</p>
@@ -4809,8 +4818,13 @@
       }
     }
 
-    async function deleteTargetCompany(company) {
-      if (!confirm(`Are you sure you want to remove ${company} from your target employers list?`)) return;
+    async function deleteTargetCompany(company, event) {
+      if (event) event.stopPropagation();
+      const normCompany = company.trim().toLowerCase();
+      const jobCount = (state.jobs || []).filter(j => (j.company || '').toLowerCase().trim() === normCompany).length;
+      const jobMsg = jobCount > 0 ? ` and its ${jobCount} associated job(s)` : '';
+      if (!confirm(`Are you sure you want to remove "${company}"${jobMsg} from your company directory and database?`)) return;
+
       try {
         const res = await fetch('/api/companies/delete', {
           method: 'POST',
@@ -4819,16 +4833,18 @@
         });
         const data = await res.json();
         if (data.success) {
-          showToast(`Removed ${company} from target employers`, 'info');
+          showToast(`✓ Removed "${company}" from company directory`, 'info');
           if (state.status?.active_profile?.preferences) {
-            state.status.active_profile.preferences.priority_targets = data.priority_targets;
+            state.status.active_profile.preferences.priority_targets = data.priority_targets || [];
+            state.status.active_profile.preferences.favorite_companies = data.favorite_companies || [];
           }
-          (state.jobs || []).forEach(j => {
-            j.is_priority_target = isPriorityTargetCompany(j.company);
-          });
+          // Remove matching jobs from client memory
+          state.jobs = (state.jobs || []).filter(j => (j.company || '').toLowerCase().trim() !== normCompany);
           renderJobs();
           renderFullCompaniesPage();
           renderTargetCompanies();
+        } else {
+          showToast(data.error || 'Failed to remove company', 'error');
         }
       } catch (err) {
         showToast('Error removing company: ' + err.message, 'error');

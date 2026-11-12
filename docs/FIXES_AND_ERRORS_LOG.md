@@ -14,6 +14,7 @@ This document serves as the permanent, single source of truth for all architectu
 | **ERR-004** | Orchestrator Sprint Scope | Sprints defaulted to local Michigan instead of Nationwide US when visa sponsorship was selected | **RESOLVED** | 2026-11-11 |
 | **ERR-005** | Company Directory | Target company count stuck at 11 regardless of discovered companies; no cleanup mechanism | **RESOLVED** | 2026-11-10 |
 | **ERR-006** | LinkedIn InMail & Chats | Sync button only retrieved mock dummy data instead of live recruiter conversations | **RESOLVED** | 2026-11-11 |
+| **ERR-007** | Company Directory | Deleting a company did not remove it because jobs remained in tracker and card lacked delete button | **RESOLVED** | 2026-11-11 |
 
 ---
 
@@ -153,4 +154,31 @@ This document serves as the permanent, single source of truth for all architectu
   - `src/ui/public/index.html`
 * **Regression Prevention Rule**:
   External authenticated APIs must always surface clear connection state banners and validate session cookie freshness.
+
+---
+
+### ERR-007: Company Deletion Not Removing Company from Directory / Database
+
+* **Symptoms**:
+  On the *Companies Directory & Employer Watchlist* page (`#companies`), clicking delete on a company (or cleaning) did not remove the company from the screen.
+* **Root Cause**:
+  1. The company cards rendered by `renderFullCompaniesPage()` previously only rendered a Favorite button and lacked an explicit individual Delete button on each card.
+  2. In the backend endpoint `/api/companies/delete`, deleting a company only filtered the company out of `priority_targets` in `perfil.json`. It did NOT remove the company from `favorite_companies`, and crucially did NOT purge matching jobs from the persistent tracker (`primary_user.json`).
+  3. Because the directory dynamically discovers companies from all evaluated jobs in the tracker (`state.jobs`), the presence of even one job for that company caused `renderFullCompaniesPage()` to re-add the company to `allDiscoveredMap` and render it right back onto the screen.
+  4. In `/api/companies/clean`, `currentFavs` fell back to `priority_targets` when `favorite_companies` was empty, protecting all priority targets from deletion during a clean.
+* **Resolution**:
+  - Added dedicated `🗑️ Delete` button to each company card in `renderFullCompaniesPage()`.
+  - Updated `/api/companies/delete` to:
+    1. Remove the company from `priority_targets`.
+    2. Remove the company from `favorite_companies`.
+    3. Purge all matching jobs for that company from the tracker file.
+  - Updated client `deleteTargetCompany()` to filter matching jobs out of `state.jobs` in memory and immediately re-render `renderFullCompaniesPage()` and `renderTargetCompanies()`.
+  - Updated `/api/companies/clean` so `favorite_companies` does not fallback to `priority_targets`.
+* **Affected Files**:
+  - `src/ui/server.ts`
+  - `src/ui/public/index.html`
+  - `docs/FIXES_AND_ERRORS_LOG.md`
+* **Regression Prevention Rule**:
+  When deleting an entity (such as a company), all dependent cascading records (tracker jobs, active state caches, and target/favorite lists) must be purged in tandem so the entity cannot be revived by dynamic discovery aggregations.
+
 
