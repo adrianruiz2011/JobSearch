@@ -145,6 +145,7 @@ export class SchedulerService {
         await this.orchestrator.startSprint({
           profileKey: "primary_user",
           clearLogs: false,
+          source: "cron",
         });
         started = true;
         this.state.last_status = "running";
@@ -199,3 +200,4 @@ export class SchedulerService {
     }
   }
 }
+

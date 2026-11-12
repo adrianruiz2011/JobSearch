@@ -159,6 +159,30 @@ export interface SprintOptions {
   timeframeDays?: number; // 7 (default), 15, or 30 days
   clearLogs?: boolean;
   profileKey?: string;
+  source?: "cron" | "manual";
+  runId?: string;
+}
+
+export interface SprintExecutionLog {
+  id: string;
+  profile_key: string;
+  user_name: string;
+  source: "cron" | "manual";
+  started_at: string;
+  ended_at?: string;
+  duration_seconds?: number;
+  status: "RUNNING" | "COMPLETED" | "FAILED" | "STOPPED";
+  evaluated_count: number;
+  suitable_count: number;
+  filtered_count: number;
+  target_locations: string[];
+  target_keywords: string[];
+  timeframe_days: number;
+  error_message?: string;
+  failure_reason?: string;
+  failure_details?: string;
+  logs_snippet: string[];
+  full_logs?: string[];
 }
 
 export interface SprintProgress {

@@ -1144,6 +1144,38 @@ app.delete("/api/sprint/queue/:id", (req, res) => {
   res.json({ success });
 });
 
+// Sprint Execution History & Audit Log APIs
+app.get("/api/sprint/history", (req, res) => {
+  try {
+    const limit = req.query.limit ? parseInt(String(req.query.limit), 10) : 50;
+    const history = orchestrator.getHistory(limit);
+    res.json({ success: true, history, count: history.length });
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.get("/api/sprint/history/:id", (req, res) => {
+  try {
+    const run = orchestrator.getHistoryRun(req.params.id);
+    if (!run) {
+      return res.status(404).json({ error: "Sprint execution run not found" });
+    }
+    res.json({ success: true, run });
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.post("/api/sprint/history/clear", (req, res) => {
+  try {
+    const result = orchestrator.clearHistory();
+    res.json({ success: true, ...result });
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 // Scheduler APIs (Default 8-hour Cadence & Queue)
 app.get("/api/scheduler", (req, res) => {
   res.json({

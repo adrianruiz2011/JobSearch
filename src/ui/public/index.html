@@ -401,6 +401,11 @@
               ⚙️
             </button>
 
+            <button onclick="toggleSprintMenuWithTab('history')" class="px-2.5 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-medium text-xs border border-slate-200 dark:border-slate-700 transition flex items-center space-x-1" title="Sprint Run History &amp; Diagnostics">
+              <span>📜</span>
+              <span class="hidden sm:inline">History</span>
+            </button>
+
             <button onclick="toggleSprintMenu()" id="btn-toggle-sprint-menu" class="px-3 py-2 rounded-xl bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-medium text-xs border border-slate-200 dark:border-slate-700 transition flex items-center space-x-1.5" title="Expand live terminal logs">
               <span>Terminal</span>
               <span id="sprint-menu-chevron" class="text-[10px] transition-transform duration-200">▾</span>
@@ -408,13 +413,67 @@
           </div>
         </div>
 
-        <!-- Collapsible Terminal Output -->
+        <!-- Collapsible Terminal & History Drawer -->
         <div id="sprint-expanded-menu" class="hidden border-t border-slate-200 dark:border-slate-800/80 bg-slate-50 dark:bg-slate-950/70 p-4 space-y-3">
-          <div class="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400">
-            <span class="mono text-[11px]">Sprint Terminal Output (Qwen 3.5 &amp; LinkedIn MCP)</span>
-            <button onclick="clearSprintLogs()" class="hover:text-slate-800 dark:hover:text-slate-200 text-[11px]">Clear Logs</button>
+          <!-- Drawer Tab Switcher -->
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200 dark:border-slate-800 pb-2.5">
+            <div class="flex items-center space-x-2">
+              <button type="button" onclick="switchDrawerTab('terminal')" id="btn-drawer-terminal" class="px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center space-x-1.5 bg-emerald-600 text-white shadow-sm">
+                <span>🖥️</span>
+                <span>Live Terminal</span>
+              </button>
+              <button type="button" onclick="switchDrawerTab('history')" id="btn-drawer-history" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 transition flex items-center space-x-1.5">
+                <span>📜</span>
+                <span>Sprint History &amp; Audit Log</span>
+                <span id="drawer-history-count" class="ml-1 px-1.5 py-0.2 rounded-full text-[10px] bg-slate-100 dark:bg-slate-800 text-slate-500 font-mono">0</span>
+              </button>
+            </div>
+
+            <!-- Header Controls for Active Tab -->
+            <div id="drawer-terminal-controls" class="flex items-center space-x-2 text-xs text-slate-500 dark:text-slate-400">
+              <span class="mono text-[11px] hidden sm:inline">Qwen 3.5 AI &amp; LinkedIn MCP</span>
+              <button type="button" onclick="clearSprintLogs()" class="hover:text-slate-800 dark:hover:text-slate-200 text-[11px] px-2 py-1 rounded hover:bg-slate-200 dark:hover:bg-slate-800 transition">🧹 Clear Logs</button>
+            </div>
+
+            <div id="drawer-history-controls" class="hidden flex items-center space-x-2 text-xs text-slate-500 dark:text-slate-400">
+              <button type="button" onclick="fetchSprintHistory()" class="hover:text-slate-800 dark:hover:text-slate-200 text-[11px] px-2 py-1 rounded hover:bg-slate-200 dark:hover:bg-slate-800 transition flex items-center space-x-1">
+                <span>🔄</span>
+                <span>Refresh</span>
+              </button>
+              <button type="button" onclick="clearSprintHistoryUI()" class="hover:text-red-600 text-[11px] px-2 py-1 rounded hover:bg-red-50 dark:hover:bg-red-950/30 transition">
+                🧹 Clear History
+              </button>
+            </div>
           </div>
-          <pre id="terminal-output" class="mono text-xs text-emerald-400 h-40 overflow-y-auto space-y-1 select-text bg-slate-900 p-3 rounded-xl border border-slate-800"></pre>
+
+          <!-- View 1: Live Terminal Output -->
+          <div id="drawer-view-terminal" class="space-y-2">
+            <pre id="terminal-output" class="mono text-xs text-emerald-400 h-48 overflow-y-auto space-y-1 select-text bg-slate-900 p-3.5 rounded-xl border border-slate-800"></pre>
+          </div>
+
+          <!-- View 2: Sprint Execution History Table -->
+          <div id="drawer-view-history" class="hidden space-y-2">
+            <div class="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900">
+              <table class="w-full text-left text-xs border-collapse">
+                <thead>
+                  <tr class="bg-slate-100 dark:bg-slate-800/80 text-[11px] uppercase tracking-wider text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800 font-bold">
+                    <th class="py-2.5 px-3">Status</th>
+                    <th class="py-2.5 px-3">Started / Ended</th>
+                    <th class="py-2.5 px-3">Duration</th>
+                    <th class="py-2.5 px-3">User &amp; Source</th>
+                    <th class="py-2.5 px-3">Scope &amp; Results</th>
+                    <th class="py-2.5 px-3">Failure / Diagnostic Details</th>
+                    <th class="py-2.5 px-3 text-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="sprint-history-table-body" class="divide-y divide-slate-100 dark:divide-slate-800 text-slate-700 dark:text-slate-300">
+                  <tr>
+                    <td colspan="7" class="py-8 text-center text-slate-400">Loading sprint execution history...</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
         </div>
       </div>
     </div>
@@ -1275,7 +1334,99 @@
     </div>
   </div>
 
-  <!-- Pitch / Cover Letter Modal -->
+  <!-- Sprint Run Details & Failure Diagnostics Modal -->
+  <div id="sprint-run-modal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-3 sm:p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-2xl w-full max-h-[92vh] flex flex-col shadow-2xl overflow-hidden">
+      <!-- Modal Header -->
+      <div class="p-4 sm:p-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-white dark:bg-slate-900/90 shrink-0">
+        <div class="flex items-center space-x-3">
+          <div id="sprint-modal-icon" class="w-9 h-9 rounded-xl flex items-center justify-center font-bold shrink-0 text-base bg-blue-500/10 text-blue-500 border border-blue-500/20">
+            📜
+          </div>
+          <div>
+            <div class="flex items-center space-x-2">
+              <h3 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white" id="sprint-modal-title">Sprint Execution Run</h3>
+              <span id="sprint-modal-status-badge" class="px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider"></span>
+            </div>
+            <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400 font-mono" id="sprint-modal-id"></p>
+          </div>
+        </div>
+        <button onclick="closeSprintRunModal()" class="text-slate-400 hover:text-slate-600 dark:hover:text-white transition p-1">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"></path></svg>
+        </button>
+      </div>
+
+      <!-- Modal Body -->
+      <div class="p-4 sm:p-6 overflow-y-auto space-y-4 text-xs flex-1">
+        <!-- Diagnostic Banner (Visible on Error / Failure) -->
+        <div id="sprint-modal-failure-box" class="hidden p-3.5 rounded-xl border border-red-500/30 bg-red-500/10 text-red-700 dark:text-red-300 space-y-1.5">
+          <div class="flex items-center space-x-2">
+            <span class="text-base">🚨</span>
+            <span class="font-bold text-xs" id="sprint-modal-failure-title">Execution Failure Detected</span>
+          </div>
+          <p class="text-[11px] leading-relaxed font-mono" id="sprint-modal-failure-desc"></p>
+        </div>
+
+        <!-- Telemetry Grid -->
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+          <div class="bg-slate-50 dark:bg-slate-950 p-3 rounded-xl border border-slate-200 dark:border-slate-800">
+            <span class="text-[10px] uppercase font-bold text-slate-400 block">Candidate User</span>
+            <span class="font-bold text-slate-800 dark:text-white text-xs truncate block mt-0.5" id="sprint-modal-user">-</span>
+          </div>
+          <div class="bg-slate-50 dark:bg-slate-950 p-3 rounded-xl border border-slate-200 dark:border-slate-800">
+            <span class="text-[10px] uppercase font-bold text-slate-400 block">Trigger Source</span>
+            <span class="font-bold text-slate-800 dark:text-white text-xs uppercase block mt-0.5" id="sprint-modal-source">-</span>
+          </div>
+          <div class="bg-slate-50 dark:bg-slate-950 p-3 rounded-xl border border-slate-200 dark:border-slate-800">
+            <span class="text-[10px] uppercase font-bold text-slate-400 block">Duration</span>
+            <span class="font-bold text-slate-800 dark:text-white text-xs font-mono block mt-0.5" id="sprint-modal-duration">-</span>
+          </div>
+          <div class="bg-slate-50 dark:bg-slate-950 p-3 rounded-xl border border-slate-200 dark:border-slate-800">
+            <span class="text-[10px] uppercase font-bold text-slate-400 block">Evaluated Jobs</span>
+            <span class="font-bold text-slate-800 dark:text-white text-xs font-mono block mt-0.5" id="sprint-modal-results">-</span>
+          </div>
+        </div>
+
+        <!-- Timing & Scope Details -->
+        <div class="bg-slate-50 dark:bg-slate-950 p-3 rounded-xl border border-slate-200 dark:border-slate-800 space-y-1.5 text-[11px]">
+          <div class="flex justify-between">
+            <span class="text-slate-400">Execution Window:</span>
+            <span class="font-mono text-slate-700 dark:text-slate-300" id="sprint-modal-window">-</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-400">Search Locations:</span>
+            <span class="font-medium text-slate-700 dark:text-slate-300" id="sprint-modal-locations">-</span>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-400">Search Tags / Titles:</span>
+            <span class="font-medium text-slate-700 dark:text-slate-300 text-right truncate max-w-xs" id="sprint-modal-tags">-</span>
+          </div>
+        </div>
+
+        <!-- Full Terminal Output -->
+        <div class="space-y-1.5">
+          <div class="flex items-center justify-between">
+            <span class="font-bold text-slate-800 dark:text-white text-xs flex items-center space-x-1.5">
+              <span>🖥️</span>
+              <span>Terminal Output Snapshot</span>
+            </span>
+            <button type="button" onclick="copySprintRunLogs()" class="text-[10px] text-blue-600 dark:text-sky-400 hover:underline">
+              Copy Logs
+            </button>
+          </div>
+          <pre id="sprint-modal-logs" class="mono text-xs text-emerald-400 h-64 overflow-y-auto space-y-1 select-text bg-slate-900 p-3.5 rounded-xl border border-slate-800"></pre>
+        </div>
+      </div>
+
+      <!-- Modal Footer -->
+      <div class="p-3.5 sm:p-4 bg-slate-50 dark:bg-slate-950 border-t border-slate-200 dark:border-slate-800 flex items-center justify-between shrink-0">
+        <span class="text-[11px] text-slate-500 font-mono" id="sprint-modal-footer-time"></span>
+        <button onclick="closeSprintRunModal()" class="px-5 py-2 rounded-xl bg-slate-200 dark:bg-slate-800 hover:bg-slate-300 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 font-bold text-xs transition">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
   <div id="pitch-modal" class="fixed inset-0 bg-slate-950/70 backdrop-blur-sm z-50 hidden flex items-center justify-center p-4">
     <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-3xl w-full max-h-[90vh] flex flex-col shadow-2xl overflow-hidden">
       <div class="p-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-white dark:bg-slate-900/90">
@@ -5378,6 +5529,11 @@
           updateSchedulerUI(data.scheduler);
         }
 
+        // Keep sprint history fresh if history tab is open
+        if (state.activeDrawerTab === 'history') {
+          fetchSprintHistory();
+        }
+
         // Active Profile & Resume status
         if (data.active_profile && !data.active_profile.error) {
           const p = data.active_profile;
@@ -6062,6 +6218,286 @@
 
     function toggleTerminal() {
       toggleSprintMenu();
+    }
+
+    function toggleSprintMenuWithTab(tab = 'history') {
+      toggleSprintMenu(true);
+      switchDrawerTab(tab);
+    }
+
+    function switchDrawerTab(tab) {
+      state.activeDrawerTab = tab;
+      const btnTerm = document.getElementById('btn-drawer-terminal');
+      const btnHist = document.getElementById('btn-drawer-history');
+      const ctrlTerm = document.getElementById('drawer-terminal-controls');
+      const ctrlHist = document.getElementById('drawer-history-controls');
+      const viewTerm = document.getElementById('drawer-view-terminal');
+      const viewHist = document.getElementById('drawer-view-history');
+
+      const activeClass = 'px-3 py-1.5 rounded-lg text-xs font-bold transition flex items-center space-x-1.5 bg-emerald-600 text-white shadow-sm';
+      const inactiveClass = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 transition flex items-center space-x-1.5';
+
+      if (tab === 'history') {
+        if (btnTerm) btnTerm.className = inactiveClass;
+        if (btnHist) btnHist.className = activeClass;
+        if (ctrlTerm) ctrlTerm.classList.add('hidden');
+        if (ctrlHist) ctrlHist.classList.remove('hidden');
+        if (viewTerm) viewTerm.classList.add('hidden');
+        if (viewHist) viewHist.classList.remove('hidden');
+        fetchSprintHistory();
+      } else {
+        if (btnTerm) btnTerm.className = activeClass;
+        if (btnHist) btnHist.className = inactiveClass;
+        if (ctrlTerm) ctrlTerm.classList.remove('hidden');
+        if (ctrlHist) ctrlHist.classList.add('hidden');
+        if (viewTerm) viewTerm.classList.remove('hidden');
+        if (viewHist) viewHist.classList.add('hidden');
+      }
+    }
+
+    async function fetchSprintHistory() {
+      try {
+        const res = await fetch('/api/sprint/history?limit=50');
+        const data = await res.json();
+        if (data.success && Array.isArray(data.history)) {
+          state.sprintHistory = data.history;
+          renderSprintHistoryTable(data.history);
+          const countEl = document.getElementById('drawer-history-count');
+          if (countEl) countEl.textContent = data.count || data.history.length;
+        }
+      } catch (err) {
+        console.warn('Failed to fetch sprint history:', err);
+      }
+    }
+
+    function renderSprintHistoryTable(historyList = state.sprintHistory || []) {
+      const tbody = document.getElementById('sprint-history-table-body');
+      if (!tbody) return;
+
+      if (!historyList || historyList.length === 0) {
+        tbody.innerHTML = `
+          <tr>
+            <td colspan="7" class="py-8 text-center text-slate-400">
+              <span class="block text-xl mb-1">📜</span>
+              <span>No sprint runs recorded yet. Start a manual sprint or wait for the 8-hour cron job.</span>
+            </td>
+          </tr>
+        `;
+        return;
+      }
+
+      tbody.innerHTML = historyList.map(run => {
+        let statusBadge = '';
+        if (run.status === 'COMPLETED') {
+          statusBadge = '<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/10 text-emerald-500 border border-emerald-500/30">COMPLETED</span>';
+        } else if (run.status === 'FAILED') {
+          statusBadge = '<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-red-500/10 text-red-500 border border-red-500/30 animate-pulse">FAILED</span>';
+        } else if (run.status === 'STOPPED') {
+          statusBadge = '<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-500/10 text-amber-500 border border-amber-500/30">STOPPED</span>';
+        } else {
+          statusBadge = '<span class="px-2 py-0.5 rounded text-[10px] font-bold bg-blue-500/10 text-blue-500 border border-blue-500/30 animate-pulse">RUNNING</span>';
+        }
+
+        const durSecs = run.duration_seconds !== undefined ? run.duration_seconds : 0;
+        let durStr = '-';
+        if (durSecs > 0) {
+          const m = Math.floor(durSecs / 60);
+          const s = durSecs % 60;
+          durStr = m > 0 ? `${m}m ${s}s` : `${s}s`;
+        } else if (run.status === 'RUNNING') {
+          durStr = '<span class="text-blue-500 font-semibold">Running...</span>';
+        }
+
+        const startedStr = run.started_at ? new Date(run.started_at).toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' }) : '-';
+        const endedStr = run.ended_at ? new Date(run.ended_at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }) : (run.status === 'RUNNING' ? 'Running' : '-');
+
+        const sourceBadge = run.source === 'cron'
+          ? '<span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-purple-500/10 text-purple-600 dark:text-purple-300 border border-purple-500/20">⏰ CRON</span>'
+          : '<span class="px-1.5 py-0.5 rounded text-[9px] font-bold bg-blue-500/10 text-blue-600 dark:text-sky-400 border border-blue-500/20">⚡ MANUAL</span>';
+
+        let diagHtml = '';
+        if (run.status === 'FAILED') {
+          const reason = run.failure_reason || 'Unknown error';
+          diagHtml = `
+            <div class="space-y-0.5">
+              <span class="inline-flex items-center text-[10px] font-bold text-red-600 dark:text-red-400">
+                <span class="mr-1">⚠️</span>${reason}
+              </span>
+              <p class="text-[10px] text-slate-400 truncate max-w-xs font-mono">${run.error_message || ''}</p>
+            </div>
+          `;
+        } else if (run.status === 'STOPPED') {
+          diagHtml = '<span class="text-[10px] text-amber-500 font-medium">Halted by user</span>';
+        } else if (run.status === 'COMPLETED') {
+          diagHtml = '<span class="text-[10px] text-emerald-500 font-medium">All search phases completed</span>';
+        } else {
+          diagHtml = '<span class="text-[10px] text-blue-500 font-medium">Evaluating opportunities...</span>';
+        }
+
+        const resultsSummary = `${run.evaluated_count || 0} Eval • <strong class="text-emerald-500">${run.suitable_count || 0} Match</strong> • ${run.filtered_count || 0} Filt`;
+
+        return `
+          <tr class="hover:bg-slate-50/50 dark:hover:bg-slate-800/40 transition">
+            <td class="py-2.5 px-3 whitespace-nowrap">${statusBadge}</td>
+            <td class="py-2.5 px-3 whitespace-nowrap">
+              <div class="font-medium text-slate-800 dark:text-slate-200">${startedStr}</div>
+              <div class="text-[10px] text-slate-400">Ended: ${endedStr}</div>
+            </td>
+            <td class="py-2.5 px-3 whitespace-nowrap font-mono text-[11px]">${durStr}</td>
+            <td class="py-2.5 px-3 whitespace-nowrap">
+              <div class="font-medium text-slate-800 dark:text-slate-200">${run.user_name || 'Candidate'}</div>
+              <div class="mt-0.5">${sourceBadge} <span class="text-[9px] text-slate-400">(${run.profile_key})</span></div>
+            </td>
+            <td class="py-2.5 px-3">
+              <div class="text-[11px] font-medium text-slate-800 dark:text-slate-200">${resultsSummary}</div>
+              <div class="text-[10px] text-slate-400 truncate max-w-xs">${(run.target_keywords || []).slice(0, 2).join(' • ')} (${run.timeframe_days || 7}d)</div>
+            </td>
+            <td class="py-2.5 px-3">${diagHtml}</td>
+            <td class="py-2.5 px-3 text-right whitespace-nowrap">
+              <button type="button" onclick="openSprintRunModal('${run.id}')" class="px-2.5 py-1 rounded bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-medium text-[11px] border border-slate-200 dark:border-slate-700 transition inline-flex items-center space-x-1">
+                <span>🔍 Details</span>
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    async function openSprintRunModal(id) {
+      try {
+        const res = await fetch(`/api/sprint/history/${id}`);
+        const data = await res.json();
+        if (!data.success || !data.run) {
+          showToast('Failed to load sprint run details', 'error');
+          return;
+        }
+
+        const run = data.run;
+        state.activeSprintRunDetails = run;
+
+        const idElem = document.getElementById('sprint-modal-id');
+        if (idElem) idElem.textContent = run.id;
+
+        const userElem = document.getElementById('sprint-modal-user');
+        if (userElem) userElem.textContent = `${run.user_name || 'Candidate'} (${run.profile_key})`;
+
+        const srcElem = document.getElementById('sprint-modal-source');
+        if (srcElem) srcElem.textContent = run.source;
+
+        const durSecs = run.duration_seconds !== undefined ? run.duration_seconds : 0;
+        const durStr = durSecs > 0 ? (durSecs >= 60 ? `${Math.floor(durSecs/60)}m ${durSecs%60}s` : `${durSecs}s`) : (run.status === 'RUNNING' ? 'Running' : '0s');
+        const durElem = document.getElementById('sprint-modal-duration');
+        if (durElem) durElem.textContent = durStr;
+
+        const resElem = document.getElementById('sprint-modal-results');
+        if (resElem) resElem.textContent = `${run.evaluated_count || 0} Eval (${run.suitable_count || 0} Match)`;
+
+        const winElem = document.getElementById('sprint-modal-window');
+        if (winElem) {
+          const started = run.started_at ? new Date(run.started_at).toLocaleString() : '-';
+          const ended = run.ended_at ? new Date(run.ended_at).toLocaleTimeString() : 'Running';
+          winElem.textContent = `${started} ➔ ${ended}`;
+        }
+
+        const locElem = document.getElementById('sprint-modal-locations');
+        if (locElem) locElem.textContent = (run.target_locations || []).join(', ') || 'Nationwide USA / Remote';
+
+        const tagsElem = document.getElementById('sprint-modal-tags');
+        if (tagsElem) tagsElem.textContent = (run.target_keywords || []).join(', ') || '-';
+
+        const statusBadge = document.getElementById('sprint-modal-status-badge');
+        const iconElem = document.getElementById('sprint-modal-icon');
+        const failBox = document.getElementById('sprint-modal-failure-box');
+        const failTitle = document.getElementById('sprint-modal-failure-title');
+        const failDesc = document.getElementById('sprint-modal-failure-desc');
+
+        if (statusBadge) {
+          statusBadge.textContent = run.status;
+          if (run.status === 'COMPLETED') {
+            statusBadge.className = 'px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-emerald-500/10 text-emerald-500 border border-emerald-500/30';
+            if (iconElem) {
+              iconElem.textContent = '✅';
+              iconElem.className = 'w-9 h-9 rounded-xl flex items-center justify-center font-bold shrink-0 text-base bg-emerald-500/10 text-emerald-500 border border-emerald-500/20';
+            }
+          } else if (run.status === 'FAILED') {
+            statusBadge.className = 'px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-red-500/10 text-red-500 border border-red-500/30';
+            if (iconElem) {
+              iconElem.textContent = '❌';
+              iconElem.className = 'w-9 h-9 rounded-xl flex items-center justify-center font-bold shrink-0 text-base bg-red-500/10 text-red-500 border border-red-500/20';
+            }
+          } else if (run.status === 'STOPPED') {
+            statusBadge.className = 'px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-amber-500/10 text-amber-500 border border-amber-500/30';
+            if (iconElem) {
+              iconElem.textContent = '⏹️';
+              iconElem.className = 'w-9 h-9 rounded-xl flex items-center justify-center font-bold shrink-0 text-base bg-amber-500/10 text-amber-500 border border-amber-500/20';
+            }
+          } else {
+            statusBadge.className = 'px-2 py-0.5 rounded text-[10px] font-bold uppercase tracking-wider bg-blue-500/10 text-blue-500 border border-blue-500/30';
+            if (iconElem) {
+              iconElem.textContent = '⚡';
+              iconElem.className = 'w-9 h-9 rounded-xl flex items-center justify-center font-bold shrink-0 text-base bg-blue-500/10 text-blue-500 border border-blue-500/20';
+            }
+          }
+        }
+
+        if (failBox) {
+          if (run.status === 'FAILED') {
+            failBox.classList.remove('hidden');
+            if (failTitle) failTitle.textContent = `Failure Cause: ${run.failure_reason || 'Execution Error'}`;
+            if (failDesc) failDesc.textContent = run.error_message || run.failure_details || 'An unexpected failure interrupted sprint execution.';
+          } else {
+            failBox.classList.add('hidden');
+          }
+        }
+
+        const logsElem = document.getElementById('sprint-modal-logs');
+        if (logsElem) {
+          const logs = (run.full_logs && run.full_logs.length) ? run.full_logs : (run.logs_snippet || []);
+          logsElem.textContent = logs.length ? logs.join('\n') : 'No logs recorded for this execution run.';
+          logsElem.scrollTop = logsElem.scrollHeight;
+        }
+
+        const footerTime = document.getElementById('sprint-modal-footer-time');
+        if (footerTime && run.started_at) {
+          footerTime.textContent = `Logged at ${new Date(run.started_at).toISOString()}`;
+        }
+
+        const modal = document.getElementById('sprint-run-modal');
+        if (modal) modal.classList.remove('hidden');
+      } catch (err) {
+        showToast('Error opening run details: ' + err.message, 'error');
+      }
+    }
+
+    function closeSprintRunModal() {
+      const modal = document.getElementById('sprint-run-modal');
+      if (modal) modal.classList.add('hidden');
+    }
+
+    function copySprintRunLogs() {
+      const run = state.activeSprintRunDetails;
+      if (!run) return;
+      const logs = (run.full_logs && run.full_logs.length) ? run.full_logs : (run.logs_snippet || []);
+      const text = logs.join('\n');
+      navigator.clipboard.writeText(text).then(() => {
+        showToast('Sprint logs copied to clipboard!', 'info', 2000);
+      }).catch(err => {
+        showToast('Failed to copy: ' + err.message, 'error');
+      });
+    }
+
+    async function clearSprintHistoryUI() {
+      if (!confirm('Clear all sprint execution logs and run history?')) return;
+      try {
+        const res = await fetch('/api/sprint/history/clear', { method: 'POST' });
+        const data = await res.json();
+        if (data.success) {
+          showToast(`🧹 Sprint history cleared (${data.removed_count || 0} runs removed)`, 'info');
+          fetchSprintHistory();
+        }
+      } catch (err) {
+        showToast('Clear history error: ' + err.message, 'error');
+      }
     }
 
     function syncTimeframe(val) {
@@ -8042,6 +8478,7 @@
     fetchProfiles();
     fetchStatus();
     fetchJobs();
+    fetchSprintHistory();
     initResumeDropzone();
     setInterval(fetchStatus, 4000);
     setInterval(fetchJobs, 10000);

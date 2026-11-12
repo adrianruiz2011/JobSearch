@@ -1,0 +1,72 @@
+[
+  {
+    "id": "sprint_1794500270495_xzrk",
+    "profile_key": "primary_user",
+    "user_name": "Jose Adrian Ruiz Diaz",
+    "source": "manual",
+    "started_at": "2026-11-12T16:17:50.495Z",
+    "status": "STOPPED",
+    "evaluated_count": 0,
+    "suitable_count": 0,
+    "filtered_count": 0,
+    "target_locations": [
+      "United States",
+      "Remote"
+    ],
+    "target_keywords": [
+      "MES sponsorship",
+      "MES",
+      "Digital Implementation sponsorship",
+      "Digital Implementation"
+    ],
+    "timeframe_days": 7,
+    "logs_snippet": [
+      "[11:17:50 AM] 🧹 Terminal logs cleared for fresh sprint run.",
+      "[11:17:50 AM] 🚀 Starting JobSearch Sprint for candidate: Jose Adrian Ruiz Diaz (Profile: primary_user)",
+      "[11:17:50 AM] ⏱️ Timeframe Filter: Past 7 Days (Default)",
+      "[11:17:50 AM] 📎 Resume: ./assets/resumes/adrian_ruiz_senior_mes_resume.pdf (Verified on disk)",
+      "[11:17:50 AM] ⚙️ Search Preferences: Nationwide USA Target (Any Location in US & Remote with Visa Sponsorship)",
+      "[11:17:50 AM] 🛂 Work Authorization: Visa Sponsorship REQUIRED (Targeting roles across USA offering visa sponsorship)",
+      "[11:17:50 AM] 🎯 Active Search Tags: MES sponsorship | MES | Digital Implementation sponsorship | Digital Implementation",
+      "[11:17:50 AM] 📍 Execution Order: Phase 1: Nationwide USA (Any Location in US with Visa Sponsorship) ➔ Phase 2: US Remote Only (100% Remote with Visa Sponsorship) (Quota: up to 2 evaluated jobs per phase)",
+      "[11:17:50 AM] \n============================================================",
+      "[11:17:50 AM] 🚀 [Phase 1: Nationwide USA (Any Location in US with Visa Sponsorship)] Starting Phase 1/2",
+      "[11:17:50 AM] 📍 Location Target: \"United States\" | Filter Mode: Nationwide USA (Any Location in US with Visa Sponsorship)",
+      "[11:17:50 AM] 🎯 Quota: up to 2 evaluated jobs for this phase",
+      "[11:17:50 AM] ============================================================\n",
+      "[11:17:50 AM] 🔍 [USA Wide] Searching LinkedIn for \"MES sponsorship\" in \"United States\" (past 7 days)...",
+      "[11:17:51 AM] 📋 [USA Wide] Found 10 postings for \"MES sponsorship\" in \"United States\" (window: 7d)",
+      "[11:17:51 AM] 📄 Fetching full details for job 4482168596...",
+      "[11:17:54 AM] 🧹 Sprint queue cleared (0 items removed).",
+      "[11:17:54 AM] ⏹️ Sprint stopped by user.",
+      "[11:17:54 AM] \n✅ [Phase 1: Nationwide USA (Any Location in US with Visa Sponsorship)] Completed: 0 jobs evaluated in this phase (0 suitable, 0 filtered out).",
+      "[11:17:54 AM] ⏹️ Sprint halted by user. Processed 0 jobs across executed phases (0 matches, 0 filtered out)."
+    ],
+    "full_logs": [
+      "[11:17:50 AM] 🧹 Terminal logs cleared for fresh sprint run.",
+      "[11:17:50 AM] 🚀 Starting JobSearch Sprint for candidate: Jose Adrian Ruiz Diaz (Profile: primary_user)",
+      "[11:17:50 AM] ⏱️ Timeframe Filter: Past 7 Days (Default)",
+      "[11:17:50 AM] 📎 Resume: ./assets/resumes/adrian_ruiz_senior_mes_resume.pdf (Verified on disk)",
+      "[11:17:50 AM] ⚙️ Search Preferences: Nationwide USA Target (Any Location in US & Remote with Visa Sponsorship)",
+      "[11:17:50 AM] 🛂 Work Authorization: Visa Sponsorship REQUIRED (Targeting roles across USA offering visa sponsorship)",
+      "[11:17:50 AM] 🎯 Active Search Tags: MES sponsorship | MES | Digital Implementation sponsorship | Digital Implementation",
+      "[11:17:50 AM] 📍 Execution Order: Phase 1: Nationwide USA (Any Location in US with Visa Sponsorship) ➔ Phase 2: US Remote Only (100% Remote with Visa Sponsorship) (Quota: up to 2 evaluated jobs per phase)",
+      "[11:17:50 AM] \n============================================================",
+      "[11:17:50 AM] 🚀 [Phase 1: Nationwide USA (Any Location in US with Visa Sponsorship)] Starting Phase 1/2",
+      "[11:17:50 AM] 📍 Location Target: \"United States\" | Filter Mode: Nationwide USA (Any Location in US with Visa Sponsorship)",
+      "[11:17:50 AM] 🎯 Quota: up to 2 evaluated jobs for this phase",
+      "[11:17:50 AM] ============================================================\n",
+      "[11:17:50 AM] 🔍 [USA Wide] Searching LinkedIn for \"MES sponsorship\" in \"United States\" (past 7 days)...",
+      "[11:17:51 AM] 📋 [USA Wide] Found 10 postings for \"MES sponsorship\" in \"United States\" (window: 7d)",
+      "[11:17:51 AM] 📄 Fetching full details for job 4482168596...",
+      "[11:17:54 AM] 🧹 Sprint queue cleared (0 items removed).",
+      "[11:17:54 AM] ⏹️ Sprint stopped by user.",
+      "[11:17:54 AM] \n✅ [Phase 1: Nationwide USA (Any Location in US with Visa Sponsorship)] Completed: 0 jobs evaluated in this phase (0 suitable, 0 filtered out).",
+      "[11:17:54 AM] ⏹️ Sprint halted by user. Processed 0 jobs across executed phases (0 matches, 0 filtered out)."
+    ],
+    "ended_at": "2026-11-12T16:17:54.676Z",
+    "duration_seconds": 4,
+    "error_message": "Sprint halted by user.",
+    "failure_reason": "Manually halted by user"
+  }
+]

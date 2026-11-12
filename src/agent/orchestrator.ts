@@ -4,10 +4,12 @@ import { TrackerService, getTrackerForProfile } from "../services/tracker.js";
 import { ResumeEngine } from "../services/resumeEngine.js";
 import { getCandidateProfile } from "../services/profile.js";
 import { getActiveUserProfile } from "../configLoader.js";
+import { sprintHistoryService, SprintHistoryService } from "../services/sprintHistory.js";
 import {
   SprintProgress,
   SprintOptions,
   QueuedSprint,
+  SprintExecutionLog,
   TrackedJob,
   JobDetails,
   ActiveUserProfile,
@@ -103,12 +105,15 @@ export class SprintOrchestrator {
   private isStopRequested: boolean = false;
   private customTrackerInjected: boolean = false;
   private sprintQueue: QueuedSprint[] = [];
+  private sprintHistory: SprintHistoryService;
+  private currentRunId: string | null = null;
 
   constructor(
     aiService = new AIService(),
     linkedin = new LinkedInMcpClient(),
     tracker?: TrackerService,
-    resumeEngine = new ResumeEngine(aiService)
+    resumeEngine = new ResumeEngine(aiService),
+    sprintHistory = sprintHistoryService
   ) {
     this.aiService = aiService;
     this.linkedin = linkedin;
@@ -119,6 +124,19 @@ export class SprintOrchestrator {
       this.tracker = new TrackerService();
     }
     this.resumeEngine = resumeEngine;
+    this.sprintHistory = sprintHistory;
+  }
+
+  public getHistory(limit: number = 50): SprintExecutionLog[] {
+    return this.sprintHistory.getHistory(limit);
+  }
+
+  public getHistoryRun(id: string): SprintExecutionLog | undefined {
+    return this.sprintHistory.getRun(id);
+  }
+
+  public clearHistory(): { removed_count: number } {
+    return this.sprintHistory.clearHistory();
   }
 
   public isSprintRunning(): boolean {
@@ -399,6 +417,19 @@ export class SprintOrchestrator {
       started_at: new Date().toISOString(),
     };
 
+    const runId = options.runId || `sprint_${Date.now()}_${Math.random().toString(36).substring(2, 6)}`;
+    this.currentRunId = runId;
+    const userName = activeUser?.user_metadata?.full_name || profile.candidate.name || "Primary Candidate";
+    this.sprintHistory.startRun({
+      id: runId,
+      profile_key: profileKey,
+      user_name: userName,
+      source: options.source || "manual",
+      target_locations: phases.map((p) => p.location),
+      target_keywords: keywords,
+      timeframe_days: timeframeDays,
+    });
+
     const profileLabel = activeUser ? ` (Profile: ${activeUser.profile_key})` : "";
     this.log(`🧹 Terminal logs cleared for fresh sprint run.`);
     this.log(`🚀 Starting JobSearch Sprint for candidate: ${profile.candidate.name}${profileLabel}`);
@@ -428,6 +459,17 @@ export class SprintOrchestrator {
           this.activeSprint.status = "error";
           this.activeSprint.error = err.message;
           this.activeSprint.completed_at = new Date().toISOString();
+        }
+        if (this.currentRunId) {
+          this.sprintHistory.finishRun(this.currentRunId, {
+            status: "FAILED",
+            error_message: err.message,
+            failure_details: err.stack || err.message,
+            logs: this.activeSprint?.logs || [],
+            evaluated_count: this.activeSprint?.processed_count || 0,
+            suitable_count: this.activeSprint?.suitable_count || 0,
+            filtered_count: this.activeSprint?.filtered_count || 0,
+          });
         }
       })
       .finally(() => {
@@ -459,6 +501,17 @@ export class SprintOrchestrator {
       this.activeSprint.completed_at = new Date().toISOString();
       this.activeSprint.current_keyword = undefined;
       this.log("⏹️ Sprint stopped by user.");
+    }
+    if (this.currentRunId) {
+      this.sprintHistory.finishRun(this.currentRunId, {
+        status: "STOPPED",
+        error_message: "Sprint halted by user.",
+        failure_reason: "Manually halted by user",
+        logs: this.activeSprint?.logs || [],
+        evaluated_count: this.activeSprint?.processed_count || 0,
+        suitable_count: this.activeSprint?.suitable_count || 0,
+        filtered_count: this.activeSprint?.filtered_count || 0,
+      });
     }
   }
 
@@ -825,6 +878,17 @@ export class SprintOrchestrator {
         this.log(`⏹️ Sprint halted by user. Processed ${totalProcessed} jobs across executed phases (${totalSuitable} matches, ${totalFiltered} filtered out).`);
       } else {
         this.log(`🏁 Sprint complete! Processed ${totalProcessed} jobs across all ${phases.length} phases, found ${totalSuitable} high-confidence matches (> 7.0), ${totalFiltered} filtered out.`);
+      }
+
+      if (this.currentRunId) {
+        const status = this.isStopped() ? "STOPPED" : "COMPLETED";
+        this.sprintHistory.finishRun(this.currentRunId, {
+          status,
+          logs: this.activeSprint?.logs || [],
+          evaluated_count: totalProcessed,
+          suitable_count: totalSuitable,
+          filtered_count: totalFiltered,
+        });
       }
     }
   }
