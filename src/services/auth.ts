@@ -390,3 +390,55 @@ export function registerUser(params: {
   };
 }
 
+// -------------------------------------------------------------
+// Change Password / PIN Functionality
+// -------------------------------------------------------------
+export function changeUserSecret(
+  profileKey: string,
+  currentSecret: string,
+  newSecret: string
+): { success: boolean; error?: string } {
+  initializeAdminProfileIfNeeded();
+
+  const cleanKey = String(profileKey || "").trim();
+  const cleanCurrent = String(currentSecret || "").trim();
+  const cleanNew = String(newSecret || "").trim();
+
+  if (!cleanKey) {
+    return { success: false, error: "Profile key is required." };
+  }
+  if (!cleanCurrent) {
+    return { success: false, error: "Current PIN or password is required." };
+  }
+  if (!cleanNew || cleanNew.length < 4) {
+    return { success: false, error: "New PIN or password must be at least 4 characters." };
+  }
+
+  const config = loadMultiUserConfig();
+  const profile = config.profiles[cleanKey];
+  if (!profile) {
+    return { success: false, error: `User profile "${cleanKey}" not found.` };
+  }
+
+  const auth = profile.auth;
+  if (!auth || !auth.salt || (!auth.password_hash && !auth.pin_hash)) {
+    return { success: false, error: "Profile does not have credentials configured." };
+  }
+
+  const hashToCheck = auth.password_hash || auth.pin_hash!;
+  const isValid = verifySecret(cleanCurrent, hashToCheck, auth.salt);
+  if (!isValid) {
+    return { success: false, error: "Current PIN or password is incorrect." };
+  }
+
+  const { hash, salt } = hashSecret(cleanNew);
+  profile.auth = {
+    pin_hash: hash,
+    password_hash: hash,
+    salt,
+  };
+
+  fs.writeFileSync(CONFIG.PERFIL_CONFIG_PATH, JSON.stringify(config, null, 2), "utf-8");
+  return { success: true };
+}
+

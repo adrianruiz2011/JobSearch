@@ -14,6 +14,7 @@ import {
   getSession,
   deleteSession,
   initializeAdminProfileIfNeeded,
+  changeUserSecret,
 } from "../src/services/auth.js";
 import { getTrackerForProfile, getTrackerPathForProfile } from "../src/services/tracker.js";
 import { loadMultiUserConfig } from "../src/configLoader.js";
@@ -98,6 +99,29 @@ test("Auth: Admin creates invitation, validates, and registers a new user", () =
   const aliceLogin = loginUser(testEmail, "alice1234");
   assert.strictEqual(aliceLogin.success, true);
   assert.strictEqual(aliceLogin.profileKey, reg.profileKey);
+
+  // 7. Test changeUserSecret
+  // Reject incorrect current password
+  const badOldPass = changeUserSecret(reg.profileKey!, "wrongpass", "alice5678");
+  assert.strictEqual(badOldPass.success, false);
+  assert.ok(badOldPass.error?.includes("incorrect"));
+
+  // Reject too short new password (< 4 chars)
+  const shortPass = changeUserSecret(reg.profileKey!, "alice1234", "12");
+  assert.strictEqual(shortPass.success, false);
+  assert.ok(shortPass.error?.includes("at least 4 characters"));
+
+  // Successfully change password
+  const changeOk = changeUserSecret(reg.profileKey!, "alice1234", "newAlice2026");
+  assert.strictEqual(changeOk.success, true);
+
+  // Old password should fail now
+  const oldLogin = loginUser(testEmail, "alice1234");
+  assert.strictEqual(oldLogin.success, false);
+
+  // New password should succeed
+  const newLogin = loginUser(testEmail, "newAlice2026");
+  assert.strictEqual(newLogin.success, true);
 });
 
 test("Tracker: Per-user job isolation prevents data leakage between users", () => {

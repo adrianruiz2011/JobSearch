@@ -1052,12 +1052,12 @@
             <div class="space-y-3 text-xs">
               <div>
                 <label class="block text-slate-600 dark:text-slate-400 font-medium mb-1">Username / Email</label>
-                <input type="text" id="login-input-username" value="adrian_ruiz@hotmail.com" placeholder="example@gmail.com" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded px-3 py-2 text-slate-800 dark:text-slate-200 text-xs focus:outline-none focus:border-blue-500">
+                <input type="text" id="login-input-username" autocomplete="off" placeholder="e.g. admin@company.com or primary_user" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded px-3 py-2 text-slate-800 dark:text-slate-200 text-xs focus:outline-none focus:border-blue-500">
               </div>
 
               <div>
-                <label class="block text-slate-600 dark:text-slate-400 font-medium mb-1">Password</label>
-                <input type="password" id="login-input-password" value="••••••••••••" placeholder="******" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded px-3 py-2 text-slate-800 dark:text-slate-200 text-xs focus:outline-none focus:border-blue-500">
+                <label class="block text-slate-600 dark:text-slate-400 font-medium mb-1">Password / PIN</label>
+                <input type="password" id="login-input-password" autocomplete="off" placeholder="Enter PIN or password" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded px-3 py-2 text-slate-800 dark:text-slate-200 text-xs focus:outline-none focus:border-blue-500">
               </div>
 
               <div class="flex items-center justify-between pt-1">
@@ -1065,7 +1065,10 @@
                   <input type="checkbox" id="login-remember-me" checked class="rounded border-slate-300 text-blue-600 focus:ring-0">
                   <span>Remember me</span>
                 </label>
-                <span onclick="openForgotPasswordModal()" class="text-blue-600 dark:text-sky-400 hover:underline cursor-pointer text-[11px]">Forgot your password?</span>
+                <div class="flex items-center space-x-3 text-[11px]">
+                  <span onclick="openChangePasswordModal()" class="text-emerald-600 dark:text-emerald-400 hover:underline cursor-pointer">Change Password?</span>
+                  <span onclick="openForgotPasswordModal()" class="text-blue-600 dark:text-sky-400 hover:underline cursor-pointer">Forgot?</span>
+                </div>
               </div>
             </div>
           </div>
@@ -1100,22 +1103,22 @@
               <div class="grid grid-cols-2 gap-2.5">
                 <div>
                   <label class="block text-slate-600 dark:text-slate-400 font-medium mb-1">Name</label>
-                  <input type="text" id="reg-input-name" value="Jose Adrian Ruiz Diaz" placeholder="Name" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded px-2.5 py-1.5 text-slate-800 dark:text-slate-200 text-xs focus:outline-none focus:border-blue-500">
+                  <input type="text" id="reg-input-name" placeholder="Full Name" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded px-2.5 py-1.5 text-slate-800 dark:text-slate-200 text-xs focus:outline-none focus:border-blue-500">
                 </div>
                 <div>
                   <label class="block text-slate-600 dark:text-slate-400 font-medium mb-1">Email</label>
-                  <input type="email" id="reg-input-email" value="adrian_ruiz@hotmail.com" placeholder="Email" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded px-2.5 py-1.5 text-slate-800 dark:text-slate-200 text-xs focus:outline-none focus:border-blue-500">
+                  <input type="email" id="reg-input-email" placeholder="Email" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded px-2.5 py-1.5 text-slate-800 dark:text-slate-200 text-xs focus:outline-none focus:border-blue-500">
                 </div>
               </div>
 
               <div class="grid grid-cols-2 gap-2.5">
                 <div>
                   <label class="block text-slate-600 dark:text-slate-400 font-medium mb-1">Password</label>
-                  <input type="password" id="reg-input-password" value="••••••••••••" placeholder="Password" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded px-2.5 py-1.5 text-slate-800 dark:text-slate-200 text-xs focus:outline-none focus:border-blue-500">
+                  <input type="password" id="reg-input-password" placeholder="Password" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded px-2.5 py-1.5 text-slate-800 dark:text-slate-200 text-xs focus:outline-none focus:border-blue-500">
                 </div>
                 <div>
                   <label class="block text-slate-600 dark:text-slate-400 font-medium mb-1">Retype Password</label>
-                  <input type="password" id="reg-input-retype" value="••••••••••••" placeholder="Retype Password" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded px-2.5 py-1.5 text-slate-800 dark:text-slate-200 text-xs focus:outline-none focus:border-blue-500">
+                  <input type="password" id="reg-input-retype" placeholder="Retype Password" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 rounded px-2.5 py-1.5 text-slate-800 dark:text-slate-200 text-xs focus:outline-none focus:border-blue-500">
                 </div>
               </div>
 
@@ -1888,13 +1891,40 @@
       <div id="auth-tab-login" class="p-6 space-y-4">
         <div>
           <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">Email or Username</label>
-          <input type="text" id="login-identifier" placeholder="e.g. adrian_ruiz@hotmail.com or primary_user" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-xl px-3.5 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500">
+          <input type="text" id="login-identifier" autocomplete="off" placeholder="e.g. admin@company.com, primary_user, or candidate@example.com" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-xl px-3.5 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500">
         </div>
         <div>
-          <label class="block text-xs font-medium text-slate-700 dark:text-slate-300 mb-1">PIN or Password</label>
-          <input type="password" id="login-secret" placeholder="Enter your PIN (e.g. 2026) or password" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-xl px-3.5 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500">
-          <p class="text-[11px] text-slate-400 mt-1">Default Admin PIN: <code class="font-mono bg-slate-100 dark:bg-slate-800 px-1 py-0.5 rounded">2026</code></p>
+          <div class="flex items-center justify-between mb-1">
+            <label class="block text-xs font-medium text-slate-700 dark:text-slate-300">PIN or Password</label>
+            <button type="button" onclick="openChangePasswordModal()" class="text-[11px] text-emerald-600 dark:text-emerald-400 hover:underline font-medium">Change PIN / Password?</button>
+          </div>
+          <input type="password" id="login-secret" autocomplete="off" placeholder="Enter your PIN or password" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-xl px-3.5 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500">
         </div>
+
+        <!-- Sample Profiles / Examples -->
+        <div class="p-3 rounded-xl bg-slate-50 dark:bg-slate-950/70 border border-slate-200 dark:border-slate-800 text-[11px] space-y-2">
+          <div class="flex items-center justify-between text-slate-500 dark:text-slate-400 font-medium">
+            <span>💡 Sample Login Credentials:</span>
+            <span class="text-[10px] text-slate-400">Click to autofill</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <button type="button" onclick="fillLoginExample('primary_user', '2026')" class="p-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-emerald-500 text-left transition flex items-center space-x-2 group">
+              <span class="text-base">🔑</span>
+              <div class="overflow-hidden">
+                <div class="font-bold text-slate-800 dark:text-white text-[11px] group-hover:text-emerald-500">Admin Profile</div>
+                <div class="text-[10px] text-slate-400 font-mono truncate">primary_user (PIN: 2026)</div>
+              </div>
+            </button>
+            <button type="button" onclick="fillLoginExample('candidate@example.com', '')" class="p-2 rounded-lg bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 hover:border-purple-500 text-left transition flex items-center space-x-2 group">
+              <span class="text-base">👤</span>
+              <div class="overflow-hidden">
+                <div class="font-bold text-slate-800 dark:text-white text-[11px] group-hover:text-purple-400">Candidate Profile</div>
+                <div class="text-[10px] text-slate-400 font-mono truncate">candidate@example.com</div>
+              </div>
+            </button>
+          </div>
+        </div>
+
         <div id="login-error-msg" class="hidden text-xs text-red-500 font-medium"></div>
         <button onclick="handleLoginSubmit()" class="w-full py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-xs shadow-lg shadow-emerald-500/20 transition flex items-center justify-center space-x-2">
           <span>Sign In to Dashboard</span>
@@ -1943,6 +1973,64 @@
           <span>→</span>
         </button>
       </div>
+    </div>
+  </div>
+
+  <!-- Change Password / PIN Modal -->
+  <div id="change-password-modal" class="fixed inset-0 bg-slate-950/85 backdrop-blur-md z-[110] hidden flex items-center justify-center p-4">
+    <div class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-2xl max-w-md w-full shadow-2xl overflow-hidden flex flex-col">
+      <!-- Modal Header -->
+      <div class="p-4 sm:p-5 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between bg-white dark:bg-slate-900/90">
+        <div class="flex items-center space-x-3">
+          <div class="w-9 h-9 rounded-xl bg-emerald-500/10 border border-emerald-500/30 flex items-center justify-center text-emerald-500 font-bold">
+            🔑
+          </div>
+          <div>
+            <h3 class="text-sm sm:text-base font-bold text-slate-900 dark:text-white">Change PIN or Password</h3>
+            <p class="text-xs text-slate-500 dark:text-slate-400">Update account credentials for active profile</p>
+          </div>
+        </div>
+        <button onclick="closeChangePasswordModal()" class="text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 text-lg transition">✕</button>
+      </div>
+
+      <!-- Modal Body -->
+      <form onsubmit="event.preventDefault(); submitChangePassword();" class="p-6 space-y-4 text-xs">
+        <div>
+          <label class="block font-medium text-slate-700 dark:text-slate-300 mb-1">Target Account / Profile</label>
+          <div id="change-pwd-profile-label" class="p-2 rounded-xl bg-slate-100 dark:bg-slate-800 font-mono text-xs text-slate-800 dark:text-slate-200 font-semibold flex items-center justify-between">
+            <span>primary_user</span>
+            <span class="text-[10px] text-emerald-600 dark:text-emerald-400 font-normal">Active Profile</span>
+          </div>
+        </div>
+
+        <div>
+          <label class="block font-medium text-slate-700 dark:text-slate-300 mb-1">Current PIN or Password *</label>
+          <input type="password" id="change-pwd-current" autocomplete="off" placeholder="Enter current PIN (e.g. 2026) or password" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-xl px-3.5 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500">
+        </div>
+
+        <div>
+          <label class="block font-medium text-slate-700 dark:text-slate-300 mb-1">New PIN or Password (min 4 chars) *</label>
+          <input type="password" id="change-pwd-new" autocomplete="new-password" placeholder="Enter new PIN or password" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-xl px-3.5 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500">
+        </div>
+
+        <div>
+          <label class="block font-medium text-slate-700 dark:text-slate-300 mb-1">Confirm New PIN or Password *</label>
+          <input type="password" id="change-pwd-confirm" autocomplete="new-password" placeholder="Confirm new PIN or password" class="w-full bg-slate-50 dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-xl px-3.5 py-2 text-xs text-slate-900 dark:text-white focus:outline-none focus:border-emerald-500">
+        </div>
+
+        <div id="change-pwd-error-msg" class="hidden text-xs text-red-500 font-medium"></div>
+        <div id="change-pwd-success-msg" class="hidden text-xs text-emerald-500 font-medium"></div>
+
+        <div class="pt-2 flex items-center justify-end space-x-2">
+          <button type="button" onclick="closeChangePasswordModal()" class="px-4 py-2 rounded-xl bg-white hover:bg-slate-100 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 font-medium border border-slate-300 dark:border-slate-700 transition shadow-sm">
+            Cancel
+          </button>
+          <button type="submit" id="btn-submit-change-pwd" class="px-5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold shadow-lg shadow-emerald-500/20 transition flex items-center space-x-1.5">
+            <span>💾</span>
+            <span>Update Credentials</span>
+          </button>
+        </div>
+      </form>
     </div>
   </div>
 
@@ -2347,7 +2435,13 @@
 
       <!-- Modal Footer -->
       <div class="p-3.5 sm:p-4 bg-slate-50 dark:bg-slate-950 border-t border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5 shrink-0">
-        <span id="save-status-msg" class="text-xs text-emerald-600 dark:text-emerald-400 font-medium text-center sm:text-left"></span>
+        <div class="flex items-center space-x-2">
+          <button type="button" onclick="openChangePasswordModal(editingProfileKey)" class="px-3 py-1.5 rounded-lg border border-slate-300 dark:border-slate-700 hover:bg-slate-100 dark:hover:bg-slate-800 text-slate-700 dark:text-slate-300 text-xs font-medium flex items-center space-x-1.5 transition shadow-sm">
+            <span>🔑</span>
+            <span>Change PIN / Password</span>
+          </button>
+          <span id="save-status-msg" class="text-xs text-emerald-600 dark:text-emerald-400 font-medium"></span>
+        </div>
         <div class="flex items-center space-x-2.5">
           <button onclick="closeProfileModal()" class="flex-1 sm:flex-none px-4 py-2 rounded-xl bg-white hover:bg-slate-100 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-300 text-xs font-medium border border-slate-300 dark:border-slate-700 transition shadow-sm">
             Cancel
@@ -2500,7 +2594,7 @@
         </p>
         <div>
           <label class="block font-semibold text-slate-700 dark:text-slate-300 mb-1">Registered Email</label>
-          <input type="email" id="forgot-pwd-email" value="adrian_ruiz@hotmail.com" class="w-full bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-lg px-3 py-2 text-slate-900 dark:text-slate-200 focus:outline-none focus:border-blue-500 shadow-sm">
+          <input type="email" id="forgot-pwd-email" placeholder="e.g. candidate@example.com" class="w-full bg-white dark:bg-slate-950 border border-slate-300 dark:border-slate-800 rounded-lg px-3 py-2 text-slate-900 dark:text-slate-200 focus:outline-none focus:border-blue-500 shadow-sm">
         </div>
         <div id="forgot-pwd-status" class="hidden text-xs p-3 rounded-lg"></div>
       </div>
@@ -8466,6 +8560,103 @@
       }).catch(err => {
         showToast('Failed to copy: ' + err.message, 'error');
       });
+    }
+
+    // -------------------------------------------------------------
+    // Change Password / PIN & Sample Credentials Helper
+    // -------------------------------------------------------------
+    function fillLoginExample(identifier, secret) {
+      const idEl = document.getElementById('login-identifier');
+      const secEl = document.getElementById('login-secret');
+      if (idEl) idEl.value = identifier;
+      if (secEl) secEl.value = secret;
+      const errMsg = document.getElementById('login-error-msg');
+      if (errMsg) errMsg.classList.add('hidden');
+      if (!secret && secEl) {
+        secEl.focus();
+      }
+    }
+
+    function openChangePasswordModal(targetProfileKey) {
+      const key = targetProfileKey || (currentUserSession && currentUserSession.profileKey) || (typeof editingProfileKey !== 'undefined' ? editingProfileKey : 'primary_user');
+      const labelEl = document.getElementById('change-pwd-profile-label');
+      if (labelEl) {
+        labelEl.innerHTML = `<span>${key}</span><span class="text-[10px] text-emerald-600 dark:text-emerald-400 font-normal">Active Profile</span>`;
+      }
+      const curInput = document.getElementById('change-pwd-current');
+      const newInput = document.getElementById('change-pwd-new');
+      const confInput = document.getElementById('change-pwd-confirm');
+      if (curInput) curInput.value = '';
+      if (newInput) newInput.value = '';
+      if (confInput) confInput.value = '';
+
+      document.getElementById('change-pwd-error-msg')?.classList.add('hidden');
+      document.getElementById('change-pwd-success-msg')?.classList.add('hidden');
+      document.getElementById('change-password-modal')?.classList.remove('hidden');
+      setTimeout(() => curInput?.focus(), 50);
+    }
+
+    function closeChangePasswordModal() {
+      document.getElementById('change-password-modal')?.classList.add('hidden');
+    }
+
+    async function submitChangePassword() {
+      const currentSecret = document.getElementById('change-pwd-current')?.value.trim();
+      const newSecret = document.getElementById('change-pwd-new')?.value.trim();
+      const confirmSecret = document.getElementById('change-pwd-confirm')?.value.trim();
+      const errEl = document.getElementById('change-pwd-error-msg');
+      const succEl = document.getElementById('change-pwd-success-msg');
+      const btn = document.getElementById('btn-submit-change-pwd');
+
+      if (errEl) errEl.classList.add('hidden');
+      if (succEl) succEl.classList.add('hidden');
+
+      if (!currentSecret) {
+        if (errEl) { errEl.textContent = 'Please enter your current PIN or password.'; errEl.classList.remove('hidden'); }
+        return;
+      }
+      if (!newSecret || newSecret.length < 4) {
+        if (errEl) { errEl.textContent = 'New PIN or password must be at least 4 characters.'; errEl.classList.remove('hidden'); }
+        return;
+      }
+      if (newSecret !== confirmSecret) {
+        if (errEl) { errEl.textContent = 'New passwords do not match. Please re-enter.'; errEl.classList.remove('hidden'); }
+        return;
+      }
+
+      const profileKey = (currentUserSession && currentUserSession.profileKey) || (typeof editingProfileKey !== 'undefined' ? editingProfileKey : 'primary_user');
+
+      try {
+        if (btn) btn.disabled = true;
+        const res = await fetch('/api/auth/change-password', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ profileKey, currentSecret, newSecret })
+        });
+        const data = await res.json();
+        if (data.success) {
+          if (succEl) {
+            succEl.textContent = '✓ Password updated successfully!';
+            succEl.classList.remove('hidden');
+          }
+          showToast('✓ Password updated successfully!', 'success', 2500);
+          setTimeout(() => {
+            closeChangePasswordModal();
+          }, 1200);
+        } else {
+          if (errEl) {
+            errEl.textContent = data.error || 'Failed to change password.';
+            errEl.classList.remove('hidden');
+          }
+        }
+      } catch (err) {
+        if (errEl) {
+          errEl.textContent = 'Network error: ' + err.message;
+          errEl.classList.remove('hidden');
+        }
+      } finally {
+        if (btn) btn.disabled = false;
+      }
     }
 
     // Initial load and periodic polling

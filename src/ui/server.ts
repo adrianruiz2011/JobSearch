@@ -25,6 +25,7 @@ import {
   revokeInvitation,
   validateInvitation,
   initializeAdminProfileIfNeeded,
+  changeUserSecret,
 } from "../services/auth.js";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -255,8 +256,10 @@ app.post("/api/profiles/:key/update", (req: any, res) => {
 
 app.post("/api/auth/login", (req, res) => {
   try {
-    const { identifier, secret } = req.body || {};
-    const result = loginUser(identifier, secret);
+    const { identifier, secret, username, password } = req.body || {};
+    const effectiveId = identifier || username;
+    const effectiveSecret = secret || password;
+    const result = loginUser(effectiveId, effectiveSecret);
     if (!result.success || !result.token) {
       return res.status(401).json({ error: result.error || "Login failed" });
     }
@@ -271,6 +274,23 @@ app.post("/api/auth/login", (req, res) => {
       profileKey: result.profileKey,
       role: result.role,
     });
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
+app.post("/api/auth/change-password", (req: any, res) => {
+  try {
+    const profileKey = req.userProfileKey || req.body?.profileKey || "primary_user";
+    const { currentSecret, newSecret } = req.body || {};
+    if (!currentSecret || !newSecret) {
+      return res.status(400).json({ error: "Current PIN/password and new PIN/password are required." });
+    }
+    const result = changeUserSecret(profileKey, currentSecret, newSecret);
+    if (!result.success) {
+      return res.status(400).json({ error: result.error || "Failed to change password." });
+    }
+    res.json({ success: true, message: "Password updated successfully." });
   } catch (err: any) {
     res.status(500).json({ error: err.message });
   }

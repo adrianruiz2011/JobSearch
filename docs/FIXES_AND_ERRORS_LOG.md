@@ -16,6 +16,8 @@ This document serves as the permanent, single source of truth for all architectu
 | **ERR-006** | LinkedIn InMail & Chats | Sync button only retrieved mock dummy data instead of live recruiter conversations | **RESOLVED** | 2026-11-11 |
 | **ERR-007** | Company Directory | Deleting a company did not remove it because jobs remained in tracker and card lacked delete button | **RESOLVED** | 2026-11-11 |
 | **ERR-008** | Sprint UI / Job Search Tags | Removed post-sprint keyword recommendation card that incorrectly added keywords into search tags | **RESOLVED** | 2026-11-11 |
+| **ERR-009** | Clean Functionality & Persistence | Jobs, applications, and companies resurrected on reload due to legacy migration and fallback logic | **RESOLVED** | 2026-11-12 |
+| **ERR-010** | Authentication & Password Management | Login screen exposed user private email/PIN by default; change password functionality was missing | **RESOLVED** | 2026-11-13 |
 
 ---
 
@@ -219,6 +221,36 @@ This document serves as the permanent, single source of truth for all architectu
   - `docs/FIXES_AND_ERRORS_LOG.md`: Documented incident and root cause.
 * **Regression Prevention Rule**:
   Never maintain a secondary file synchronization loop that unshifts "missing" records back into a profile tracker. When a user requests a clean operation (`clear-all` or `clean-companies`), all state stores (profile tracker, legacy tracker, and in-memory caches) must be wiped synchronously and persist across reloads and server restarts.
+
+---
+
+### ERR-010: Private User Email & PIN Defaulting in Login Screen and Missing Password Change Feature
+
+* **Symptom & Trigger**:
+  1. The unauthenticated Sign In modal and Account tab displayed the candidate's personal email (`adrian_ruiz@hotmail.com`) and default PIN (`2026`) directly in input placeholders, input values, and public helper cards. Additionally, browser auto-fill populated saved user credentials because `autocomplete="off"` was missing.
+  2. The user inquired whether a password change feature existed. Investigation revealed no backend service, API route, or frontend UI modal existed for updating user PINs or passwords.
+* **Root Cause Analysis**:
+  1. In `src/ui/public/index.html`:
+     - `#login-identifier` had `placeholder="e.g. adrian_ruiz@hotmail.com or primary_user"`.
+     - `#login-input-username`, `#reg-input-email`, and `#forgot-pwd-email` had hardcoded `value="adrian_ruiz@hotmail.com"`.
+     - `#login-secret` displayed `<p>Default Admin PIN: <code>2026</code></p>` and `#reg-input-password` had hardcoded masked values.
+     - Neither input had `autocomplete="off"`, allowing browsers to inject cached credentials into public cards.
+  2. In `src/services/auth.ts` and `src/ui/server.ts`:
+     - No function existed to verify an old PIN/password and persist a new PBKDF2/scrypt hash to `config/perfil.json`.
+     - No endpoint existed at `POST /api/auth/change-password`.
+* **Exact Fix & Files Changed**:
+  - `src/services/auth.ts`: Implemented `changeUserSecret(profileKey, currentSecret, newSecret)` which validates minimum length (>= 4 chars), verifies existing credentials with `verifySecret()`, generates a fresh salt and hash with `hashSecret()`, and updates `profile.auth` in `config/perfil.json`.
+  - `src/ui/server.ts`: Registered `POST /api/auth/change-password` endpoint with session fallback to `req.userProfileKey || "primary_user"`; hardened `POST /api/auth/login` to accept both `{ identifier, secret }` and `{ username, password }`.
+  - `src/ui/public/index.html`:
+    - Cleaned all hardcoded private email references across modal and page inputs; added `autocomplete="off"`.
+    - Replaced the single default PIN text with a generic multi-example helper containing quick-fill buttons for both Admin (`primary_user (PIN: 2026)`) and Candidate (`candidate@example.com`).
+    - Added "Change PIN / Password?" trigger buttons to the login card, User Profile modal footer, and Account view.
+    - Implemented `#change-password-modal` with current secret verification, new secret confirmation, and live client validation.
+  - `test/auth-and-multiuser.test.ts`: Added unit tests covering wrong current password rejection, minimum length validation, and successful credential updates.
+  - `docs/FIXES_AND_ERRORS_LOG.md`: Documented incident, root cause, and regression prevention rule.
+* **Regression Prevention Rule**:
+  Never hardcode private candidate identity, email, or credentials into client HTML attributes (`value`, `placeholder`, or text nodes) on unauthenticated login views. Always provide generic role examples (e.g. `admin@company.com`, `candidate@example.com`), enforce `autocomplete="off"` on authentication inputs, and provide a self-service password update path.
+
 
 
 

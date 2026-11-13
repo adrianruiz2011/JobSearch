@@ -189,3 +189,4 @@ export class SprintHistoryService {
 }
 
 export const sprintHistoryService = new SprintHistoryService();
+

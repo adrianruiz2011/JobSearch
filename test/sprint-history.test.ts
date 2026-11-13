@@ -115,3 +115,4 @@ describe("Sprint Execution Log Table & Failure Diagnostics Tests", () => {
     if (fs.existsSync(TEST_HISTORY_PATH)) fs.unlinkSync(TEST_HISTORY_PATH);
   });
 });
+
