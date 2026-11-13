@@ -18,6 +18,7 @@ This document serves as the permanent, single source of truth for all architectu
 | **ERR-008** | Sprint UI / Job Search Tags | Removed post-sprint keyword recommendation card that incorrectly added keywords into search tags | **RESOLVED** | 2026-11-11 |
 | **ERR-009** | Clean Functionality & Persistence | Jobs, applications, and companies resurrected on reload due to legacy migration and fallback logic | **RESOLVED** | 2026-11-12 |
 | **ERR-010** | Authentication & Password Management | Login screen exposed user private email/PIN by default; change password functionality was missing | **RESOLVED** | 2026-11-13 |
+| **ERR-011** | Authentication & Session Lifecycle | Sign out button retained populated credentials, left dashboard state active, and lacked full page reset | **RESOLVED** | 2026-11-13 |
 
 ---
 
@@ -250,6 +251,32 @@ This document serves as the permanent, single source of truth for all architectu
   - `docs/FIXES_AND_ERRORS_LOG.md`: Documented incident, root cause, and regression prevention rule.
 * **Regression Prevention Rule**:
   Never hardcode private candidate identity, email, or credentials into client HTML attributes (`value`, `placeholder`, or text nodes) on unauthenticated login views. Always provide generic role examples (e.g. `admin@company.com`, `candidate@example.com`), enforce `autocomplete="off"` on authentication inputs, and provide a self-service password update path.
+
+---
+
+### ERR-011: Sign Out Action from Dashboard Retaining Credentials and Lacking Full State Reset
+
+* **Symptom & Trigger**:
+  Clicking the door icon / Sign Out button from the dashboard did not cleanly log out the user:
+  1. The login modal popped up directly over the live dashboard without clearing previously typed credentials (`#login-identifier` and `#login-secret`), allowing anyone to immediately click "Sign In" and resume the session.
+  2. In-memory dashboard state, candidate avatar initials (`header-active-profile-name`), active timers, and `localStorage` auth keys (`jobsearch_auth_token`, `jobsearch_auth_user`) remained intact behind the modal.
+  3. The sign out button in the header was only a subtle icon `🚪` without clear descriptive text.
+* **Root Cause Analysis**:
+  1. In `src/ui/public/index.html`, `logoutCurrentUser()` only invoked `fetch('/api/auth/logout')`, set `currentUserSession = null`, and unhid `#auth-modal`. It never cleared the input values in `#login-identifier` and `#login-secret`, never purged `localStorage`/`sessionStorage`, and never reloaded the page (`window.location.href = '/'`).
+  2. In `src/ui/server.ts`, `res.clearCookie("jobsearch_session")` did not specify matching cookie security attributes (`path: "/"`, `httpOnly: true`, `sameSite: "lax"`), which could cause modern Chromium and WebKit browsers to ignore the cookie deletion header when attributes did not align.
+* **Exact Fix & Files Changed**:
+  - `src/ui/server.ts`: Updated `POST /api/auth/logout` to delete the session token from active store and pass matching cookie options (`{ path: "/", httpOnly: true, sameSite: "lax" }`) to `res.clearCookie()`.
+  - `src/ui/public/index.html`:
+    - Updated `logoutCurrentUser()` to purge `jobsearch_auth_token`, `jobsearch_auth_user`, and `sessionStorage`.
+    - Explicitly emptied `#login-identifier` and `#login-secret` inputs.
+    - Added an automatic clean navigation to root (`window.location.href = '/'`) after logout to flush all memory, active timers, and stale metrics.
+    - Updated the header button to display an explicit `🚪 Sign Out` label on desktop screens.
+    - Added an additional "Sign Out" button inside the User Profile modal footer alongside "Change PIN / Password".
+  - `scripts/verify-login-and-password.mjs`: Added full end-to-end automated Puppeteer test verifying that clicking Sign Out deletes cookies, wipes inputs to `""`, returns `authenticated: false`, and renders the clean login modal.
+  - `docs/FIXES_AND_ERRORS_LOG.md`: Documented incident, root cause, and regression prevention rule.
+* **Regression Prevention Rule**:
+  A user sign-out action must ALWAYS execute a total state reset: invalidate server session, clear all cookies with matching flags, wipe all client storage (`localStorage`/`sessionStorage`), clear sensitive input values, and trigger a clean navigation (`window.location.href = '/'`) so that no cached profile or candidate metrics remain visible in browser memory.
+
 
 
 

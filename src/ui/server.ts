@@ -322,7 +322,11 @@ app.post("/api/auth/logout", (req: any, res) => {
   try {
     const token = extractSessionToken(req);
     if (token) deleteSession(token);
-    res.clearCookie("jobsearch_session");
+    res.clearCookie("jobsearch_session", {
+      path: "/",
+      httpOnly: true,
+      sameSite: "lax",
+    });
     res.json({ success: true, message: "Logged out successfully" });
   } catch (err: any) {
     res.status(500).json({ error: err.message });
