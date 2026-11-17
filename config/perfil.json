@@ -67,6 +67,40 @@
       "preferences": {
         "remote_only": false
       }
+    },
+    "test_1794585432224": {
+      "user_metadata": {
+        "full_name": "Alice Wonder",
+        "email": "test_1794585432224@example.com",
+        "phone": "",
+        "location": "Troy, MI 48084"
+      },
+      "auth": {
+        "pin_hash": "6d68450bfaa9cbd94dc1bbc45498119fd25e161877747e7043ef7d234e596c5f474037e5c531cd2cbf0ce37f792eed144292bdd7fb7e3388f1ca69bb7cd48462",
+        "password_hash": "6d68450bfaa9cbd94dc1bbc45498119fd25e161877747e7043ef7d234e596c5f474037e5c531cd2cbf0ce37f792eed144292bdd7fb7e3388f1ca69bb7cd48462",
+        "salt": "8659b9dcbb7535015e90cb4742dc85a5"
+      },
+      "role": "user",
+      "resume_path": "./assets/resumes/default_resume.pdf",
+      "job_search_tags": [
+        "Manufacturing Services Specialist",
+        "MES Implementation",
+        "Automation Engineer"
+      ],
+      "preferences": {
+        "remote_only": false,
+        "work_models": [
+          "remote",
+          "hybrid"
+        ],
+        "visa_sponsorship": false,
+        "requires_sponsorship": false,
+        "target_zip": "48084",
+        "target_city_state": "Troy, MI",
+        "location_radius_miles": 30,
+        "daily_application_limit": 20
+      },
+      "created_at": "2026-11-13T15:57:12.254Z"
     }
   }
 }

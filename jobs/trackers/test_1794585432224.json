@@ -1,6 +1,6 @@
 {
   "version": "1.0",
-  "last_updated": "2026-11-10T22:11:21.234Z",
+  "last_updated": "2026-11-13T15:57:12.255Z",
   "stats": {
     "total_discovered": 0,
     "evaluated": 0,
@@ -9,7 +9,7 @@
     "rejected": 0,
     "skipped": 0,
     "today_applied_count": 0,
-    "today_date": "2026-11-10"
+    "today_date": "2026-11-13"
   },
   "jobs": []
 }
