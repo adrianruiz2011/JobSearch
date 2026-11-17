@@ -304,6 +304,42 @@ This document serves as the permanent, single source of truth for all architectu
 * **Regression Prevention Rule**:
   Filter labels and location targets must always be dynamically derived from the candidate's active profile preferences rather than hardcoded. When providing quick-toggle pills for Remote and Target Location, their combined activation must evaluate as a union (Remote OR Target Location) to reflect real candidate job-seeking behavior, and badge counters must reflect match counts within the currently active status tab.
 
+---
+
+### ERR-013: Checkbox Preferences Inconsistency & Disconnection from Database on Page Load and Sprints
+
+* **Symptom & Trigger**:
+  When loading the dashboard or opening the "User Profile & Search Preferences" modal, checkboxes appeared with stale or default selections (e.g. Remote/Hybrid forced checked, Visa Sponsorship and Nationwide unchecked) even after the user explicitly saved preferences, making it look as though settings were hardcoded. Furthermore, the user required confirmation that both manual and scheduled 8-hour cron sprints always query the latest preferences directly from the database (`config/perfil.json`).
+* **Root Cause Analysis**:
+  1. An accidental commit (`80c360c`) had truncated the end of `src/ui/public/index.html` with literal text `... [truncated for diff preview]`, and an extra closing brace `}` inside script 4 caused a fatal browser syntax error (`Unexpected token '}'`), halting client script execution.
+  2. Backend endpoints `GET /api/profiles`, `GET /api/profiles/:key`, and `GET /api/status` lacked HTTP `Cache-Control: no-store` headers, causing browsers (Chrome) to serve stale cached JSON responses instead of querying the server.
+  3. In `src/ui/public/index.html`, `loadProfileToEdit()` contained cyclic logic between `pref-nationwide` and `pref-city`: if nationwide was ever active, `pref-city` contained `"United States"`, which caused `isNationwide` to evaluate true even when unchecked by the user.
+  4. On page load, the modal checkboxes were never pre-queried from the database until the modal was opened, and opening the modal unhid the dialog before asynchronous queries resolved.
+  5. In `src/services/scheduler.ts` and `src/agent/orchestrator.ts`, `getCandidateProfile()` did not receive the active `profileKey`, and scheduled cron runs hardcoded `"primary_user"` instead of dynamically querying `loadMultiUserConfig().active_profile` from disk.
+* **Exact Fix & Files Changed**:
+  - `src/ui/server.ts`:
+    - Added `setNoCacheHeaders()` helper (`Cache-Control: no-store, no-cache, must-revalidate`, `Pragma: no-cache`, `Expires: 0`) and applied it to `GET /api/status`, `GET /api/profiles`, and `GET /api/profiles/:key`.
+    - Added dedicated `GET /api/profiles/active/current` endpoint to return the live active profile directly from disk with zero cache.
+    - Dynamically resolved active profile key from `loadMultiUserConfig().active_profile` in `app.post("/api/sprint/start")`.
+  - `src/services/scheduler.ts`:
+    - Updated `triggerScheduledSprint()` to dynamically query `loadMultiUserConfig().active_profile` from disk on every tick for both enqueuing and starting scheduled opportunity sprints.
+  - `src/agent/orchestrator.ts`:
+    - Passed active `profileKey` to `getCandidateProfile(profileKey)`.
+    - Dynamically resolved current active profile from `loadMultiUserConfig()` in `startSprint()` and `enqueueSprint()`.
+    - Added startup logging detailing the exact database constraints loaded (Work Models, Visa Sponsorship gate, search scope, remote only).
+  - `src/ui/public/index.html`:
+    - Restored the truncated script logic and removed syntax error brace `}`.
+    - Updated `fetchAllProfilesAndSelect()` and `loadProfileToEdit()` to query `/api/profiles/:key?_t=${Date.now()}` with `cache: 'no-store'`.
+    - Strictly bound all checkboxes (`Remote`, `Hybrid`, `On-Site`, `Require Visa Sponsorship`, `Open to Any Location in USA`, `Strict Remote Only`) directly to database values without destructive fallback leakage.
+    - Implemented `onToggleNationwide()` to synchronize `pref-city` with candidate's actual metro target when unchecked.
+    - Added `preloadActiveProfileFromDatabase()` to query database and initialize checkboxes on initial page load and login.
+    - Added `profileModalCloseTimeout` guard to eliminate race conditions between save toast and reopen.
+  - `scripts/verify-preference-database-sync.mjs`: Added automated Puppeteer verification script verifying database querying on boot, editing, saving, and reopening with screenshot artifacts.
+  - `docs/FIXES_AND_ERRORS_LOG.md`: Documented incident, root cause, and regression prevention rule.
+* **Regression Prevention Rule**:
+  Candidate preferences and search constraint checkboxes must always be queried directly from the backend database with explicit cache-busting (`Cache-Control: no-store`, `?_t=Date.now()`). Server endpoints must never allow browser caching of profile or status JSON, and search sprint orchestrators must reload the active candidate's profile fresh from disk on every invocation.
+
+
 
 
 

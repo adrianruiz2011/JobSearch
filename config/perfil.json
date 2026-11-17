@@ -41,7 +41,8 @@
           "Aerotek"
         ],
         "priority_targets": [],
-        "favorite_companies": []
+        "favorite_companies": [],
+        "ai_model": "qwen3.5:9b"
       },
       "role": "admin",
       "auth": {
@@ -101,6 +102,40 @@
         "daily_application_limit": 20
       },
       "created_at": "2026-11-13T15:57:12.254Z"
+    },
+    "test_1794928213469": {
+      "user_metadata": {
+        "full_name": "Alice Wonder",
+        "email": "test_1794928213469@example.com",
+        "phone": "",
+        "location": "Troy, MI 48084"
+      },
+      "auth": {
+        "pin_hash": "82fcfeb307c8ca9c1536fd92d9650e2c1cbc46ac52a6bd53c2a074f65868b753b4c3f3b17db72e18079cb7c53b8f50136d907137567285222e6d74fb7835c77e",
+        "password_hash": "82fcfeb307c8ca9c1536fd92d9650e2c1cbc46ac52a6bd53c2a074f65868b753b4c3f3b17db72e18079cb7c53b8f50136d907137567285222e6d74fb7835c77e",
+        "salt": "a7a1bab8da347cb5e0afa37cdb06683a"
+      },
+      "role": "user",
+      "resume_path": "./assets/resumes/default_resume.pdf",
+      "job_search_tags": [
+        "Manufacturing Services Specialist",
+        "MES Implementation",
+        "Automation Engineer"
+      ],
+      "preferences": {
+        "remote_only": false,
+        "work_models": [
+          "remote",
+          "hybrid"
+        ],
+        "visa_sponsorship": false,
+        "requires_sponsorship": false,
+        "target_zip": "48084",
+        "target_city_state": "Troy, MI",
+        "location_radius_miles": 30,
+        "daily_application_limit": 20
+      },
+      "created_at": "2026-11-17T15:10:13.501Z"
     }
   }
 }

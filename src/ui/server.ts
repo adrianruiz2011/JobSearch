@@ -97,8 +97,17 @@ if (!fs.existsSync(publicDir)) {
 }
 app.use(express.static(publicDir));
 
+// Helper to enforce no-cache headers for dynamic database and profile queries
+function setNoCacheHeaders(res: any) {
+  res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate, proxy-revalidate");
+  res.setHeader("Pragma", "no-cache");
+  res.setHeader("Expires", "0");
+  res.setHeader("Surrogate-Control", "no-store");
+}
+
 // System Status API
 app.get("/api/status", async (req: any, res) => {
+  setNoCacheHeaders(res);
   const aiHealth = await aiService.checkHealth();
   let linkedinSession = { setup: "unknown", profile: false, cookies: false };
   try {
@@ -107,9 +116,10 @@ app.get("/api/status", async (req: any, res) => {
     linkedinSession = { setup: "error", error: err.message } as any;
   }
 
-  const profileKey = req.userProfileKey || "primary_user";
+  const activeKeyFromDb = loadMultiUserConfig().active_profile || "primary_user";
+  const profileKey = req.userProfileKey || activeKeyFromDb;
   const trackerData = getTracker(req).getData();
-  const profile = getCandidateProfile();
+  const profile = getCandidateProfile(profileKey);
   let activeProfileInfo: any = null;
   try {
     activeProfileInfo = getActiveUserProfile(profileKey);
@@ -150,6 +160,7 @@ app.get("/api/status", async (req: any, res) => {
 
 // Profiles API - List and switch active profiles
 app.get("/api/profiles", (req: any, res) => {
+  setNoCacheHeaders(res);
   try {
     const config = loadMultiUserConfig();
     const isAdmin = req.userRole === "admin" || req.userProfileKey === "primary_user" || !req.userProfileKey;
@@ -183,8 +194,26 @@ app.get("/api/profiles", (req: any, res) => {
   }
 });
 
+// Dedicated active profile endpoint - direct from database with zero cache
+app.get("/api/profiles/active/current", (req: any, res) => {
+  setNoCacheHeaders(res);
+  try {
+    const config = loadMultiUserConfig();
+    const targetKey = req.userProfileKey || config.active_profile || "primary_user";
+    const profile = getActiveUserProfile(targetKey);
+    res.json({
+      success: true,
+      active_profile: targetKey,
+      profile,
+    });
+  } catch (err: any) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 // Single Profile API - Fetch freshest profile configuration
 app.get("/api/profiles/:key", (req: any, res) => {
+  setNoCacheHeaders(res);
   try {
     const { key } = req.params;
     const config = loadMultiUserConfig();
@@ -1094,7 +1123,8 @@ app.post("/api/sprint/start", async (req, res) => {
   try {
     const { keywords, locations, maxJobs, timeframeDays, clearLogs } = req.body || {};
     const parsedTimeframe = timeframeDays ? parseInt(String(timeframeDays), 10) : 7;
-    const profileKey = (req as any).userProfileKey || req.body?.profileKey || "primary_user";
+    const activeKeyFromDb = loadMultiUserConfig().active_profile || "primary_user";
+    const profileKey = (req as any).userProfileKey || req.body?.profileKey || activeKeyFromDb;
 
     // If a sprint is already currently running, enqueue it!
     if (orchestrator.isSprintRunning()) {

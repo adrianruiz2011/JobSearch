@@ -3,7 +3,7 @@ import { LinkedInMcpClient } from "../services/linkedin.js";
 import { TrackerService, getTrackerForProfile } from "../services/tracker.js";
 import { ResumeEngine } from "../services/resumeEngine.js";
 import { getCandidateProfile } from "../services/profile.js";
-import { getActiveUserProfile } from "../configLoader.js";
+import { getActiveUserProfile, loadMultiUserConfig } from "../configLoader.js";
 import { sprintHistoryService, SprintHistoryService } from "../services/sprintHistory.js";
 import {
   SprintProgress,
@@ -168,7 +168,8 @@ export class SprintOrchestrator {
     options: SprintOptions = {},
     source: "cron" | "manual" = "manual"
   ): { queued: boolean; queuePosition: number; item: QueuedSprint; message: string } {
-    const profileKey = options.profileKey || "primary_user";
+    const activeKeyFromDb = loadMultiUserConfig().active_profile || "primary_user";
+    const profileKey = options.profileKey || activeKeyFromDb;
 
     // Deduplication for cron sprints
     if (source === "cron") {
@@ -295,12 +296,13 @@ export class SprintOrchestrator {
       ? options.timeframeDays
       : 7;
 
-    const profileKey = options.profileKey || "primary_user";
+    const activeKeyFromDb = loadMultiUserConfig().active_profile || "primary_user";
+    const profileKey = options.profileKey || activeKeyFromDb;
     if (options.profileKey || !this.customTrackerInjected) {
       this.tracker = getTrackerForProfile(profileKey);
     }
 
-    const profile = getCandidateProfile();
+    const profile = getCandidateProfile(profileKey);
     let activeUser: ActiveUserProfile | null = null;
     try {
       activeUser = getActiveUserProfile(profileKey);
@@ -347,6 +349,15 @@ export class SprintOrchestrator {
       !prefs?.remote_only &&
       (isNationwideUS || (hasSpecifiedModels ? (rawWorkModels.includes("hybrid") || rawWorkModels.includes("on-site")) : true))
     );
+
+    this.log(`\n============================================================`);
+    this.log(`🚀 [Sprint Engine] Starting sprint for candidate: "${activeUser?.user_metadata?.full_name || profileKey}" (${profileKey})`);
+    this.log(`   Database Constraints Loaded:`);
+    this.log(`   - Allowed Work Models: ${rawWorkModels && rawWorkModels.length > 0 ? rawWorkModels.join(", ") : "All Models / Unrestricted"}`);
+    this.log(`   - Visa Sponsorship Gate: ${hasVisaReq ? "ACTIVE (Strict sponsorship requirement)" : "INACTIVE (Standard evaluation)"}`);
+    this.log(`   - Search Scope / Geography: ${isNationwideUS ? "Nationwide USA (all 50 states + US Remote)" : localTarget}`);
+    this.log(`   - Strict Remote Only: ${prefs?.remote_only ? "YES" : "NO"}`);
+    this.log(`============================================================\n`);
 
     interface SprintPhase {
       name: string;

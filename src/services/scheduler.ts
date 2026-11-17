@@ -2,6 +2,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { SprintOrchestrator } from "../agent/orchestrator.js";
+import { loadMultiUserConfig } from "../configLoader.js";
 import { SchedulerConfig, SchedulerState } from "../types.js";
 
 const __filename = fileURLToPath(import.meta.url);
@@ -122,6 +123,9 @@ export class SchedulerService {
     this.state.next_run = new Date(now.getTime() + this.state.interval_hours * 3600 * 1000).toISOString();
     this.state.run_count = (this.state.run_count || 0) + 1;
 
+    // Dynamically query current active candidate profile from database
+    const activeProfileKey = loadMultiUserConfig().active_profile || "primary_user";
+
     let started = false;
     let queued = false;
     let message = "";
@@ -130,26 +134,26 @@ export class SchedulerService {
     if (isRunning) {
       // Sprint is already running: enqueue the cron sprint!
       const queueResult = this.orchestrator.enqueueSprint({
-        profileKey: "primary_user",
+        profileKey: activeProfileKey,
         clearLogs: false,
       }, "cron");
 
       queued = true;
       this.state.last_status = "queued";
-      message = `Active sprint in progress. 8-hour cron sprint added to queue at position #${queueResult.queuePosition}.`;
+      message = `Active sprint in progress. 8-hour cron sprint added to queue for profile "${activeProfileKey}" at position #${queueResult.queuePosition}.`;
       this.state.last_message = message;
       console.log(`[SchedulerService] ⏰ ${message}`);
     } else {
       // Start sprint immediately
       try {
         await this.orchestrator.startSprint({
-          profileKey: "primary_user",
+          profileKey: activeProfileKey,
           clearLogs: false,
           source: "cron",
         });
         started = true;
         this.state.last_status = "running";
-        message = `Automated ${this.state.interval_hours}-hour opportunity sprint started.`;
+        message = `Automated ${this.state.interval_hours}-hour opportunity sprint started for profile "${activeProfileKey}".`;
         this.state.last_message = message;
         console.log(`[SchedulerService] 🚀 ${message}`);
       } catch (err: any) {
