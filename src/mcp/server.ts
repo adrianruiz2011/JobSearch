@@ -12,6 +12,7 @@ import { SprintOrchestrator } from "../agent/orchestrator.js";
 import { ResumeEngine } from "../services/resumeEngine.js";
 import { getActiveUserProfile, setActiveProfile, loadMultiUserConfig } from "../configLoader.js";
 import { JobDetails, JobEvaluation, TrackedJob } from "../types.js";
+import { detectWorkplaceType } from "../services/workplace.js";
 
 export const server = new Server(
   {
@@ -283,7 +284,7 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
         title: (args?.title as string) || "Unknown Title",
         company: (args?.company as string) || "Unknown Company",
         location: (args?.location as string) || "Unspecified",
-        workplace_type: (args?.workplace_type as string) || "Remote",
+        workplace_type: (args?.workplace_type as string) || detectWorkplaceType(args?.title as string, args?.location as string, args?.description as string) || "Hybrid",
         description: (args?.description as string) || "",
       };
 
@@ -496,18 +497,13 @@ server.setRequestHandler(CallToolRequestSchema, async (request) => {
         }
       }
 
-      // Normalize workplace type for nationwide/remote postings
-      const locLower = (details.location || "").toLowerCase().trim();
-      const descLower = (details.description || "").toLowerCase();
-      if (
-        locLower === "united states" ||
-        locLower === "usa" ||
-        locLower === "us" ||
-        locLower.includes("remote") ||
-        /\b(remote|work from home|work remotely|virtual|telecommute|may be performed in an office, remote)\b/i.test(descLower)
-      ) {
-        details.workplace_type = "Remote";
-      }
+      // Accurately determine workplace type without boilerplate false positives
+      details.workplace_type = detectWorkplaceType(
+        details.title,
+        details.location,
+        details.description,
+        details.workplace_type
+      );
 
       const mustReevaluate = !existing?.evaluation || (details.workplace_type === "Remote" && !existing.evaluation.matches_constraints);
       const evaluation: JobEvaluation = (mustReevaluate || !existing?.evaluation) ? await aiService.evaluateJob(details, profile) : existing.evaluation;

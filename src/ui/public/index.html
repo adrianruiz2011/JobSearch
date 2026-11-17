@@ -3830,7 +3830,7 @@
               <td class="py-3 px-3.5 text-slate-700 dark:text-slate-300 font-semibold min-w-[130px]">${job.company}</td>
               <td class="py-3 px-3.5 text-slate-500 whitespace-nowrap">
                 <span>📍 ${job.location || 'Remote'}</span>
-                <span class="block text-[10px] text-slate-400">${job.workplace_type || 'Remote'}</span>
+                <span class="block text-[10px] text-slate-400">${job.workplace_type || 'Unspecified'}</span>
               </td>
               <td class="py-3 px-3.5 whitespace-nowrap">
                 ${hasTailored ? `
@@ -6288,7 +6288,7 @@
               </td>
               <td class="py-3 px-3.5 whitespace-nowrap">
                 <span class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 text-[11px] font-medium border border-slate-200 dark:border-slate-700">
-                  ${job.workplace_type || 'Remote'}
+                  ${job.workplace_type || 'Unspecified'}
                 </span>
               </td>
               <td class="py-3 px-3.5 whitespace-nowrap">
@@ -6471,7 +6471,7 @@
                       <span>•</span>
                       <span class="text-slate-700 dark:text-slate-300">📍 ${job.location}</span>
                       <span>•</span>
-                      <span class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-[11px] border border-slate-200 dark:border-slate-700">${job.workplace_type || 'Remote'}</span>
+                      <span class="px-2 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-700 dark:text-slate-300 text-[11px] border border-slate-200 dark:border-slate-700">${job.workplace_type || 'Unspecified'}</span>
                       ${job.easy_apply ? '<span class="px-2 py-0.5 rounded bg-blue-50 dark:bg-blue-500/10 text-blue-700 dark:text-blue-400 border border-blue-200 dark:border-blue-500/30 text-[11px]">Easy Apply</span>' : ''}
                     </div>
                   </div>

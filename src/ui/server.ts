@@ -15,6 +15,7 @@ import { getActiveUserProfile, loadMultiUserConfig, setActiveProfile, updateUser
 import { extractResumeText } from "../services/resumeParser.js";
 import { ResumeEngine } from "../services/resumeEngine.js";
 import { JobDetails, JobEvaluation, TrackedJob } from "../types.js";
+import { detectWorkplaceType } from "../services/workplace.js";
 import {
   loginUser,
   registerUser,
@@ -766,7 +767,7 @@ app.post("/api/applications/log", (req, res) => {
       tailored_title: tailored_title ? String(tailored_title).trim() : existing?.tailored_title,
       company: String(company).trim(),
       location: String(location || existing?.location || "Detroit, MI").trim(),
-      workplace_type: workplace_type || existing?.workplace_type || "Remote",
+      workplace_type: workplace_type || existing?.workplace_type || detectWorkplaceType(title, location) || "Hybrid",
       salary: String(req.body.salary || existing?.salary || "").trim() || aiService.extractSalaryFromText(notes || ""),
       apply_url: String(apply_url || existing?.apply_url || "").trim(),
       easy_apply: existing?.easy_apply ?? false,
@@ -838,18 +839,13 @@ app.post("/api/applications/process-linkedin", async (req, res) => {
       }
     }
 
-    // Normalize workplace type for nationwide/remote postings
-    const locLower = (details.location || "").toLowerCase().trim();
-    const descLower = (details.description || "").toLowerCase();
-    if (
-      locLower === "united states" ||
-      locLower === "usa" ||
-      locLower === "us" ||
-      locLower.includes("remote") ||
-      /\b(remote|work from home|work remotely|virtual|telecommute|may be performed in an office, remote)\b/i.test(descLower)
-    ) {
-      details.workplace_type = "Remote";
-    }
+    // Accurately determine workplace type without boilerplate false positives
+    details.workplace_type = detectWorkplaceType(
+      details.title,
+      details.location,
+      details.description,
+      details.workplace_type
+    );
 
     console.log(`[LinkedIn MCP Process] Scoring job "${details.title}" at "${details.company}" (${details.location}, ${details.workplace_type})...`);
     const profile = getCandidateProfile();

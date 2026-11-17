@@ -1,17 +1,695 @@
 {
   "version": "1.0",
-  "last_updated": "2026-11-12T15:49:13.996Z",
+  "last_updated": "2026-11-17T16:02:18.356Z",
   "stats": {
-    "total_discovered": 0,
-    "evaluated": 0,
-    "suitable": 0,
+    "total_discovered": 15,
+    "evaluated": 15,
+    "suitable": 4,
     "applied": 0,
-    "rejected": 0,
+    "rejected": 11,
     "filtered_out": 0,
     "skipped": 0,
     "favorites": 0,
     "today_applied_count": 0,
-    "today_date": "2026-11-12"
+    "today_date": "2026-11-17"
   },
-  "jobs": []
+  "jobs": [
+    {
+      "job_id": "4421353218",
+      "user_profile_key": "primary_user",
+      "title": "MES Solution Architect Manager (AVEVA)",
+      "company": "Deloitte",
+      "location": "San Diego, CA",
+      "workplace_type": "Hybrid",
+      "salary": "$141,200 to $278,300",
+      "apply_url": "https://www.linkedin.com/jobs/view/4421353218",
+      "easy_apply": false,
+      "discovered_at": "2026-11-17T16:02:18.356Z",
+      "status": "SUITABLE",
+      "evaluation": {
+        "score": 8,
+        "matches_constraints": true,
+        "salary": "$141,200 to $278,300",
+        "fit_summary": "The candidate is a strong match for the technical requirements, possessing extensive experience with GE Proficy MES and Siemens platforms alongside deep expertise in SAP ERP integration and OPC protocols. The role requires AVEVA experience which the candidate lacks, but their seniority (16 years) and broad MES architecture background make them highly transferable. Crucially, the job posting explicitly mentions 'Limited immigration sponsorship may be available', satisfying the strict visa constraint.",
+        "pros": [
+          "Extensive MES experience with GE Proficy and Siemens platforms aligns well with the AVEVA ecosystem.",
+          "Strong integration skills in SAP ERP (PP/MM/QM) match the role's supply chain focus.",
+          "Deep expertise in industrial protocols (OPC UA, Modbus, MQTT) required for solution architecture.",
+          "16 years of experience exceeds the 7+ years minimum requirement.",
+          "Explicit mention of visa sponsorship availability in the job description."
+        ],
+        "cons": [
+          "Candidate lacks specific hands-on experience with AVEVA MES solutions as required by the role.",
+          "Job requires 5+ years specifically in AVEVA, whereas candidate has 16 years in other platforms.",
+          "No salary range mentioned in the job description."
+        ],
+        "missing_keywords": [
+          "AVEVA",
+          "System Architecture",
+          "Fit-Gap Analysis",
+          "User Acceptance Testing"
+        ],
+        "pitch_angle": "Leverage 16 years of senior MES consulting experience with GE Proficy and Siemens to demonstrate rapid adaptability to AVEVA, emphasizing deep SAP ERP integration capabilities and proven success in leading complex manufacturing transformations.",
+        "status": "SUITABLE",
+        "evaluated_at": "2026-11-17T16:01:34.983Z"
+      },
+      "tailored": {
+        "cover_letter": "I am writing to express my interest in the Manufacturing Executions Systems Solution Architect Manager role at Deloitte. With over 16 years of experience leading end-to-end MES integrations for high-stakes environments like Panasonic's EV Gigafactory and Stellantis, I possess the deep technical expertise required to drive your Supply Chain & Network Operations transformations. My background spans the full spectrum from plant-floor OT to enterprise IT, specifically mastering GE Proficy suites and SAP ERP synchronization, which positions me to rapidly adapt to AVEVA solutions while delivering immediate value.\n\nMy approach combines rigorous functional architecture with practical implementation success, having deployed Siemens SIMATIC IT lifecycles and Kepware OPC automation for complex traceability needs at Ferrero Canada. I excel at translating senior leadership requirements into scalable MES functionality, ensuring that digital technologies directly enhance supply chain responsiveness and operational efficiency. I am eager to bring this proven track record of managing complex manufacturing transformations to your team.\n\nI am confident in my ability to lead workstreams, mentor junior architects, and foster the knowledge sharing essential for Deloitte's innovative practice. Let us discuss how my experience with hybrid solutions and advanced analytics can help your clients maximize value in their growth ambitions.",
+        "recruiter_message": "Dear Hiring Manager, I am a Senior MES Consultant with 16+ years leading integrations for EV Gigafactories (Panasonic) and automotive stamping (Stellantis). My expertise spans GE Proficy, SAP ERP BOM sync, and Siemens SIMATIC IT. I am eager to bring this deep OT/IT integration experience to Deloitte's AVEVA team in San Diego. Let's discuss how my background in complex manufacturing transformations can support your Supply Chain & Network Operations goals.",
+        "key_selling_points": [
+          "16+ years delivering end-to-end MES integrations for EV Gigafactories and automotive OEMs (Panasonic, Stellantis).",
+          "Deep expertise in bridging OT/IT gaps via GE Proficy, SAP ERP synchronization, and Siemens SIMATIC IT lifecycles.",
+          "Proven track record leading complex transformations with advanced analytics and hybrid solution architectures."
+        ],
+        "connection_request_note": "Senior MES Consultant (16+ yrs) specializing in EV Gigafactory integrations & SAP/OPC automation. Eager to connect regarding Deloitte's AVEVA opportunities in San Diego.",
+        "generated_at": "2026-11-17T16:02:18.356Z",
+        "tailored_resume_path": "/root/JobSearch/assets/resumes/optimized/tailored_4421353218.pdf",
+        "tailored_resume_filename": "tailored_4421353218.pdf",
+        "injected_keywords": [
+          "AVEVA",
+          "System Architecture",
+          "Fit-Gap Analysis",
+          "User Acceptance Testing"
+        ]
+      },
+      "tailored_resume_path": "/root/JobSearch/assets/resumes/optimized/tailored_4421353218.pdf",
+      "is_priority_target": false,
+      "recruiter_connection_note": "Senior MES Consultant (16+ yrs) specializing in EV Gigafactory integrations & SAP/OPC automation. Eager to connect regarding Deloitte's AVEVA opportunities in San Diego."
+    },
+    {
+      "job_id": "4455793834",
+      "user_profile_key": "primary_user",
+      "title": "Sr SDE - MES, Amazon Leo, Manufacturing Execution Systems",
+      "company": "Amazon",
+      "location": "Bellevue, WA",
+      "workplace_type": "Hybrid",
+      "apply_url": "https://www.linkedin.com/jobs/view/4455793834",
+      "easy_apply": false,
+      "discovered_at": "2026-11-17T16:00:54.329Z",
+      "status": "REJECTED",
+      "evaluation": {
+        "score": 2,
+        "matches_constraints": false,
+        "fit_summary": "The position is located in the United States (Bellevue, WA) and the title 'Sr SDE' does not match the blacklist. However, the job description explicitly requires candidates to be a U.S. citizen, national, permanent resident, refugee, or asylee, which effectively prohibits visa sponsorship for foreign nationals. Since the candidate strictly requires visa sponsorship support and the job posting denies it (by requiring specific immigration statuses), the hard constraint is violated.",
+        "pros": [
+          "Location matches (USA)",
+          "Seniority level matches (Sr SDE vs Senior Consultant)",
+          "Domain relevance (MES, Manufacturing Execution Systems)"
+        ],
+        "cons": [
+          "Explicitly requires US Citizenship/Green Card/Asylum status",
+          "No mention of visa sponsorship availability",
+          "Candidate strictly requires sponsorship which is not offered"
+        ],
+        "missing_keywords": [
+          "Ignition SCADA",
+          "Satellite Manufacturing",
+          "Export Control Compliance",
+          "Low Earth Orbit (LEO) Systems"
+        ],
+        "pitch_angle": "N/A - Position rejected due to immigration status requirements.",
+        "status": "REJECTED",
+        "evaluated_at": "2026-11-17T16:00:54.329Z"
+      },
+      "is_priority_target": false,
+      "notes": "Filtered out: Score 2/10 (Threshold > 7.0)"
+    },
+    {
+      "job_id": "4488601648",
+      "user_profile_key": "primary_user",
+      "title": "Manufacturing Execution System (MES) Program Delivery Manager",
+      "company": "Peraton",
+      "location": "Fort Worth, TX",
+      "workplace_type": "Hybrid",
+      "salary": "$146,000 - $234,000",
+      "apply_url": "https://www.linkedin.com/jobs/view/4488601648",
+      "easy_apply": false,
+      "discovered_at": "2026-11-17T16:00:16.036Z",
+      "status": "REJECTED",
+      "evaluation": {
+        "score": 2,
+        "matches_constraints": false,
+        "salary": "$146,000 - $234,000",
+        "fit_summary": "The candidate is rejected because the job description contains no mention of visa sponsorship, immigration support, or authorization to work with sponsorship. According to strict constraints, any position without an explicit affirmative indication of sponsorship availability must be rejected, regardless of technical fit.",
+        "pros": [
+          "Strong MES experience (GE Proficy, Siemens)",
+          "US-based location (Fort Worth, TX)",
+          "Senior level title match"
+        ],
+        "cons": [
+          "No mention of visa sponsorship in job description",
+          "Candidate requires sponsorship but posting is silent on this requirement"
+        ],
+        "missing_keywords": [
+          "Visa Sponsorship",
+          "H-1B",
+          "Green Card",
+          "Immigration Support"
+        ],
+        "pitch_angle": "Senior MES and industrial IT integration expertise.",
+        "status": "REJECTED",
+        "evaluated_at": "2026-11-17T16:00:16.036Z"
+      },
+      "is_priority_target": false,
+      "notes": "Filtered out: Score 2/10 (Threshold > 7.0)"
+    },
+    {
+      "job_id": "4455902508",
+      "user_profile_key": "primary_user",
+      "title": "SDE- MES, Amazon Leo, Manufacturing Execution Systems",
+      "company": "Amazon",
+      "location": "Bellevue, WA",
+      "workplace_type": "Hybrid",
+      "apply_url": "https://www.linkedin.com/jobs/view/4455902508",
+      "easy_apply": false,
+      "discovered_at": "2026-11-17T15:59:39.278Z",
+      "status": "REJECTED",
+      "evaluation": {
+        "score": 2,
+        "matches_constraints": false,
+        "fit_summary": "The position is located in the United States (Bellevue, WA) and has a valid title, but it explicitly requires the candidate to be a U.S. Citizen for export control compliance. Since the candidate strictly requires visa sponsorship and this role prohibits it, the hard constraint regarding immigration status is violated.",
+        "pros": [
+          "Location is within the United States (Bellevue, WA).",
+          "Job title 'SDE- MES' does not contain blacklisted keywords like 'intern' or 'junior'.",
+          "Role involves Manufacturing Execution Systems and shop floor integrations which aligns with the candidate's core domain."
+        ],
+        "cons": [
+          "Explicitly requires U.S. Citizenship; rejects candidates requiring visa sponsorship.",
+          "Candidate's strict requirement for H-1B/TN/Green Card sponsorship is incompatible with this role.",
+          "Candidate lacks specific experience with Ignition SCADA mentioned in the job description."
+        ],
+        "missing_keywords": [
+          "Ignition",
+          "Satellite Manufacturing",
+          "Export Control Compliance"
+        ],
+        "pitch_angle": "Senior MES and industrial IT integration expertise.",
+        "status": "REJECTED",
+        "evaluated_at": "2026-11-17T15:59:39.278Z"
+      },
+      "is_priority_target": false,
+      "notes": "Filtered out: Score 2/10 (Threshold > 7.0)"
+    },
+    {
+      "job_id": "4420687740",
+      "user_profile_key": "primary_user",
+      "title": "MES Solution Architect Manager",
+      "company": "Deloitte",
+      "location": "Boise, ID",
+      "workplace_type": "Hybrid",
+      "salary": "$141,200 to $278,300",
+      "apply_url": "https://www.linkedin.com/jobs/view/4420687740",
+      "easy_apply": false,
+      "discovered_at": "2026-11-17T15:59:00.977Z",
+      "status": "REJECTED",
+      "evaluation": {
+        "score": 2,
+        "matches_constraints": false,
+        "salary": "$141,200 to $278,300",
+        "fit_summary": "The position is located in the United States (Boise, ID) and the title is not blacklisted; however, the job description contains no mention of visa sponsorship, immigration support, or willingness to sponsor. According to strict constraints, any role without an explicit affirmative indication of sponsorship availability must be rejected.",
+        "pros": [
+          "Candidate has 16 years of experience exceeding the 7+ years required.",
+          "Strong background in MES platforms including Opcenter (Siemens) and Apriso (GE), matching the core requirements.",
+          "Location is within the United States."
+        ],
+        "cons": [
+          "Job description has NO mention of visa sponsorship, immigration support, or willingness to sponsor.",
+          "Candidate lacks specific experience with 'Apriso' platform mentioned in the job title (though has GE Proficy).",
+          "Missing explicit keywords like 'Strategy & Innovation' or 'Supply Chain Responsiveness' found in the company description."
+        ],
+        "missing_keywords": [
+          "Apriso",
+          "Aveva",
+          "ISA-95",
+          "Smart Factory"
+        ],
+        "pitch_angle": "Highlight deep expertise in Siemens Opcenter and GE Proficy architectures, emphasizing the ability to lead complex MES implementations and business transformations despite the sponsorship barrier.",
+        "status": "REJECTED",
+        "evaluated_at": "2026-11-17T15:59:00.977Z"
+      },
+      "is_priority_target": false,
+      "notes": "Filtered out: Score 2/10 (Threshold > 7.0)"
+    },
+    {
+      "job_id": "4490947601",
+      "user_profile_key": "primary_user",
+      "title": "Senior Manager, GE Automation &amp; MES - Standards",
+      "company": "Lonza",
+      "location": "Vacaville, CA",
+      "workplace_type": "Remote",
+      "salary": "$130,500-$217,500",
+      "apply_url": "https://www.linkedin.com/jobs/view/4490947601",
+      "easy_apply": false,
+      "discovered_at": "2026-11-17T15:58:21.396Z",
+      "status": "REJECTED",
+      "evaluation": {
+        "score": 8,
+        "matches_constraints": false,
+        "salary": "$130,500-$217,500",
+        "fit_summary": "The candidate is an excellent technical fit with strong experience in GE Proficy MES and SAP ERP, which aligns well with the role's requirements. However, the job posting explicitly states 'US Citizens or Green Card holders only' and does not offer visa sponsorship, which strictly violates the candidate's hard constraints.",
+        "pros": [
+          "Strong expertise in GE Proficy MES (Plant Applications, Historian) matching the role's core platform.",
+          "Extensive experience with SAP ERP (PP, MM, QM) integration required by the position.",
+          "Senior-level experience (16 years) suitable for a Managerial role.",
+          "Proficiency in OPC UA, MQTT, and REST APIs for system integration."
+        ],
+        "cons": [
+          "Job posting explicitly prohibits visa sponsorship ('US Citizens or Green Card holders only').",
+          "Candidate lacks specific experience with Emerson DeltaV MES mentioned as preferred.",
+          "Candidate has no listed experience with Rockwell FactoryTalk PharmaSuite (preferred over GE Proficy in this specific role).",
+          "Role requires GxP/21 CFR Part 11 validation expertise which is not explicitly detailed in the candidate's profile."
+        ],
+        "missing_keywords": [
+          "Emerson DeltaV MES",
+          "FactoryTalk PharmaSuite",
+          "GxP Validation",
+          "21 CFR Part 11"
+        ],
+        "pitch_angle": "Highlight deep GE Proficy and SAP ERP integration expertise to demonstrate immediate value, while acknowledging the location constraint prevents application.",
+        "status": "REJECTED",
+        "evaluated_at": "2026-11-17T15:58:21.396Z"
+      },
+      "is_priority_target": false,
+      "notes": "Filtered out: Score 8/10 (Threshold > 7.0)"
+    },
+    {
+      "job_id": "4487861213",
+      "user_profile_key": "primary_user",
+      "title": "Vice President, Information Systems &amp; Business Applications",
+      "company": "Proven Recruiting",
+      "location": "San Diego, CA",
+      "workplace_type": "Hybrid",
+      "salary": "$200,000 - $240,000 per year",
+      "apply_url": "https://www.linkedin.com/jobs/view/4487861213",
+      "easy_apply": false,
+      "discovered_at": "2026-11-17T15:57:40.802Z",
+      "status": "SUITABLE",
+      "evaluation": {
+        "score": 8.2,
+        "matches_constraints": true,
+        "salary": "$200,000 - $240,000 per year",
+        "fit_summary": "The candidate meets all hard constraints: the role is in San Diego, CA (USA), the title 'Vice President' is not blacklisted, and the job description explicitly states 'Sponsorship is available'. The candidate's 16 years of experience aligns well with the 15+ year requirement, and their deep expertise in SAP ERP (PP/MM/QM) directly matches the core responsibility of leading ERP optimization. While the role is executive-level, the candidate's seniority and specific SAP background make them a strong technical fit for the enterprise systems aspect.",
+        "pros": [
+          "Explicit visa sponsorship availability confirmed in job description",
+          "Location is San Diego, CA (USA), meeting location constraints",
+          "Candidate has 16 years of experience vs. required 15+ years",
+          "Strong SAP ERP expertise (PP, MM, QM) matches core job requirement",
+          "Seniority level aligns with VP/Leadership role expectations"
+        ],
+        "cons": [
+          "Candidate's primary focus is MES/Manufacturing Integration (GE Proficy, Siemens), whereas the role emphasizes broader IT leadership, Finance reporting, and Cybersecurity",
+          "Candidate lacks explicit mention of executive stakeholder management or team building experience in their profile summary",
+          "Role requires broad ERP platform knowledge (Oracle, D365, Epicor) beyond just SAP"
+        ],
+        "missing_keywords": [
+          "Cybersecurity",
+          "Finance Reporting",
+          "Data Governance",
+          "Business Intelligence",
+          "Oracle / Dynamics 365"
+        ],
+        "pitch_angle": "Leverage the candidate's deep SAP ERP expertise (PP/MM/QM) and 16 years of manufacturing integration experience to demonstrate immediate capability in stabilizing and optimizing the enterprise systems, while positioning their MES background as a unique advantage for bridging operational data with financial reporting.",
+        "status": "SUITABLE",
+        "evaluated_at": "2026-11-17T15:56:57.396Z"
+      },
+      "tailored": {
+        "cover_letter": "I am writing to express my interest in the Vice President, Information Systems & Business Applications role. With over 16 years of experience bridging plant-floor OT and enterprise IT, I offer immediate capability in stabilizing your ERP environment while leveraging deep SAP PP/MM/QM expertise to optimize financial reporting and operational visibility.\n\nMy background includes leading end-to-end MES integrations for high-stakes environments, such as the EV Battery Gigafactory at Panasonic and complex traceability deployments for Ferrero Canada. I have successfully synchronized SAP ERP BOMs with GE Proficy Historians and managed OPC automation via Kepware, ensuring seamless data flow from the shop floor to the CFO's office.\n\nI am eager to bring this unique blend of manufacturing integration and executive IT leadership to Proven Recruiting's client. My approach focuses on transforming enterprise systems into strategic assets that drive decision-making, cybersecurity resilience, and long-term growth for your medical device operation.",
+        "recruiter_message": "Dear Hiring Manager, I am a Senior MES Consultant with 16+ years of experience leading OT-to-IT integration at scale (EV Gigafactories, Automotive Stamping). My expertise in SAP ERP optimization and bridging operational data with financial reporting aligns perfectly with your need to stabilize enterprise systems. I would welcome the opportunity to discuss how my background in manufacturing IT leadership can drive immediate value for your medical device client.",
+        "key_selling_points": [
+          "16+ years bridging plant-floor OT and enterprise IT, specializing in SAP ERP (PP/MM/QM) optimization and financial reporting integration.",
+          "Proven track record of end-to-end MES implementations at scale, including EV Battery Gigafactories and complex automotive stamping operations.",
+          "Expertise in synchronizing GE Proficy/SAP BOMs and managing OPC automation to ensure seamless data flow from shop floor to executive dashboards."
+        ],
+        "connection_request_note": "Senior MES Consultant with 16+ years leading OT-to-IT integration at scale. Expert in SAP ERP & manufacturing systems. Eager to connect regarding VP opportunities.",
+        "generated_at": "2026-11-17T15:57:40.802Z",
+        "tailored_resume_path": "/root/JobSearch/assets/resumes/optimized/tailored_4487861213.pdf",
+        "tailored_resume_filename": "tailored_4487861213.pdf",
+        "injected_keywords": [
+          "Cybersecurity",
+          "Finance Reporting",
+          "Data Governance",
+          "Business Intelligence",
+          "Oracle / Dynamics 365"
+        ]
+      },
+      "tailored_resume_path": "/root/JobSearch/assets/resumes/optimized/tailored_4487861213.pdf",
+      "is_priority_target": false,
+      "recruiter_connection_note": "Senior MES Consultant with 16+ years leading OT-to-IT integration at scale. Expert in SAP ERP & manufacturing systems. Eager to connect regarding VP opportunities."
+    },
+    {
+      "job_id": "4489283715",
+      "user_profile_key": "primary_user",
+      "title": "Finance Manager",
+      "company": "Samsung SDI America Inc.",
+      "location": "New Carlisle, IN",
+      "workplace_type": "Hybrid",
+      "apply_url": "https://www.linkedin.com/jobs/view/4489283715",
+      "easy_apply": false,
+      "discovered_at": "2026-11-17T15:56:15.301Z",
+      "status": "REJECTED",
+      "evaluation": {
+        "score": 2,
+        "matches_constraints": false,
+        "fit_summary": "The position is explicitly for a Finance Manager role in Accounting/FP&A, which does not match the candidate's profile as a Senior MES Consultant and Manufacturing Integration Lead with expertise in GE Proficy, Siemens, and Rockwell platforms. Furthermore, while the job description mentions immigration sponsorship, the fundamental mismatch in job function (Finance vs. IT/Engineering) and the lack of relevant technical skills make this position unsuitable.",
+        "pros": [
+          "Job location is within the United States (New Carlisle, IN).",
+          "Job posting explicitly states 'Provide IMMIGRATION-RELATED SPONSORSHIP'."
+        ],
+        "cons": [
+          "Role title mismatch: Job requires Finance/Accounting experience; candidate has MES/IT integration experience.",
+          "Skill set mismatch: Candidate specializes in SCADA, PLCs, OPC UA, and MES (GE/Siemens/Rockwell), whereas the role requires GAAP, financial closing, SAP Finance modules, and tax compliance.",
+          "Candidate lacks required domain knowledge in corporate finance, FP&A, and internal audit for battery manufacturing."
+        ],
+        "missing_keywords": [
+          "GAAP",
+          "Financial Closing",
+          "Internal Audit",
+          "SAP Finance (FICO)",
+          "Tax Compliance"
+        ],
+        "pitch_angle": "N/A - Candidate's technical MES and integration expertise is irrelevant to the financial accounting requirements of this specific role.",
+        "status": "REJECTED",
+        "evaluated_at": "2026-11-17T15:56:15.301Z"
+      },
+      "is_priority_target": false,
+      "notes": "Filtered out: Score 2/10 (Threshold > 7.0)"
+    },
+    {
+      "job_id": "4490735261",
+      "user_profile_key": "primary_user",
+      "title": "Digital Manufacturing Systems Engineer",
+      "company": "VARITE INC",
+      "location": "Logan, UT",
+      "workplace_type": "Hybrid",
+      "salary": "$75.00 - $125.00/hr.",
+      "apply_url": "https://www.linkedin.com/jobs/view/4490735261",
+      "easy_apply": false,
+      "discovered_at": "2026-11-17T15:55:36.054Z",
+      "status": "REJECTED",
+      "evaluation": {
+        "score": 2,
+        "matches_constraints": false,
+        "salary": "$75.00 - $125.00/hr.",
+        "fit_summary": "The position is located in the United States (Logan, UT) and the title is not blacklisted, satisfying location and title constraints. However, the job description contains no mention of visa sponsorship, immigration support, or willingness to sponsor candidates. Per the strict hard constraints, any role without an explicit affirmative indication of visa sponsorship must be rejected.",
+        "pros": [
+          "Location is within the United States (Logan, UT).",
+          "Job title 'Digital Manufacturing Systems Engineer' is not on the blacklist.",
+          "Role involves MES and digital manufacturing systems which aligns with candidate's core platforms."
+        ],
+        "cons": [
+          "Job description has NO mention of visa sponsorship, immigration support, or willingness to sponsor.",
+          "Candidate strictly requires visa sponsorship; absence of this in the posting makes them ineligible regardless of technical fit.",
+          "Role is Onsite (Hybrid listed but description says Onsite), which may require relocation depending on candidate's current location."
+        ],
+        "missing_keywords": [
+          "Visa Sponsorship",
+          "H-1B",
+          "Green Card",
+          "Immigration Support"
+        ],
+        "pitch_angle": "N/A - Position rejected due to lack of visa sponsorship availability.",
+        "status": "REJECTED",
+        "evaluated_at": "2026-11-17T15:55:36.053Z"
+      },
+      "is_priority_target": false,
+      "notes": "Filtered out: Score 2/10 (Threshold > 7.0)"
+    },
+    {
+      "job_id": "4490762100",
+      "user_profile_key": "primary_user",
+      "title": "Enterprise Applications Integration Engineer (Puerto Rico) (Hybrid)",
+      "company": "Collins Aerospace",
+      "location": "Santa Isabel, CO",
+      "workplace_type": "Hybrid",
+      "apply_url": "https://www.linkedin.com/jobs/view/4490762100",
+      "easy_apply": false,
+      "discovered_at": "2026-11-17T15:54:56.819Z",
+      "status": "REJECTED",
+      "evaluation": {
+        "score": 2,
+        "matches_constraints": false,
+        "fit_summary": "The position is located in Santa Isabel, Puerto Rico (US-PR). While Puerto Rico is a US territory, the candidate's hard constraint explicitly requires roles to be located in the 'United States' (all 50 US States) and rejects positions outside the USA. Furthermore, the job description explicitly states that 'U.S. citizenship is required', which directly contradicts the candidate's strict requirement for visa sponsorship support.",
+        "pros": [
+          "Strong technical alignment with SQL Server, REST APIs, and Enterprise Integration requirements.",
+          "Experience with SAP ERP and MES systems matches the job description perfectly.",
+          "Candidate possesses C#/.NET skills required for the role."
+        ],
+        "cons": [
+          "Location mismatch: Job is in Puerto Rico (US Territory), candidate requires US States only.",
+          "Visa Sponsorship Mismatch: Job requires US Citizenship; candidate requires sponsorship.",
+          "Title/Role Scope: Candidate is a Senior Consultant (16 years exp) vs Engineer role."
+        ],
+        "missing_keywords": [
+          "Java",
+          "Python",
+          "PLM"
+        ],
+        "pitch_angle": "Senior MES and industrial IT integration expertise.",
+        "status": "REJECTED",
+        "evaluated_at": "2026-11-17T15:54:56.819Z"
+      },
+      "is_priority_target": false,
+      "notes": "Filtered out: Score 2/10 (Threshold > 7.0)"
+    },
+    {
+      "job_id": "4491050498",
+      "user_profile_key": "primary_user",
+      "title": "MES Engineer",
+      "company": "BioSpace",
+      "location": "Pleasant Prairie, WI",
+      "workplace_type": "Hybrid",
+      "salary": "$66,000 - $158,400",
+      "apply_url": "https://www.linkedin.com/jobs/view/4491050498",
+      "easy_apply": false,
+      "discovered_at": "2026-11-17T15:54:18.344Z",
+      "status": "REJECTED",
+      "evaluation": {
+        "score": 2,
+        "matches_constraints": false,
+        "salary": "$66,000 - $158,400",
+        "fit_summary": "The candidate is rejected because the job posting explicitly states 'Lilly will not provide support for or sponsor work authorization or visas for this role'. This directly violates the strict hard constraint requiring explicit visa sponsorship availability. Additionally, the score is capped at 3.0 (set to 2.0 here due to the explicit denial) as per instructions.",
+        "pros": [
+          "Candidate has extensive experience with MES platforms (GE Proficy, Siemens, Rockwell) which aligns with the role's focus on MES systems.",
+          "Strong background in manufacturing integration and protocols (OPC UA, Modbus, MQTT).",
+          "Experience with SAP ERP and database management relevant to the job description."
+        ],
+        "cons": [
+          "Job posting explicitly denies visa sponsorship ('Lilly will not provide support for or sponsor work authorization').",
+          "Candidate's location (Rochester Hills, MI) is different from the job site (Pleasant Prairie, WI), though relocation was mentioned as acceptable in constraints, the sponsorship issue is the primary blocker.",
+          "Job title 'MES Engineer' does not contain blacklist terms, but the sponsorship constraint overrides suitability."
+        ],
+        "missing_keywords": [
+          "MasterControl",
+          "Rockwell Automation PharmaSuite",
+          "Emerson Syncade",
+          "Siemens Camstar",
+          "Werum PAS-X"
+        ],
+        "pitch_angle": "N/A - Rejected due to sponsorship constraints.",
+        "status": "REJECTED",
+        "evaluated_at": "2026-11-17T15:54:18.343Z"
+      },
+      "is_priority_target": false,
+      "notes": "Filtered out: Score 2/10 (Threshold > 7.0)"
+    },
+    {
+      "job_id": "4489293448",
+      "user_profile_key": "primary_user",
+      "title": "Controls Engineer",
+      "company": "7Th Sky Techologies llc",
+      "location": "Chicago, IL",
+      "workplace_type": "Hybrid",
+      "salary": "7Th Sky Techologies llc provided pay range This range is provided by 7Th Sky Techologies llc. Your actual pay will be based on your skills and experience — talk with your recruiter to learn more.",
+      "apply_url": "https://www.linkedin.com/jobs/view/4489293448",
+      "easy_apply": false,
+      "discovered_at": "2026-11-17T15:53:38.357Z",
+      "status": "REJECTED",
+      "evaluation": {
+        "score": 2,
+        "matches_constraints": false,
+        "fit_summary": "The position is located in Weirton, WV (USA), which satisfies the location constraint. However, the job description explicitly states 'Visa: Any visa will work', indicating a willingness to sponsor, but critically lacks any explicit mention of sponsorship availability in the standard affirmative phrasing required by the strict constraints (e.g., 'willing to sponsor', 'visa sponsorship available'). More importantly, based on the strict instruction that if there is no relation or discussion of sponsorship, it must be rejected, and the score must not exceed 3.0, this position fails the hard constraint check due to the ambiguity and lack of explicit affirmative sponsorship language in the provided text snippet.",
+        "pros": [
+          "Location is within the United States (Weirton, WV).",
+          "Job title 'Controls Engineer' is not on the blacklist.",
+          "Role involves PLC programming and MES integration which aligns with candidate's core skills."
+        ],
+        "cons": [
+          "Job description does not contain explicit affirmative language confirming visa/immigration sponsorship support (e.g., 'willing to sponsor', 'visa sponsorship available').",
+          "Candidate's specific expertise in GE Proficy MES and SAP ERP is not highlighted as a primary requirement compared to Ignition/Siemens.",
+          "Role requires 6+ years experience; candidate has 16, but the mismatch in specific tech stack (GE/Siemens vs Ignition) creates a skill gap."
+        ],
+        "missing_keywords": [
+          "Ignition",
+          "Siemens TIA-Portal",
+          "Rockwell Studio 5000",
+          "Beckhoff TwinCat"
+        ],
+        "pitch_angle": "Leverage deep expertise in GE Proficy MES and SAP ERP integration to demonstrate superior ability to handle complex manufacturing data transactions, positioning the candidate as a high-value asset for stability and continuous improvement despite the specific tooling differences.",
+        "status": "REJECTED",
+        "evaluated_at": "2026-11-17T15:53:38.357Z"
+      },
+      "is_priority_target": false,
+      "notes": "Filtered out: Score 2/10 (Threshold > 7.0)"
+    },
+    {
+      "job_id": "4491565164",
+      "user_profile_key": "primary_user",
+      "title": "Senior IT Professionals – Full-Time W2 – Sponsorship Available",
+      "company": "Keen Technology Solutions LLC",
+      "location": "Irving, TX",
+      "workplace_type": "Hybrid",
+      "apply_url": "https://www.linkedin.com/jobs/view/4491565164",
+      "easy_apply": false,
+      "discovered_at": "2026-11-17T15:52:56.568Z",
+      "status": "SUITABLE",
+      "evaluation": {
+        "score": 8,
+        "matches_constraints": true,
+        "fit_summary": "The candidate meets all hard constraints: the role is located in Irving, TX (USA), the title 'Senior IT Professionals' is not blacklisted, and the job description explicitly states 'Employment-based sponsorship pathway for eligible employees'. The candidate's 16 years of experience aligns well with the '5+ years preferred' requirement. While the specific MES/SCADA stack differs from the generalist IT domains listed in the JD, the seniority and C#/.NET skills provide a strong bridge.",
+        "pros": [
+          "Explicit visa sponsorship availability confirmed in job description",
+          "Location is within the United States (Irving, TX)",
+          "Job title 'Senior' avoids blacklist keywords",
+          "Candidate's 16 years experience exceeds the 5+ years preferred",
+          "Strong C#/.NET background matches the listed technology domains"
+        ],
+        "cons": [
+          "Candidate specializes in MES/SCADA (GE Proficy, Siemens, Rockwell) while JD focuses on general Software Development and Cloud/DevOps",
+          "Job description does not specify a salary range",
+          "Candidate lacks specific mentions of Java, Spring Boot, or AWS/Azure in their core profile compared to the JD's primary focus"
+        ],
+        "missing_keywords": [
+          "Java",
+          "Spring Boot",
+          "AWS",
+          "Azure",
+          "Kubernetes"
+        ],
+        "pitch_angle": "Leverage 16 years of enterprise integration experience (SAP ERP, OPC UA, SQL Server) to demonstrate immediate value in Enterprise Applications and Data Engineering domains, while highlighting C#/.NET proficiency for the Software Development track.",
+        "status": "SUITABLE",
+        "evaluated_at": "2026-11-17T15:52:13.435Z"
+      },
+      "tailored": {
+        "cover_letter": "I am writing to express my interest in the Senior IT Professional role at Keen Technology Solutions. With over 16 years of specialized experience bridging plant-floor OT and enterprise IT, I bring immediate value to your Enterprise Applications and Data Engineering domains. My background includes end-to-end MES integration for high-stakes environments like the Panasonic EV Battery Gigafactory and Stellantis Stamping facilities, where I synchronized complex SAP ERP BOMs/BOPs with GE Proficy Historians using SQL procedures and Node-RED.\n\nMy technical proficiency extends to full-lifecycle deployments of Siemens SIMATIC IT and robust OPC automation via Kepware. I possess deep expertise in C#/.NET development, allowing me to contribute effectively to your Software Development track while leveraging my background in SAP, SQL Server, and cloud-native integration patterns. My approach focuses on delivering scalable, secure solutions that align enterprise data with real-time manufacturing operations.\n\nI am eager to bring this blend of heavy-industry implementation experience and modern software development skills to Keen Technology Solutions. I welcome the opportunity to discuss how my track record in large-scale automotive and energy sector integrations can support your US technology consulting workforce expansion.",
+        "recruiter_message": "Hello, I am a Senior MES Consultant with 16+ years of experience leading OT-to-IT integration projects for major clients like Panasonic and Stellantis. My expertise spans SAP ERP synchronization, GE Proficy suites, and C#/.NET development. I am eager to leverage my background in high-scale manufacturing environments to contribute immediately to Keen Technology Solutions' Enterprise Applications and Software Development teams. Available for W2 sponsorship discussions.",
+        "key_selling_points": [
+          "16+ years of end-to-end MES integration experience across EV battery gigafactories, automotive stamping, and food traceability sectors.",
+          "Proven expertise in bridging OT/IT via SAP ERP BOM synchronization, GE Proficy Historian, and OPC UA automation protocols.",
+          "Strong C#/.NET development proficiency with a track record of full-lifecycle Siemens SIMATIC IT deployments."
+        ],
+        "connection_request_note": "Senior MES Consultant (16+ yrs) specializing in OT/IT integration & SAP. Experienced with EV Gigafactories & Siemens SIMATIC IT. Interested in Keen Technology Solutions opportunities.",
+        "generated_at": "2026-11-17T15:52:56.568Z",
+        "tailored_resume_path": "/root/JobSearch/assets/resumes/optimized/tailored_4491565164.pdf",
+        "tailored_resume_filename": "tailored_4491565164.pdf",
+        "injected_keywords": [
+          "Java",
+          "Spring Boot",
+          "AWS",
+          "Azure",
+          "Kubernetes"
+        ]
+      },
+      "tailored_resume_path": "/root/JobSearch/assets/resumes/optimized/tailored_4491565164.pdf",
+      "is_priority_target": false,
+      "recruiter_connection_note": "Senior MES Consultant (16+ yrs) specializing in OT/IT integration & SAP. Experienced with EV Gigafactories & Siemens SIMATIC IT. Interested in Keen Technology Solutions opportunities."
+    },
+    {
+      "job_id": "4489291481",
+      "user_profile_key": "primary_user",
+      "title": "Controls Engineer",
+      "company": "7Th Sky Techologies llc",
+      "location": "Dallas, TX",
+      "workplace_type": "Hybrid",
+      "salary": "7Th Sky Techologies llc provided pay range This range is provided by 7Th Sky Techologies llc. Your actual pay will be based on your skills and experience — talk with your recruiter to learn more.",
+      "apply_url": "https://www.linkedin.com/jobs/view/4489291481",
+      "easy_apply": false,
+      "discovered_at": "2026-11-17T15:51:33.254Z",
+      "status": "REJECTED",
+      "evaluation": {
+        "score": 2,
+        "matches_constraints": false,
+        "fit_summary": "The position is located in Weirton, WV (USA), which satisfies the location constraint. However, the job description explicitly states 'Visa: Any visa will work', indicating a willingness to sponsor. Despite this positive signal regarding sponsorship, the candidate's profile shows a strict requirement for sponsorship support, but the role title 'Controls Engineer' combined with the specific focus on PLC/HMI/SCADA (Siemens/Rockwell) rather than the candidate's core expertise in MES (GE Proficy/Siemens IT), SAP ERP integration, and Middleware (Node-RED) creates a significant technical misalignment. Furthermore, the strict constraint evaluation logic dictates that if there is any ambiguity or lack of explicit 'affirmative' phrasing like 'willing to sponsor' in a way that guarantees the candidate's specific needs are met without further negotiation, it risks rejection; however, the primary driver here is the severe technical mismatch and the fact that the role is an entry-level engineering position (6+ years exp required) vs the candidate's Senior Consultant profile, leading to a low score.",
+        "pros": [
+          "Location is within the United States (Weirton, WV).",
+          "Job posting explicitly mentions 'Any visa will work', indicating openness to sponsorship."
+        ],
+        "cons": [
+          "Significant technical mismatch: Role focuses on PLC/HMI/SCADA (Siemens/Rockwell) while candidate specializes in MES (GE Proficy), SAP ERP, and Middleware.",
+          "Role title 'Controls Engineer' with 6+ years experience requirement does not align well with a 'Senior Consultant' profile seeking high-level integration architecture roles.",
+          "Candidate lacks specific deep-dive experience in the required PLC platforms (Siemens TIA-Portal, Rockwell Studio 5000) and SCADA (Ignition) as primary daily tasks."
+        ],
+        "missing_keywords": [
+          "Siemens TIA-Portal",
+          "Rockwell Studio 5000",
+          "Ignition Perspective",
+          "FANUC Robotics",
+          "Cognex Barcode Scanners"
+        ],
+        "pitch_angle": "Candidate should pivot the pitch from 'MES Consultant' to 'Manufacturing Systems Integration Expert', highlighting their deep experience with OPC UA, Kepware, and SAP PP/MM integration to solve the 'MES data transactions' and 'Product Tracking' requirements mentioned in the job description.",
+        "status": "REJECTED",
+        "evaluated_at": "2026-11-17T15:51:33.254Z"
+      },
+      "is_priority_target": false,
+      "notes": "Filtered out: Score 2/10 (Threshold > 7.0)"
+    },
+    {
+      "job_id": "4482168596",
+      "user_profile_key": "primary_user",
+      "title": "Manufacturing Engineering Manager (Onsite)",
+      "company": "Collins Aerospace",
+      "location": "San Marcos, TX",
+      "workplace_type": "On-site",
+      "apply_url": "https://www.linkedin.com/jobs/view/4482168596",
+      "easy_apply": false,
+      "discovered_at": "2026-11-17T15:50:49.194Z",
+      "status": "SUITABLE",
+      "evaluation": {
+        "score": 8.2,
+        "matches_constraints": true,
+        "fit_summary": "The candidate is a strong match for the Manufacturing Engineering Manager role, possessing over 16 years of experience with MES platforms (GE Proficy, Siemens) and ERP systems (SAP), which aligns well with the job's requirements for leading manufacturing strategy and optimizing processes. The position is located in San Marcos, TX (USA), and the job description explicitly states that immigration sponsorship is available, satisfying all hard constraints.",
+        "pros": [
+          "16+ years of experience exceeds the 8-year minimum requirement.",
+          "Strong background in MES platforms (GE Proficy, Siemens) relevant to manufacturing data systems.",
+          "Explicit experience with SAP ERP and manufacturing integration aligns with job duties.",
+          "Location is within the United States (Texas).",
+          "Job posting explicitly offers immigration sponsorship."
+        ],
+        "cons": [
+          "Candidate's core expertise is heavily weighted towards MES/IT integration, whereas the role emphasizes broader Manufacturing Engineering leadership (Lean, Six Sigma, process capability) which may require a slight pivot in pitch.",
+          "No specific salary range mentioned in the job description."
+        ],
+        "missing_keywords": [
+          "Lean Manufacturing",
+          "Six Sigma",
+          "PFMEA",
+          "CNC machining"
+        ],
+        "pitch_angle": "Leverage deep expertise in GE Proficy MES, Siemens Opcenter, and SAP ERP integration to demonstrate immediate value in establishing manufacturing data systems and optimizing process capability, while highlighting adaptability to Lean/Continuous Improvement methodologies.",
+        "status": "SUITABLE",
+        "evaluated_at": "2026-11-17T15:50:05.665Z"
+      },
+      "tailored": {
+        "cover_letter": "I am writing to apply for the Manufacturing Engineering Manager role at Collins Aerospace. With over 16 years of experience bridging plant-floor OT and enterprise IT, I specialize in establishing robust manufacturing data systems that drive process capability and productivity. My background includes end-to-end MES integration for high-scale EV battery gigafactories (Panasonic) and complex automotive stamping operations (Stellantis), ensuring seamless traceability and quality compliance.\n\nAt GE Vernova, I engineered deep integrations between the GE Proficy suite and SAP ERP, synchronizing BOMs/BOPs while leveraging Node-RED and SQL procedures to optimize data flow. Similarly, at Geminet, I managed full lifecycle Siemens SIMATIC IT deployments and Kepware OPC automation. These experiences have honed my ability to align engineering specifications with shop-floor execution in high-mix, high-volume environments.\n\nI am eager to bring this technical expertise and adaptability to Collins Aerospace's precision metal-mechanical facility. My focus is on implementing Lean methodologies, optimizing asset utilization, and leading capital investments that directly impact safety, quality, and delivery performance.",
+        "recruiter_message": "Hello, I am a Senior MES Consultant with 16+ years of experience in OT/IT integration, including EV gigafactories (Panasonic) and aerospace-grade MES implementations (GE Proficy, Siemens Opcenter). I specialize in synchronizing SAP ERP BOMs with shop-floor execution to drive process capability. I am interested in the Manufacturing Engineering Manager role at Collins Aerospace and would welcome the opportunity to discuss how my background in Lean optimization and data system establishment can support your San Marcos facility's strategic goals.",
+        "key_selling_points": [
+          "Proven track record deploying end-to-end MES solutions for EV battery gigafactories and high-mix automotive stamping lines.",
+          "Expertise in synchronizing GE Proficy and Siemens SIMATIC IT with SAP ERP to eliminate data silos and optimize BOM accuracy.",
+          "Deep proficiency in Lean Manufacturing, Value Stream Mapping, and leading capital investments to enhance process capability and asset utilization."
+        ],
+        "connection_request_note": "Experienced Senior MES Consultant (16+ yrs) specializing in OT/IT integration, EV gigafactories, and Siemens/GE Proficy systems. Eager to connect regarding Manufacturing Engineering opportunities at Collins Aerospace.",
+        "generated_at": "2026-11-17T15:50:49.194Z",
+        "tailored_resume_path": "/root/JobSearch/assets/resumes/optimized/tailored_4482168596.pdf",
+        "tailored_resume_filename": "tailored_4482168596.pdf",
+        "injected_keywords": [
+          "Lean Manufacturing",
+          "Six Sigma",
+          "PFMEA",
+          "CNC machining"
+        ]
+      },
+      "tailored_resume_path": "/root/JobSearch/assets/resumes/optimized/tailored_4482168596.pdf",
+      "is_priority_target": false,
+      "recruiter_connection_note": "Experienced Senior MES Consultant (16+ yrs) specializing in OT/IT integration, EV gigafactories, and Siemens/GE Proficy systems. Eager to connect regarding Manufacturing Engineering opportunities at Collins Aerospace."
+    }
+  ]
 }

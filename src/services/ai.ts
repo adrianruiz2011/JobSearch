@@ -126,16 +126,20 @@ export class AIService {
       sponsorshipConstraint = `3. Visa Sponsorship: Not required. Candidate does not require visa sponsorship; do NOT reject or penalize this job based on visa sponsorship or citizenship requirements.`;
     }
 
+    const rawAllowedModels = preferences?.work_models || profile.work_preferences?.work_models || ["remote", "hybrid", "on-site"];
+    const allowedModels = Array.isArray(rawAllowedModels) && rawAllowedModels.length > 0 ? rawAllowedModels : ["remote", "hybrid", "on-site"];
+    const allowedModelsDesc = allowedModels.map((m) => m.toLowerCase()).join(", ");
+
     const locationConstraintDesc = isNationwideUS
-      ? "Candidate is open to positions at ANY location in the United States (all 50 US States, Remote, Hybrid, or On-site with relocation/sponsorship). Roles MUST be located in the United States. Reject any position located outside the USA."
+      ? `Candidate is open to positions in the United States matching allowed work models (${allowedModelsDesc}). Roles MUST be located in the United States and workplace type must match candidate allowed models. Reject any position located outside the USA or whose workplace type is not allowed.`
       : profile.work_preferences.strict_location_constraint;
 
     const locationCriteriaDesc = isNationwideUS
-      ? "1) Job is located in the United States (any US state / nationwide, 100% Remote, Hybrid, or On-site)"
+      ? `1) Job is located in the United States and workplace type matches candidate allowed work models (${allowedModelsDesc})`
       : `1) Job is 100% Remote, OR 2) Job is located in ${preferences?.target_city_state || "Michigan"} metropolitan area`;
 
     const locationRejectionNote = isNationwideUS
-      ? "If the position is located outside the United States (e.g. Europe, Asia, Latin America)"
+      ? `If the position is located outside the United States OR if its workplace type (${job.workplace_type || "Unspecified"}) is not among candidate allowed work models (${allowedModelsDesc})`
       : "If the position is on-site or hybrid in any other state outside the target location";
 
     const prompt = `

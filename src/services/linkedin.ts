@@ -3,6 +3,7 @@ import readline from "node:readline";
 import fs from "node:fs";
 import { CONFIG } from "../config.js";
 import { JobDetails } from "../types.js";
+import { detectWorkplaceType } from "./workplace.js";
 
 interface JsonRpcRequest {
   jsonrpc: "2.0";
@@ -312,13 +313,18 @@ export class LinkedInMcpClient {
         const rawCompany = match[3].replace(/<[^>]+>/g, "").trim();
         const rawLocation = match[4].replace(/<[^>]+>/g, "").trim();
 
-        const isRemoteRole = isRemoteSearch || rawLocation.toLowerCase().includes("remote") || rawTitle.toLowerCase().includes("remote");
+        const workplace_type = detectWorkplaceType(
+          rawTitle,
+          rawLocation,
+          "",
+          isRemoteSearch ? "Remote" : undefined
+        );
         results.push({
           job_id: jobId,
           title: rawTitle,
           company: rawCompany,
           location: rawLocation,
-          workplace_type: isRemoteRole ? "Remote" : "Hybrid",
+          workplace_type,
           apply_url: `https://www.linkedin.com/jobs/view/${jobId}`,
           easy_apply: false,
         });
@@ -348,14 +354,21 @@ export class LinkedInMcpClient {
         }
       }
 
+      const title = rawObj.title || rawObj.job_title || summary?.title || "Unknown Title";
+      const company = rawObj.company || rawObj.company_name || summary?.company || "Unknown Company";
+      const location = rawObj.location || summary?.location || "Unspecified";
+      const description = rawObj.description || rawObj.job_description || JSON.stringify(rawObj);
+      const rawType = rawObj.workplace_type || rawObj.work_type || summary?.workplace_type;
+      const workplace_type = detectWorkplaceType(title, location, description, rawType);
+
       return {
         job_id: jobId,
-        title: rawObj.title || rawObj.job_title || summary?.title || "Unknown Title",
-        company: rawObj.company || rawObj.company_name || summary?.company || "Unknown Company",
-        location: rawObj.location || summary?.location || "Unspecified",
-        workplace_type: rawObj.workplace_type || rawObj.work_type || summary?.workplace_type || "Remote",
+        title,
+        company,
+        location,
+        workplace_type,
         posted_time: rawObj.posted_time || rawObj.date_posted || "",
-        description: rawObj.description || rawObj.job_description || JSON.stringify(rawObj),
+        description,
         salary: rawObj.salary || rawObj.compensation || rawObj.pay_range || summary?.salary,
         apply_url: rawObj.apply_url || `https://www.linkedin.com/jobs/view/${jobId}`,
         easy_apply: Boolean(rawObj.easy_apply),
@@ -393,25 +406,7 @@ export class LinkedInMcpClient {
       const description = descMatch ? descMatch[1].replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim() : (summary?.description || "Full description on LinkedIn.");
       const salary = salaryMatch ? salaryMatch[1].replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim() : summary?.salary;
 
-      const locLower = location.toLowerCase().trim();
-      const titleLower = title.toLowerCase();
-      const descLower = description.toLowerCase();
-
-      // Detect nationwide or remote indicators
-      const isNationwide =
-        locLower === "united states" ||
-        locLower === "usa" ||
-        locLower === "us" ||
-        locLower === "anywhere";
-
-      const hasRemoteKeyword =
-        summary?.workplace_type === "Remote" ||
-        locLower.includes("remote") ||
-        titleLower.includes("remote") ||
-        isNationwide ||
-        /\b(100% remote|fully remote|work from home|work remotely|virtual position|remote role|remote position|remote opportunity|remote work|may be performed in an office, remote|remote, customer site|work may be performed in an office, remote|remote)\b/i.test(description);
-
-      const workplace_type = hasRemoteKeyword ? "Remote" : (summary?.workplace_type || "Hybrid");
+      const workplace_type = detectWorkplaceType(title, location, description, summary?.workplace_type);
 
       return {
         job_id: jobId,
@@ -431,7 +426,7 @@ export class LinkedInMcpClient {
           title: summary.title,
           company: summary.company || "Unknown Company",
           location: summary.location || "Unspecified",
-          workplace_type: summary.workplace_type || "Remote",
+          workplace_type: detectWorkplaceType(summary.title, summary.location, summary.description, summary.workplace_type),
           description: summary.description || "Description unavailable.",
           apply_url: `https://www.linkedin.com/jobs/view/${jobId}`,
           easy_apply: Boolean(summary.easy_apply),

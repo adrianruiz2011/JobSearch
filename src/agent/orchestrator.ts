@@ -17,6 +17,7 @@ import {
   ConversionFunnelStats,
 } from "../types.js";
 import { CONFIG } from "../config.js";
+import { detectWorkplaceType } from "../services/workplace.js";
 
 export function isLocationCompliant(
   job: {
@@ -26,25 +27,27 @@ export function isLocationCompliant(
     description?: string;
   },
   strictRemoteOnly: boolean = false,
-  options?: { isNationwideUS?: boolean; localTarget?: string }
+  options?: { isNationwideUS?: boolean; localTarget?: string; allowedWorkModels?: string[] }
 ): { compliant: boolean; reason?: string } {
+  const detectedWorkplace = detectWorkplaceType(job.title, job.location, job.description, job.workplace_type);
   const loc = (job.location || "").toLowerCase().trim();
-  const workplace = (job.workplace_type || "").toLowerCase().trim();
   const title = (job.title || "").toLowerCase();
   const desc = (job.description || "").slice(0, 2000).toLowerCase();
 
+  // If candidate specified allowed work models (e.g. ['remote', 'hybrid']), enforce them!
+  if (options?.allowedWorkModels && options.allowedWorkModels.length > 0) {
+    const allowed = options.allowedWorkModels.map((m) => m.toLowerCase().replace(/[^a-z]/g, ""));
+    const currentModel = detectedWorkplace.toLowerCase().replace(/[^a-z]/g, "");
+    if (!allowed.includes(currentModel)) {
+      return {
+        compliant: false,
+        reason: `Work model "${detectedWorkplace}" is not permitted by candidate preferences (allowed: ${options.allowedWorkModels.join(", ")}).`,
+      };
+    }
+  }
+
   // 1. Is it 100% Remote?
-  const isRemote =
-    workplace === "remote" ||
-    loc === "remote" ||
-    loc.startsWith("remote,") ||
-    loc.endsWith(", remote") ||
-    loc.includes("(remote)") ||
-    loc === "united states" ||
-    loc === "usa" ||
-    loc === "us" ||
-    title.includes("remote") ||
-    /\b(100% remote|fully remote|work from home|work remotely|virtual position|remote role|remote position|remote opportunity|remote work|may be performed in an office, remote|remote)\b/i.test(desc);
+  const isRemote = detectedWorkplace === "Remote";
 
   if (isRemote) {
     return { compliant: true };
@@ -54,7 +57,7 @@ export function isLocationCompliant(
   if (strictRemoteOnly) {
     return {
       compliant: false,
-      reason: `Location "${job.location || "Unspecified"}" (${job.workplace_type || "Hybrid/On-site"}) is not remote. Remote sprint phase requires 100% Remote roles.`,
+      reason: `Location "${job.location || "Unspecified"}" (${detectedWorkplace}) is not remote. Remote sprint phase requires 100% Remote roles.`,
     };
   }
 
@@ -91,7 +94,7 @@ export function isLocationCompliant(
 
   return {
     compliant: false,
-    reason: `Location "${job.location || "Unspecified"}" (${job.workplace_type || "Hybrid/On-site"}) violates geographic constraint. Candidate requires roles located in ${options?.localTarget || "Michigan"} or 100% Remote.`,
+    reason: `Location "${job.location || "Unspecified"}" (${detectedWorkplace}) violates geographic constraint. Candidate requires roles located in ${options?.localTarget || "Michigan"} or 100% Remote.`,
   };
 }
 
@@ -723,7 +726,7 @@ export class SprintOrchestrator {
                 title: item.title || kw,
                 company: item.company || "Unknown Company",
                 location: item.location || phase.location,
-                workplace_type: item.workplace_type || (phase.isRemoteOnly ? "Remote" : "Unspecified"),
+                workplace_type: detectWorkplaceType(item.title || kw, item.location || phase.location, item.description || item.snippet, item.workplace_type),
                 description: item.description || item.snippet || "No description provided.",
                 apply_url: `https://www.linkedin.com/jobs/view/${jobId}`,
                 easy_apply: Boolean(item.easy_apply),
@@ -733,9 +736,13 @@ export class SprintOrchestrator {
             if (this.isStopped()) break;
 
             // Strict Location Constraint Check: Remote, Nationwide US, or Local
-            const locCheck = isLocationCompliant(details, phase.isRemoteOnly, { isNationwideUS, localTarget });
+            const locCheck = isLocationCompliant(details, phase.isRemoteOnly, {
+              isNationwideUS,
+              localTarget,
+              allowedWorkModels: prefs?.work_models,
+            });
             if (!locCheck.compliant) {
-              const filterLabel = phase.isRemoteOnly ? "non-Remote job in Remote Phase" : (isNationwideUS ? "non-US job" : "geographic-mismatch job");
+              const filterLabel = phase.isRemoteOnly ? "non-Remote job in Remote Phase" : (isNationwideUS ? "non-US / disallowed work-model job" : "geographic-mismatch job");
               this.log(`🚫 Filtering out ${filterLabel}: "${details.title}" at "${details.company}" (${details.location}, ${details.workplace_type || "Hybrid/On-site"})`);
               const filteredJob: TrackedJob = {
                 job_id: jobId,
@@ -743,7 +750,7 @@ export class SprintOrchestrator {
                 title: details.title,
                 company: details.company,
                 location: details.location,
-                workplace_type: details.workplace_type || "Unspecified",
+                workplace_type: details.workplace_type || detectWorkplaceType(details.title, details.location, details.description),
                 salary: details.salary || this.aiService.extractSalaryFromText(details.description),
                 apply_url: details.apply_url,
                 easy_apply: Boolean(details.easy_apply),
@@ -840,7 +847,7 @@ export class SprintOrchestrator {
               title: details.title,
               company: details.company,
               location: details.location,
-              workplace_type: details.workplace_type || (phase.isRemoteOnly ? "Remote" : "Unspecified"),
+              workplace_type: details.workplace_type || detectWorkplaceType(details.title, details.location, details.description),
               salary: extractedSalary,
               apply_url: details.apply_url,
               easy_apply: details.easy_apply || false,

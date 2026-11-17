@@ -339,6 +339,38 @@ This document serves as the permanent, single source of truth for all architectu
 * **Regression Prevention Rule**:
   Candidate preferences and search constraint checkboxes must always be queried directly from the backend database with explicit cache-busting (`Cache-Control: no-store`, `?_t=Date.now()`). Server endpoints must never allow browser caching of profile or status JSON, and search sprint orchestrators must reload the active candidate's profile fresh from disk on every invocation.
 
+---
+
+### ERR-014: False Remote Workplace Classification for Explicit On-Site Roles (Boilerplate Disclaimer Leakage)
+
+* **Symptom & Trigger**:
+  The job "Manufacturing Engineering Manager (Onsite)" at Collins Aerospace (Job ID `4482168596`, San Marcos, TX) displayed as `Remote` on the UI/dashboard, but opening the job on LinkedIn confirmed it is strictly an `On-site` position.
+* **Root Cause Analysis**:
+  1. `src/services/linkedin.ts` (lines 407-414) used a loose regex:
+     `/\b(100% remote|fully remote|work from home|work remotely|virtual position|remote role|remote position|remote opportunity|remote work|may be performed in an office, remote|remote, customer site|work may be performed in an office, remote|remote)\b/i.test(description)`
+     The Collins Aerospace job posting contains standard RTX corporate boilerplate: *"regardless of whether the role is designated as on-site, hybrid or remote"*, which triggered `\bremote\b` and overrode the explicit title `(Onsite)` and structured header `<strong>Position Role Type:<br><br></strong>Onsite`.
+  2. In `src/ui/server.ts` (lines 841-852) and `src/mcp/server.ts` (lines 500-510), an unconditional normalization block checked `descLower` with `/\b(remote|...)\b/i` and forcibly assigned `details.workplace_type = "Remote"`.
+  3. `src/services/linkedin.ts` (line 315) also set `isRemoteRole = isRemoteSearch || ...`, which tagged all guest search results as `Remote` during remote sprint phases regardless of whether the title explicitly contained `(Onsite)` or physical city locations.
+  4. In `src/ui/public/index.html` (lines 3833, 6291, 6474), missing workplace values fell back to `'Remote'` rather than `'Unspecified'` or contextual detection.
+* **Exact Fix & Files Changed**:
+  - `src/services/workplace.ts`: Created unified `detectWorkplaceType(title, location, description, rawWorkplaceType)` helper with affirmative priority:
+    1. Highest Priority: Explicit on-site indicators in title (e.g. `(Onsite)`, `on-site`, `in-office`, `plant-based`) or structured role headers (`Position Role Type: Onsite`) -> `"On-site"`.
+    2. Explicit hybrid indicators in title or headers -> `"Hybrid"`.
+    3. Explicit remote indicators in title, location, or headers -> `"Remote"`.
+    4. Safe physical fallbacks -> physical cities default to `"On-site"` or `"Hybrid"`, NEVER `"Remote"`.
+  - `src/services/linkedin.ts`: Replaced loose keyword tests and remote search assumptions with `detectWorkplaceType`.
+  - `src/ui/server.ts` & `src/mcp/server.ts`: Removed hardcoded `details.workplace_type = "Remote"` normalization blocks and integrated `detectWorkplaceType`.
+  - `src/agent/orchestrator.ts`:
+    - Updated `isLocationCompliant()` to evaluate `detectWorkplaceType()` and enforce candidate `allowedWorkModels`.
+    - Prevented sprint loops from defaulting non-remote jobs to "Remote" in Phase 2.
+  - `src/services/ai.ts`: Updated prompt instructions so `matches_constraints` rejects roles whose workplace type is not allowed by candidate's `work_models`.
+  - `src/ui/public/index.html`: Replaced fallback `'Remote'` in job tables and cards with `'Unspecified'`.
+  - `jobs/tracker.json` & `jobs/trackers/primary_user.json`: Updated Job `4482168596` to `"workplace_type": "On-site"` on local and remote execution server `10.0.0.132`.
+  - `scripts/verify-workplace-onsite.mjs`: Created automated Puppeteer test verifying table display (`On-site`), remote filter exclusion, and pitch modal subtitle.
+* **Regression Prevention Rule**:
+  Never use broad regex patterns matching bare `\bremote\b` against raw job descriptions to classify workplace type, as corporate disclaimers ("whether remote, hybrid, or on-site") cause false positives. Affirmative title tags (such as `(Onsite)`) and structured role headers must strictly take precedence over description keywords, and physical locations must never default to "Remote".
+
+
 
 
 
