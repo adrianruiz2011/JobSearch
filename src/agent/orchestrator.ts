@@ -418,7 +418,7 @@ export class SprintOrchestrator {
     }
 
     const maxJobs = options.maxJobs || 15;
-    const maxJobsPerPhase = options.maxJobsPerPhase || maxJobs;
+    const maxJobsPerPhase = options.maxJobsPerPhase || options.maxJobs || 15;
 
     this.isStopRequested = false;
     this.abortController = new AbortController();
@@ -466,7 +466,7 @@ export class SprintOrchestrator {
       this.log(`🛂 Work Authorization: ${hasVisaReq ? "Visa Sponsorship REQUIRED (Targeting roles across USA offering visa sponsorship)" : "Standard / No Sponsorship Required"}`);
     }
     this.log(`🎯 Active Search Tags: ${keywords.join(" | ")}`);
-    this.log(`📍 Execution Order: ${phases.map((p) => p.name).join(" ➔ ")} (Quota: up to ${maxJobsPerPhase} evaluated jobs per phase)`);
+    this.log(`📍 Execution Order: ${phases.map((p, idx) => `Phase ${idx + 1}: ${p.name} (Quota: ${maxJobsPerPhase} evaluated jobs)`).join(" ➔ ")}`);
 
     // Run asynchronously
     this.runSprintLoop(keywords, phases, maxJobsPerPhase, timeframeDays, profile, activeUser, options.totalMaxJobs)
@@ -616,11 +616,12 @@ export class SprintOrchestrator {
 
         const phaseTag = phase.isRemoteOnly ? "Remote" : (isNationwideUS ? "USA Wide" : "Local");
         this.activeSprint!.current_keyword = `${kw} [${phaseTag}]`;
-        this.log(`🔍 [${phaseTag}] Searching LinkedIn for "${kw}" in "${phase.location}" (past ${timeframeDays} days)...`);
+        const searchKw = phase.isRemoteOnly && !kw.toLowerCase().includes("remote") ? `${kw} remote` : kw;
+        this.log(`🔍 [${phaseTag}] Searching LinkedIn for "${searchKw}" in "${phase.location}" (past ${timeframeDays} days)...`);
 
         try {
-          const rawResults = await this.linkedin.searchJobs(kw, phase.location, timeframeDays);
-          this.log(`📋 [${phaseTag}] Found ${rawResults.length} postings for "${kw}" in "${phase.location}" (window: ${timeframeDays}d)`);
+          const rawResults = await this.linkedin.searchJobs(searchKw, phase.location, timeframeDays);
+          this.log(`📋 [${phaseTag}] Found ${rawResults.length} postings for "${searchKw}" in "${phase.location}" (window: ${timeframeDays}d)`);
 
           for (const item of rawResults) {
             if (this.isStopped()) break;
@@ -639,14 +640,9 @@ export class SprintOrchestrator {
 
             // Remote Phase Fast Pre-Filter:
             if (phase.isRemoteOnly) {
-              const rawWorkplace = (item.workplace_type || "").toLowerCase().trim();
-              const rawLoc = (item.location || "").toLowerCase().trim();
-              const isStrictlyOnsite =
-                rawWorkplace === "on-site" &&
-                !rawLoc.includes("remote");
-
-              if (isStrictlyOnsite) {
-                this.log(`⏩ [Fast-Skip Remote] ${item.title || "Job"} at ${item.company || "Company"} (${item.location}) is on-site. Skipping detail fetch.`);
+              const detected = detectWorkplaceType(item.title, item.location, item.snippet || item.description, item.workplace_type);
+              if (detected === "On-site") {
+                this.log(`⏩ [Fast-Skip Non-Remote] "${item.title || "Job"}" at "${item.company || "Company"}" (${item.location}, On-site) is not Remote. Skipping in Remote Phase.`);
                 continue;
               }
             }
@@ -880,10 +876,10 @@ export class SprintOrchestrator {
         }
       }
 
-      this.log(`\n✅ [${phase.name}] Completed: ${phaseProcessed} jobs evaluated in this phase (${phaseSuitable} suitable, ${phaseFiltered} filtered out).`);
+      this.log(`\n✅ [${phase.name}] Phase ${phaseNum}/${totalPhases} Complete: ${phaseProcessed}/${maxJobsPerPhase} quota evaluated in this phase (${phaseSuitable} suitable, ${phaseFiltered} filtered out).`);
       if (phaseIdx < phases.length - 1 && !this.isStopped()) {
         const nextPhase = phases[phaseIdx + 1];
-        this.log(`➡️ Seamlessly advancing to Phase ${phaseIdx + 2}/${totalPhases}: ${nextPhase.name}...\n`);
+        this.log(`➡️ Advancing to Phase ${phaseIdx + 2}/${totalPhases}: ${nextPhase.name} (Fresh quota: up to ${maxJobsPerPhase} evaluated jobs)...\n`);
       }
     }
 

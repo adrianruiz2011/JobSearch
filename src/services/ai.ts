@@ -126,21 +126,25 @@ export class AIService {
       sponsorshipConstraint = `3. Visa Sponsorship: Not required. Candidate does not require visa sponsorship; do NOT reject or penalize this job based on visa sponsorship or citizenship requirements.`;
     }
 
+    const targetMetro = preferences?.target_city_state || "Detroit, MI";
     const rawAllowedModels = preferences?.work_models || profile.work_preferences?.work_models || ["remote", "hybrid", "on-site"];
     const allowedModels = Array.isArray(rawAllowedModels) && rawAllowedModels.length > 0 ? rawAllowedModels : ["remote", "hybrid", "on-site"];
     const allowedModelsDesc = allowedModels.map((m) => m.toLowerCase()).join(", ");
+    const isJobRemote = (job.workplace_type || "").toLowerCase().trim() === "remote";
 
     const locationConstraintDesc = isNationwideUS
       ? `Candidate is open to positions in the United States matching allowed work models (${allowedModelsDesc}). Roles MUST be located in the United States and workplace type must match candidate allowed models. Reject any position located outside the USA or whose workplace type is not allowed.`
-      : profile.work_preferences.strict_location_constraint;
+      : `Candidate is based in ${targetMetro} area. Allowed work models: ${allowedModelsDesc}.
+- 100% REMOTE ROLES: If a position is 100% Remote (Workplace Type: Remote), the candidate will work from home in ${targetMetro} for ANY company located anywhere in the United States. The employer's city/state (e.g. Dallas, TX, San Diego, CA, New York, NY, Boulder, CO, Atlanta, GA, Louisville, KY, etc.) is simply the employer's headquarters; it is FULLY COMPLIANT and MUST NOT be rejected for location mismatch!
+- HYBRID / ON-SITE ROLES: If a position requires in-person on-site or hybrid presence, it MUST be located in ${targetMetro} metropolitan area. Reject any hybrid or on-site position located outside ${targetMetro}.`;
 
     const locationCriteriaDesc = isNationwideUS
       ? `1) Job is located in the United States and workplace type matches candidate allowed work models (${allowedModelsDesc})`
-      : `1) Job is 100% Remote, OR 2) Job is located in ${preferences?.target_city_state || "Michigan"} metropolitan area`;
+      : `1) Job is 100% Remote (candidate works remotely from home for any US employer regardless of employer headquarters/city), OR 2) Job is on-site/hybrid located in ${targetMetro} metropolitan area`;
 
     const locationRejectionNote = isNationwideUS
       ? `If the position is located outside the United States OR if its workplace type (${job.workplace_type || "Unspecified"}) is not among candidate allowed work models (${allowedModelsDesc})`
-      : "If the position is on-site or hybrid in any other state outside the target location";
+      : `If the position is an ON-SITE or HYBRID role located outside ${targetMetro}, or located outside the United States (CRITICAL: 100% Remote positions with US employers anywhere in the country are fully compliant and MUST NOT be rejected for location mismatch)`;
 
     const prompt = `
 You are the AI Hiring & Alignment Assessor for:
@@ -162,7 +166,7 @@ Job ID: ${job.job_id}
 Title: ${job.title}
 Company: ${job.company}
 Location: ${job.location}
-Workplace Type: ${job.workplace_type || "Unspecified"}
+Workplace Type: ${job.workplace_type || "Unspecified"}${isJobRemote ? " (100% Remote Work from Home - Employer city/state is corporate headquarters)" : ""}
 Description:
 """
 ${job.description.slice(0, 4000)}

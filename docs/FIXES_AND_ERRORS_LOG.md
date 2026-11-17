@@ -370,6 +370,28 @@ This document serves as the permanent, single source of truth for all architectu
 * **Regression Prevention Rule**:
   Never use broad regex patterns matching bare `\bremote\b` against raw job descriptions to classify workplace type, as corporate disclaimers ("whether remote, hybrid, or on-site") cause false positives. Affirmative title tags (such as `(Onsite)`) and structured role headers must strictly take precedence over description keywords, and physical locations must never default to "Remote".
 
+---
+
+### ERR-015: False Location Rejections in Phase 2 (Remote) for Non-Local Employer Headquarters & Enforcing 15-Quota Per Phase
+
+* **Symptom & Trigger**:
+  During opportunity sprints containing Phase 2 (*Remote Only*), remote roles posted by companies headquartered outside the candidate's home metro (e.g. IBM in Dallas, TX, Eli Lilly in Lebanon, IN, Deloitte in Charlotte/Miami/San Diego) were evaluated by AI but rejected with `matches_constraints: false` and score 1–2 due to `Location mismatch: Candidate is in Detroit, MI; Job is in Dallas, TX`. This caused Phase 2 to filter out 14 of 15 jobs and fail to produce viable remote matches. The user also requested ensuring a quota of 15 evaluated jobs on each phase.
+* **Root Cause Analysis**:
+  1. In `src/services/ai.ts`, the hard constraint prompt instructions for local candidates (`isNationwideUS = false`) stated:
+     `Roles MUST be either 100% REMOTE, or HYBRID / ON-SITE located in Detroit, MI metropolitan area. Strictly REJECT any hybrid or on-site position located outside this target region.`
+     When evaluating a 100% remote job, the AI model (Qwen 3.5) cross-referenced the candidate's residence (`Rochester Hills, MI 48307`) with the employer's listed city (e.g. `Dallas, TX`, `San Diego, CA`) and concluded that the physical location was outside Detroit, triggering a false-positive rejection for "location mismatch" despite the role being remote.
+  2. In `src/agent/orchestrator.ts`, during Phase 2 (`isRemoteOnly: true`), search queries (`searchJobs`) passed bare keywords (`kw`) without appending `remote`, causing LinkedIn guest search to return on-site/hybrid roles in other cities. Furthermore, fast-skip pre-filtering only caught jobs whose raw workplace was strictly `"on-site"`, allowing non-remote roles into AI scoring where they consumed the 15-job quota.
+* **Exact Fix & Files Changed**:
+  - `src/services/ai.ts`: Updated prompt instructions to explicitly clarify that for 100% Remote roles, the candidate works remotely from home in Detroit for ANY employer located anywhere in the United States, and that employer corporate city/state (Dallas, TX, San Diego, CA, etc.) is NEVER a location mismatch. Added explicit tag `(100% Remote Work from Home - Employer city/state is corporate headquarters)` in `JOB TO EVALUATE`.
+  - `src/agent/orchestrator.ts`:
+    - In Phase 2 (`isRemoteOnly: true`), automatically appended `remote` to search keywords (e.g. `${kw} remote`) so LinkedIn search returns authentic remote roles.
+    - Updated fast-skip pre-filter in Phase 2 to evaluate `detectWorkplaceType()` and immediately skip non-remote jobs before AI scoring.
+    - Guaranteed each sprint phase has an explicit quota of 15 evaluated jobs (`maxJobsPerPhase = options.maxJobsPerPhase || options.maxJobs || 15`), logged with clear phase quota milestones (`Phase 1: 15 evaluated jobs ➔ Phase 2: 15 evaluated jobs`).
+  - `src/ui/public/index.html`: Updated sprint config modal label to "Phase Evaluation Quota: Evaluated jobs quota per phase (e.g. 15 Local + 15 Remote = 30 Total evaluated)".
+* **Regression Prevention Rule**:
+  AI assessment prompts must always explicitly state that remote roles may have employer headquarters in any US city and must never be penalized as geographic mismatches against the candidate's home city. Fast-skip pre-filters must drop non-remote postings before AI scoring so phase quotas are never consumed by geographic mismatches.
+
+
 
 
 
