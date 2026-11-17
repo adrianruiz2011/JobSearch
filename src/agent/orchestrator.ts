@@ -316,6 +316,9 @@ export class SprintOrchestrator {
       : profile.search_criteria.keywords;
 
     const prefs = activeUser?.preferences;
+    if (prefs?.ai_model) {
+      this.aiService.setModel(prefs.ai_model);
+    }
     const hasVisaReq = Boolean(prefs?.visa_sponsorship || prefs?.requires_sponsorship);
     const isNationwideUS = Boolean(
       prefs?.nationwide_us ||

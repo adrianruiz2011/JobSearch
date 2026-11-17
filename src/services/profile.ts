@@ -96,6 +96,10 @@ export function getCandidateProfile(overrideProfileKey?: string): CandidateProfi
           parsed.work_preferences.requires_sponsorship = val;
           parsed.work_preferences.visa_sponsorship = val;
         }
+
+        if (Array.isArray(prefs.company_blacklist)) {
+          parsed.search_criteria.company_blacklist = [...prefs.company_blacklist];
+        }
       }
     }
   } catch (err: any) {
