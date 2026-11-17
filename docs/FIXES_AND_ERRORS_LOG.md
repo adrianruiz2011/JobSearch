@@ -277,6 +277,34 @@ This document serves as the permanent, single source of truth for all architectu
 * **Regression Prevention Rule**:
   A user sign-out action must ALWAYS execute a total state reset: invalidate server session, clear all cookies with matching flags, wipe all client storage (`localStorage`/`sessionStorage`), clear sensitive input values, and trigger a clean navigation (`window.location.href = '/'`) so that no cached profile or candidate metrics remain visible in browser memory.
 
+---
+
+### ERR-012: Absence of Remote and Dynamic Profile Target Location Filters on Jobs View
+
+* **Symptom & Trigger**:
+  On the Jobs view (`#jobs` / `#page-jobs`), candidates could only filter by job status tabs (Qualified, Favorites, All, Applied, Filtered) and free text query. There was no quick way to filter specifically for Remote positions or for positions located within the candidate's target location (e.g. `MI: Michigan` / `Detroit, MI`), nor any visible dynamic badge showing how many jobs in the current status tab matched Remote or the candidate's target state/city.
+* **Root Cause Analysis**:
+  1. The Jobs page UI controls lacked interactive toggle pills and dropdown selectors for workplace models (`Remote`, `Hybrid`, `On-site`) and candidate target geography.
+  2. While candidate target state (`preferences.target_state = "MI"`) and target city/state (`preferences.target_city_state = "Detroit, MI"`) existed in profile configuration (`config/perfil.json`), the UI client never derived or exposed these parameters dynamically into the filter toolbar.
+  3. The client-side `renderJobs()` pipeline lacked logic to match jobs by workplace flexibility (`isJobRemote()`) or geography (`isJobMatchingProfileLocation()`), nor did it maintain dynamic count badges across status tab switches.
+* **Exact Fix & Files Changed**:
+  - `src/ui/public/index.html`:
+    - Added Workplace dropdown (`#select-filter-workplace`) and Location dropdown (`#select-filter-location`) into the top controls row.
+    - Added dedicated Target Filters toolbar sub-row below the status tabs containing:
+      - Quick toggle pill for `🌐 Remote` with live count badge (`#badge-count-remote`).
+      - Quick toggle pill for `📍 Target Location` (`#btn-filter-location`) with dynamic label (`#label-filter-target-location`, e.g. "MI: Michigan") and live count badge (`#badge-count-location`).
+      - Clear / Reset Target Filters button (`#btn-clear-target-filters`) which appears whenever any target/workplace filter is active.
+      - Profile Target indicator badge (`#jobs-profile-target-badge`, e.g. "Detroit, MI (MI: Michigan)").
+    - Added US States lookup map (`US_STATE_MAP`) and `getProfileTargetLocation()` to dynamically resolve state abbreviations (e.g. `MI` -> `Michigan`, formatted as `"MI: Michigan"`) and city targets directly from the active profile preferences.
+    - Added matching helper functions (`isJobRemote`, `isJobHybrid`, `isJobOnSite`, `isJobMatchingProfileLocation`).
+    - Added two-way state synchronization (`updateJobFilterCounts`, `toggleJobRemoteFilter`, `toggleJobLocationFilter`, `onSelectWorkplaceFilter`, `onSelectLocationFilter`, `clearJobTargetFilters`).
+    - Updated `renderJobs()` to calculate live badge counts per status tab, support single toggle or combined Remote OR Target Location filtering, and maintain table pagination consistency.
+  - `scripts/verify-jobs-filters.mjs`: Added automated Puppeteer verification script verifying Remote count, dynamic "MI: Michigan" label, combined filtering, and reset behavior with screenshot artifacts.
+  - `docs/FIXES_AND_ERRORS_LOG.md`: Documented incident, root cause, and regression prevention rule.
+* **Regression Prevention Rule**:
+  Filter labels and location targets must always be dynamically derived from the candidate's active profile preferences rather than hardcoded. When providing quick-toggle pills for Remote and Target Location, their combined activation must evaluate as a union (Remote OR Target Location) to reflect real candidate job-seeking behavior, and badge counters must reflect match counts within the currently active status tab.
+
+
 
 
 

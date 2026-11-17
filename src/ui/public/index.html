@@ -513,6 +513,20 @@
             <span class="hidden sm:inline">entries</span>
           </div>
 
+          <!-- Workplace selector -->
+          <select id="select-filter-workplace" onchange="onSelectWorkplaceFilter(this.value)" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-2.5 py-2 text-xs text-slate-800 dark:text-slate-200 focus:outline-none focus:border-blue-500 shadow-sm cursor-pointer" title="Filter by Workplace">
+            <option value="all">Workplace: All</option>
+            <option value="remote">🌐 Remote Only</option>
+            <option value="hybrid">🏢 Hybrid Only</option>
+            <option value="on-site">📍 On-Site Only</option>
+          </select>
+
+          <!-- Location selector -->
+          <select id="select-filter-location" onchange="onSelectLocationFilter(this.value)" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-2.5 py-2 text-xs text-slate-800 dark:text-slate-200 focus:outline-none focus:border-emerald-500 shadow-sm cursor-pointer" title="Filter by Location">
+            <option value="all">Location: All</option>
+            <option value="target" id="option-filter-target-location">📍 Target: MI: Michigan</option>
+          </select>
+
           <div class="relative flex-1 sm:w-64">
             <input type="text" id="filter-search" oninput="renderJobs()" placeholder="Search position or company..." class="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs rounded-xl pl-8 pr-3 py-2 text-slate-800 dark:text-slate-200 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-emerald-500 shadow-sm">
             <span class="absolute left-2.5 top-2.5 text-slate-400 text-xs">🔍</span>
@@ -547,6 +561,43 @@
         <button onclick="filterStatus('REJECTED')" class="tab-btn shrink-0 px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 transition shadow-sm" data-status="REJECTED">
           Filtered (<span id="count-tab-rejected">0</span>)
         </button>
+      </div>
+
+      <!-- Sub-filter bar: Remote & Target Location (Values read dynamically from profile) -->
+      <div class="flex flex-wrap items-center justify-between gap-2.5 p-2.5 bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl shadow-sm text-xs">
+        <div class="flex items-center flex-wrap gap-2">
+          <span class="text-slate-400 dark:text-slate-500 font-bold uppercase text-[10px] tracking-wider flex items-center space-x-1">
+            <span>🎯</span>
+            <span>Target Filters:</span>
+          </span>
+
+          <!-- Remote Pill Toggle -->
+          <button type="button" id="btn-filter-remote" onclick="toggleJobRemoteFilter()" class="px-3 py-1.5 rounded-lg border text-xs font-semibold transition flex items-center space-x-1.5 bg-slate-50 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-blue-500 dark:hover:border-blue-500 shadow-sm" title="Toggle Remote positions">
+            <span>🌐</span>
+            <span>Remote</span>
+            <span id="badge-count-remote" class="ml-1 px-1.5 py-0.2 rounded-full text-[10px] bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 font-mono">0</span>
+          </button>
+
+          <!-- Profile Target Location Pill Toggle -->
+          <button type="button" id="btn-filter-location" onclick="toggleJobLocationFilter()" class="px-3 py-1.5 rounded-lg border text-xs font-semibold transition flex items-center space-x-1.5 bg-slate-50 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-emerald-500 dark:hover:border-emerald-500 shadow-sm" title="Toggle jobs matching candidate profile target city/state">
+            <span>📍</span>
+            <span id="label-filter-target-location">MI: Michigan</span>
+            <span id="badge-count-location" class="ml-1 px-1.5 py-0.2 rounded-full text-[10px] bg-slate-200 dark:bg-slate-700 text-slate-700 dark:text-slate-200 font-mono">0</span>
+          </button>
+
+          <!-- Clear Target Filters -->
+          <button type="button" id="btn-clear-target-filters" onclick="clearJobTargetFilters()" class="hidden px-2.5 py-1.5 rounded-lg text-[11px] font-medium text-slate-500 hover:text-slate-800 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition flex items-center space-x-1">
+            <span>✕</span>
+            <span>Reset Target Filters</span>
+          </button>
+        </div>
+
+        <!-- Target Location Profile Indicator -->
+        <div class="flex items-center space-x-1.5 text-[11px] text-slate-500 dark:text-slate-400">
+          <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
+          <span>Profile Target:</span>
+          <span id="jobs-profile-target-badge" class="font-bold text-slate-800 dark:text-slate-200 font-mono">Detroit, MI (MI: Michigan)</span>
+        </div>
       </div>
 
       <!-- Container: Table or Cards -->
@@ -5033,7 +5084,10 @@
       chatSearchQuery: '',
       chatTone: 'professional',
       chatModel: null,
-      chatSyncInProgress: false
+      chatSyncInProgress: false,
+      jobsRemoteFilter: false,
+      jobsLocationFilter: false,
+      jobsWorkplaceFilter: 'all'
     };
 
     // Card Window Controls (Minimize & Dismiss)
@@ -5530,6 +5584,9 @@
         const res = await fetch('/api/status');
         const data = await res.json();
         state.status = data;
+        if (typeof updateJobProfileTargetLocation === 'function') {
+          updateJobProfileTargetLocation();
+        }
         
         // Update header badges (Desktop and Mobile)
         if (data.ai) {
@@ -5835,6 +5892,224 @@
       }
     }
 
+    // US States mapping for dynamic profile target location resolution
+    const US_STATE_MAP = {
+      AL: 'Alabama', AK: 'Alaska', AZ: 'Arizona', AR: 'Arkansas', CA: 'California',
+      CO: 'Colorado', CT: 'Connecticut', DE: 'Delaware', FL: 'Florida', GA: 'Georgia',
+      HI: 'Hawaii', ID: 'Idaho', IL: 'Illinois', IN: 'Indiana', IA: 'Iowa',
+      KS: 'Kansas', KY: 'Kentucky', LA: 'Louisiana', ME: 'Maine', MD: 'Maryland',
+      MA: 'Massachusetts', MI: 'Michigan', MN: 'Minnesota', MS: 'Mississippi', MO: 'Missouri',
+      MT: 'Montana', NE: 'Nebraska', NV: 'Nevada', NH: 'New Hampshire', NJ: 'New Jersey',
+      NM: 'New Mexico', NY: 'New York', NC: 'North Carolina', ND: 'North Dakota', OH: 'Ohio',
+      OK: 'Oklahoma', OR: 'Oregon', PA: 'Pennsylvania', RI: 'Rhode Island', SC: 'South Carolina',
+      SD: 'South Dakota', TN: 'Tennessee', TX: 'Texas', UT: 'Utah', VT: 'Vermont',
+      VA: 'Virginia', WA: 'Washington', WV: 'West Virginia', WI: 'Wisconsin', WY: 'Wyoming',
+      DC: 'District of Columbia', PR: 'Puerto Rico'
+    };
+
+    function getProfileTargetLocation() {
+      const pData = state.profilesData || (typeof allProfilesData !== 'undefined' ? allProfilesData : null);
+      const activeKey = pData?.active_profile || state.status?.active_profile || 'primary_user';
+      const profile = (pData?.profiles || []).find(p => p.key === activeKey) || (pData?.profiles && pData.profiles[0]) || null;
+      const pref = profile?.preferences || {};
+      const meta = profile?.user_metadata || {};
+      const candidate = state.status?.candidate || {};
+
+      let targetState = (pref.target_state || '').trim().toUpperCase();
+      let targetCityState = (pref.target_city_state || '').trim();
+      let candidateLoc = (candidate.location || meta.location || '').trim();
+
+      if (!targetState && targetCityState) {
+        const m = targetCityState.match(/\b([A-Z]{2})\b/);
+        if (m && US_STATE_MAP[m[1]]) targetState = m[1];
+      }
+      if (!targetState && candidateLoc) {
+        const m = candidateLoc.match(/\b([A-Z]{2})\b/);
+        if (m && US_STATE_MAP[m[1]]) targetState = m[1];
+      }
+      if (!targetState) targetState = 'MI';
+
+      const stateName = US_STATE_MAP[targetState] || targetState;
+      const displayLabel = `${targetState}: ${stateName}`;
+
+      let city = '';
+      if (targetCityState) {
+        city = targetCityState.split(',')[0].trim();
+      }
+      let candidateCity = '';
+      if (candidateLoc) {
+        candidateCity = candidateLoc.split(',')[0].trim();
+      }
+
+      return {
+        stateCode: targetState,
+        stateName: stateName,
+        city: city || 'Detroit',
+        candidateCity: candidateCity,
+        targetCityState: targetCityState || `${city || 'Detroit'}, ${targetState}`,
+        displayLabel: displayLabel,
+        displayBadge: `${targetCityState || (city ? city + ', ' + targetState : stateName)} (${displayLabel})`
+      };
+    }
+
+    function updateJobProfileTargetLocation() {
+      const targetLoc = getProfileTargetLocation();
+      const labelEl = document.getElementById('label-filter-target-location');
+      if (labelEl) labelEl.textContent = targetLoc.displayLabel;
+      const optEl = document.getElementById('option-filter-target-location');
+      if (optEl) optEl.textContent = `📍 Target: ${targetLoc.displayLabel}`;
+      const badgeEl = document.getElementById('jobs-profile-target-badge');
+      if (badgeEl) badgeEl.textContent = targetLoc.displayBadge;
+    }
+
+    function isJobRemote(job) {
+      if (!job) return false;
+      const wp = (job.workplace_type || '').toLowerCase();
+      const loc = (job.location || '').toLowerCase();
+      const title = (job.title || '').toLowerCase();
+      const model = (job.work_model || '').toLowerCase();
+      return wp.includes('remote') || loc.includes('remote') || title.includes('remote') || model.includes('remote');
+    }
+
+    function isJobHybrid(job) {
+      if (!job) return false;
+      const wp = (job.workplace_type || '').toLowerCase();
+      const loc = (job.location || '').toLowerCase();
+      return wp.includes('hybrid') || loc.includes('hybrid');
+    }
+
+    function isJobOnSite(job) {
+      if (!job) return false;
+      const wp = (job.workplace_type || '').toLowerCase();
+      return wp.includes('on-site') || wp.includes('onsite');
+    }
+
+    function isJobMatchingProfileLocation(job, targetLoc) {
+      if (!job || !targetLoc) return false;
+      const loc = (job.location || '').toLowerCase();
+      if (!loc) return false;
+
+      // 1. Check state code (e.g., "MI") with boundary checks
+      if (targetLoc.stateCode) {
+        const stateRegex = new RegExp(`(^|[\\s,;/-])${targetLoc.stateCode}([\\s,;/-]|$)`, 'i');
+        if (stateRegex.test(job.location || '')) return true;
+      }
+      // 2. Check full state name (e.g. "michigan")
+      if (targetLoc.stateName && loc.includes(targetLoc.stateName.toLowerCase())) {
+        return true;
+      }
+      // 3. Check target city (e.g. "detroit")
+      if (targetLoc.city && targetLoc.city.length > 2 && loc.includes(targetLoc.city.toLowerCase())) {
+        return true;
+      }
+      // 4. Check candidate city (e.g. "rochester hills")
+      if (targetLoc.candidateCity && targetLoc.candidateCity.length > 2 && loc.includes(targetLoc.candidateCity.toLowerCase())) {
+        return true;
+      }
+      return false;
+    }
+
+    function updateJobFilterCounts() {
+      const targetLoc = getProfileTargetLocation();
+      updateJobProfileTargetLocation();
+
+      // Determine current tab pool (Qualified, Favorites, All, Applied, Filtered)
+      const tabJobs = state.jobs.filter(j => {
+        if (state.currentFilter === 'SUITABLE') return j.status === 'SUITABLE';
+        if (state.currentFilter === 'FAVORITES') return Boolean(j.is_favorite);
+        if (state.currentFilter === 'REJECTED') return j.status === 'REJECTED' || j.status === 'FILTERED_OUT';
+        if (state.currentFilter === 'APPLIED') return j.status === 'APPLIED';
+        return true; // 'ALL'
+      });
+
+      const remoteCount = tabJobs.filter(isJobRemote).length;
+      const locationCount = tabJobs.filter(j => isJobMatchingProfileLocation(j, targetLoc)).length;
+
+      const badgeRemote = document.getElementById('badge-count-remote');
+      if (badgeRemote) badgeRemote.textContent = remoteCount;
+
+      const badgeLoc = document.getElementById('badge-count-location');
+      if (badgeLoc) badgeLoc.textContent = locationCount;
+
+      // Sync pill UI classes with state
+      const btnRemote = document.getElementById('btn-filter-remote');
+      if (btnRemote) {
+        if (state.jobsRemoteFilter) {
+          btnRemote.className = 'px-3 py-1.5 rounded-lg border text-xs font-semibold transition flex items-center space-x-1.5 bg-blue-50 dark:bg-blue-500/15 text-blue-700 dark:text-blue-300 border-blue-400 dark:border-blue-500/50 shadow-sm ring-1 ring-blue-400/30';
+        } else {
+          btnRemote.className = 'px-3 py-1.5 rounded-lg border text-xs font-semibold transition flex items-center space-x-1.5 bg-slate-50 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-blue-500 dark:hover:border-blue-500 shadow-sm';
+        }
+      }
+
+      const btnLoc = document.getElementById('btn-filter-location');
+      if (btnLoc) {
+        if (state.jobsLocationFilter) {
+          btnLoc.className = 'px-3 py-1.5 rounded-lg border text-xs font-semibold transition flex items-center space-x-1.5 bg-emerald-50 dark:bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-400 dark:border-emerald-500/50 shadow-sm ring-1 ring-emerald-400/30';
+        } else {
+          btnLoc.className = 'px-3 py-1.5 rounded-lg border text-xs font-semibold transition flex items-center space-x-1.5 bg-slate-50 dark:bg-slate-800/80 text-slate-700 dark:text-slate-300 border-slate-200 dark:border-slate-700 hover:border-emerald-500 dark:hover:border-emerald-500 shadow-sm';
+        }
+      }
+
+      // Clear button visibility
+      const btnClear = document.getElementById('btn-clear-target-filters');
+      if (btnClear) {
+        const isFiltered = state.jobsRemoteFilter || state.jobsLocationFilter || (state.jobsWorkplaceFilter && state.jobsWorkplaceFilter !== 'all');
+        if (isFiltered) {
+          btnClear.classList.remove('hidden');
+        } else {
+          btnClear.classList.add('hidden');
+        }
+      }
+
+      // Sync dropdown selectors
+      const selWp = document.getElementById('select-filter-workplace');
+      if (selWp && selWp.value !== state.jobsWorkplaceFilter) {
+        selWp.value = state.jobsWorkplaceFilter || 'all';
+      }
+      const selLoc = document.getElementById('select-filter-location');
+      if (selLoc) {
+        selLoc.value = state.jobsLocationFilter ? 'target' : 'all';
+      }
+    }
+
+    function toggleJobRemoteFilter() {
+      state.jobsRemoteFilter = !state.jobsRemoteFilter;
+      if (state.jobsRemoteFilter) {
+        state.jobsWorkplaceFilter = 'remote';
+      } else if (state.jobsWorkplaceFilter === 'remote') {
+        state.jobsWorkplaceFilter = 'all';
+      }
+      state.tablePage = 1;
+      renderJobs();
+    }
+
+    function toggleJobLocationFilter() {
+      state.jobsLocationFilter = !state.jobsLocationFilter;
+      state.tablePage = 1;
+      renderJobs();
+    }
+
+    function onSelectWorkplaceFilter(val) {
+      state.jobsWorkplaceFilter = val || 'all';
+      state.jobsRemoteFilter = (val === 'remote');
+      state.tablePage = 1;
+      renderJobs();
+    }
+
+    function onSelectLocationFilter(val) {
+      state.jobsLocationFilter = (val === 'target');
+      state.tablePage = 1;
+      renderJobs();
+    }
+
+    function clearJobTargetFilters() {
+      state.jobsRemoteFilter = false;
+      state.jobsLocationFilter = false;
+      state.jobsWorkplaceFilter = 'all';
+      state.tablePage = 1;
+      renderJobs();
+    }
+
     function filterStatus(status) {
       state.currentFilter = status;
       state.tablePage = 1;
@@ -5853,7 +6128,16 @@
       const noJobs = document.getElementById('no-jobs');
       const query = (document.getElementById('filter-search')?.value || '').toLowerCase().trim();
 
+      const targetLoc = getProfileTargetLocation();
+      updateJobFilterCounts();
+
+      const isRemoteActive = Boolean(state.jobsRemoteFilter || state.jobsWorkplaceFilter === 'remote');
+      const isHybridActive = state.jobsWorkplaceFilter === 'hybrid';
+      const isOnSiteActive = state.jobsWorkplaceFilter === 'on-site';
+      const isLocActive = Boolean(state.jobsLocationFilter);
+
       let filtered = state.jobs.filter(j => {
+        // Tab Status Filter
         if (state.currentFilter === 'SUITABLE') {
           if (j.status !== 'SUITABLE') return false;
         } else if (state.currentFilter === 'FAVORITES') {
@@ -5863,6 +6147,27 @@
         } else if (state.currentFilter !== 'ALL' && j.status !== state.currentFilter) {
           return false;
         }
+
+        // Target & Workplace Filters
+        if (isRemoteActive && isLocActive) {
+          // If candidate toggles both Remote and Target Location, show positions that match Remote OR Target Location
+          const matchesRemote = isJobRemote(j);
+          const matchesLoc = isJobMatchingProfileLocation(j, targetLoc);
+          if (!matchesRemote && !matchesLoc) return false;
+        } else if (isRemoteActive) {
+          if (!isJobRemote(j)) return false;
+        } else if (isLocActive) {
+          const matchesLoc = isJobMatchingProfileLocation(j, targetLoc);
+          if (!matchesLoc) return false;
+          if (isHybridActive && !isJobHybrid(j)) return false;
+          if (isOnSiteActive && !isJobOnSite(j)) return false;
+        } else if (isHybridActive) {
+          if (!isJobHybrid(j)) return false;
+        } else if (isOnSiteActive) {
+          if (!isJobOnSite(j)) return false;
+        }
+
+        // Search Query Filter
         if (query) {
           const matchTitle = (j.title || '').toLowerCase().includes(query);
           const matchCompany = (j.company || '').toLowerCase().includes(query);
@@ -8128,6 +8433,11 @@
       try {
         const res = await fetch('/api/profiles');
         const data = await res.json();
+        allProfilesData = data;
+        state.profilesData = data;
+        if (typeof updateJobProfileTargetLocation === 'function') {
+          updateJobProfileTargetLocation();
+        }
         const sel = document.getElementById('profile-select');
         if (sel && Array.isArray(data.profiles)) {
           sel.innerHTML = data.profiles.map(p => 
