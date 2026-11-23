@@ -77,28 +77,39 @@ export function detectWorkplaceType(
   // 3. Explicit Remote Indicators
   const titleHasRemote =
     /\b(remote|work\s+from\s+home|wfh|telecommute|virtual)\b/i.test(titleLower) ||
-    /\(remote\)/i.test(titleLower);
+    /\((?:remote)\)/i.test(titleLower);
   const locIsRemote =
     locLower === "remote" ||
     locLower.startsWith("remote,") ||
     locLower.endsWith(", remote") ||
-    locLower.includes("(remote)");
+    locLower.includes("(remote)") ||
+    locLower.includes("remote in ") ||
+    locLower.includes("remote - ");
   const rawIsRemote = rawTypeLower === "remote";
   const descHasRemoteHeader =
     /(?:position\s+role\s+type|workplace\s+type|work\s+model|workplace|work\s+arrangement|role\s+type)\s*[:\-]\s*remote/i.test(descLower) ||
     /\b(100%\s+remote|fully\s+remote|strictly\s+remote|work\s+from\s+home\s+full-?time|this\s+is\s+a\s+(?:fully\s+)?remote\s+role|remote\s+position|remote\s+opportunity)\b/i.test(descLower);
 
-  if (titleHasRemote || locIsRemote || rawIsRemote || descHasRemoteHeader) {
-    return "Remote";
-  }
-
   // 4. Fallback / Default when Ambiguous
-  // If location is nationwide / US without specific city, and description or title mentions remote work capabilities
   const isNationwide =
     locLower === "united states" ||
     locLower === "usa" ||
     locLower === "us" ||
     locLower === "anywhere";
+
+  const hasPhysicalLocation = locLower.length > 0 && !locIsRemote && !isNationwide;
+
+  // Affirmative remote proof in title, location string, or structured description header
+  const isAffirmativeRemote = titleHasRemote || locIsRemote || descHasRemoteHeader;
+
+  // A physical city/state (e.g. "Utica, NY", "Auburn Hills, MI") without affirmative remote evidence
+  // in the title, location string, or description header is NEVER remote just because rawWorkplaceType says "Remote".
+  // A rawType of "Remote" alone without affirmative evidence is rejected as an inherited search filter artifact.
+  if (isAffirmativeRemote || (rawIsRemote && !hasPhysicalLocation)) {
+    return "Remote";
+  }
+
+  // If location is nationwide / US without specific city, and description or title mentions remote work capabilities
   if (isNationwide) {
     return "Remote";
   }

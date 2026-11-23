@@ -391,6 +391,30 @@ This document serves as the permanent, single source of truth for all architectu
 * **Regression Prevention Rule**:
   AI assessment prompts must always explicitly state that remote roles may have employer headquarters in any US city and must never be penalized as geographic mismatches against the candidate's home city. Fast-skip pre-filters must drop non-remote postings before AI scoring so phase quotas are never consumed by geographic mismatches.
 
+---
+
+### ERR-016: False Remote Classification for On-Site Manufacturing Roles Due to Search Filter Inheritance
+
+* **Symptom & Trigger**:
+  The job "Analyst, Manufacturing IT/OT Systems" at Danfoss in Utica, NY (`https://www.linkedin.com/jobs/view/4482769789`) was filtered and displayed on the dashboard with a `Remote` badge and scored 8.2 by AI citing "The role is 100% Remote, which satisfies the strict location constraint...". However, on LinkedIn the job is explicitly marked as `[On-site] [Full-time]`, requiring on-site manufacturing shop floor support and international travel to physical plants.
+* **Root Cause Analysis**:
+  1. In `src/services/linkedin.ts` (`searchJobsFallback`), when searching in Phase 2 or when the search query contained "remote" (`isRemoteSearch = true`), the scraper passed `rawWorkplaceType = isRemoteSearch ? "Remote" : undefined` to `detectWorkplaceType()`. This falsely forced every search result returned by LinkedIn to inherit "Remote" status, regardless of whether the employer marked it as on-site or if the location was a specific physical city like "Utica, NY".
+  2. In `src/services/linkedin.ts` (`getJobDetails` and `getJobDetailsFallback`), the tainted preliminary `summary?.workplace_type` was re-passed into `detectWorkplaceType()` when fetching the full job page, overriding the actual job description.
+  3. In `src/services/workplace.ts` (`detectWorkplaceType`), `rawIsRemote` was treated with unconditional priority over physical locations. When a job specifies a physical city/state (e.g. `Utica, NY`) and lacks affirmative remote evidence in the title, location, or description headers, a raw type of "Remote" alone caused false-positive remote classifications.
+  4. In `src/agent/orchestrator.ts`, the Remote Phase pre-filter only skipped jobs if `detected === "On-site"`, failing to skip `Hybrid` jobs or roles that defaulted to non-remote in other states.
+* **Exact Fix & Files Changed**:
+  - `src/services/linkedin.ts`:
+    - Removed `isRemoteSearch ? "Remote" : undefined` from `searchJobsFallback()`, ensuring search results only reflect intrinsic title and location data.
+    - Stopped passing contaminated `summary?.workplace_type` into `detectWorkplaceType()` in `getJobDetailsFallback()` and `getJobDetails()`.
+  - `src/services/workplace.ts`:
+    - Updated `detectWorkplaceType()` to require affirmative remote proof (title tag, location string, or structured description header) whenever a physical city/state is specified. A bare `rawWorkplaceType = "Remote"` alone is rejected as an inherited search filter artifact if the physical location lacks remote confirmation.
+  - `src/agent/orchestrator.ts`:
+    - Updated Phase 2 fast-skip pre-filter to drop any job where `detected !== "Remote"` (`On-site` or `Hybrid`), preventing non-remote roles from consuming remote phase quota.
+  - `scripts/verify-danfoss-workplace.mjs`: Added test suite verifying correct detection of Danfoss as `On-site` even when passed `rawType = "Remote"`.
+* **Regression Prevention Rule**:
+  Search query parameters (e.g. searching with `location: Remote` or `f_WT=2`) must never be passed as the job's `rawWorkplaceType`. A job with a physical city/state location must never be classified as "Remote" unless affirmative evidence exists in the title, location string, or structured role header.
+
+
 
 
 

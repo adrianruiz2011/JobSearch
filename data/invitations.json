@@ -1,5 +1,16 @@
 [
   {
+    "code": "INV-51B7-1CB8",
+    "created_by": "primary_user",
+    "created_at": "2026-11-17T15:10:13.468Z",
+    "expires_at": "2026-11-24T15:10:13.468Z",
+    "used": true,
+    "email_hint": "colleague@test.com",
+    "note": "Test Colleague",
+    "used_by": "test_1794928213469",
+    "used_at": "2026-11-17T15:10:13.502Z"
+  },
+  {
     "code": "INV-E37E-5D32",
     "created_by": "primary_user",
     "created_at": "2026-11-13T15:57:12.223Z",

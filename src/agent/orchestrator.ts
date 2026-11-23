@@ -641,8 +641,8 @@ export class SprintOrchestrator {
             // Remote Phase Fast Pre-Filter:
             if (phase.isRemoteOnly) {
               const detected = detectWorkplaceType(item.title, item.location, item.snippet || item.description, item.workplace_type);
-              if (detected === "On-site") {
-                this.log(`⏩ [Fast-Skip Non-Remote] "${item.title || "Job"}" at "${item.company || "Company"}" (${item.location}, On-site) is not Remote. Skipping in Remote Phase.`);
+              if (detected !== "Remote") {
+                this.log(`⏩ [Fast-Skip Non-Remote] "${item.title || "Job"}" at "${item.company || "Company"}" (${item.location}, ${detected}) is not Remote. Skipping in Remote Phase.`);
                 continue;
               }
             }

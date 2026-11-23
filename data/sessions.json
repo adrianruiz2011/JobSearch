@@ -362,5 +362,33 @@
     "role": "user",
     "created_at": "2026-11-13T15:57:12.434Z",
     "expires_at": "2026-12-13T15:57:12.434Z"
+  },
+  "ba51b451dd091db5376869cbadca573b78689de433a5a3772f8f758d10c6db72": {
+    "token": "ba51b451dd091db5376869cbadca573b78689de433a5a3772f8f758d10c6db72",
+    "profile_key": "primary_user",
+    "role": "admin",
+    "created_at": "2026-11-17T15:10:13.403Z",
+    "expires_at": "2026-12-17T15:10:13.403Z"
+  },
+  "066af4773b00070516fca07ce583d951a13dc6c67a21175d33bec6359bfe4c31": {
+    "token": "066af4773b00070516fca07ce583d951a13dc6c67a21175d33bec6359bfe4c31",
+    "profile_key": "test_1794928213469",
+    "role": "user",
+    "created_at": "2026-11-17T15:10:13.502Z",
+    "expires_at": "2026-12-17T15:10:13.502Z"
+  },
+  "7335cc186bd49d68918f45ecd5b6c4023c9fde9fccb1abd61668c8642ac9617b": {
+    "token": "7335cc186bd49d68918f45ecd5b6c4023c9fde9fccb1abd61668c8642ac9617b",
+    "profile_key": "test_1794928213469",
+    "role": "user",
+    "created_at": "2026-11-17T15:10:13.537Z",
+    "expires_at": "2026-12-17T15:10:13.537Z"
+  },
+  "f11b0f15ea5c439548b751189cade5af12cbcc45dcfe039a850401c5153e4e90": {
+    "token": "f11b0f15ea5c439548b751189cade5af12cbcc45dcfe039a850401c5153e4e90",
+    "profile_key": "test_1794928213469",
+    "role": "user",
+    "created_at": "2026-11-17T15:10:13.699Z",
+    "expires_at": "2026-12-17T15:10:13.699Z"
   }
 }

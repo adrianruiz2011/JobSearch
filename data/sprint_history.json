@@ -1,5 +1,57 @@
 [
   {
+    "id": "sprint_1794928228581_jdyh",
+    "profile_key": "primary_user",
+    "user_name": "Jose Adrian Ruiz Diaz",
+    "source": "cron",
+    "started_at": "2026-11-17T15:10:28.582Z",
+    "status": "RUNNING",
+    "evaluated_count": 0,
+    "suitable_count": 0,
+    "filtered_count": 0,
+    "target_locations": [
+      "United States",
+      "Remote"
+    ],
+    "target_keywords": [
+      "MES sponsorship",
+      "MES",
+      "Digital Implementation sponsorship",
+      "Digital Implementation"
+    ],
+    "timeframe_days": 7,
+    "logs_snippet": [
+      "[10:10:28 AM] Sprint launched by Jose Adrian Ruiz Diaz (cron)"
+    ],
+    "full_logs": []
+  },
+  {
+    "id": "sprint_1794928228563_1azp",
+    "profile_key": "primary_user",
+    "user_name": "Jose Adrian Ruiz Diaz",
+    "source": "cron",
+    "started_at": "2026-11-17T15:10:28.563Z",
+    "status": "RUNNING",
+    "evaluated_count": 0,
+    "suitable_count": 0,
+    "filtered_count": 0,
+    "target_locations": [
+      "United States",
+      "Remote"
+    ],
+    "target_keywords": [
+      "MES sponsorship",
+      "MES",
+      "Digital Implementation sponsorship",
+      "Digital Implementation"
+    ],
+    "timeframe_days": 7,
+    "logs_snippet": [
+      "[10:10:28 AM] Sprint launched by Jose Adrian Ruiz Diaz (cron)"
+    ],
+    "full_logs": []
+  },
+  {
     "id": "sprint_1794581878031_z569",
     "profile_key": "primary_user",
     "user_name": "Jose Adrian Ruiz Diaz",

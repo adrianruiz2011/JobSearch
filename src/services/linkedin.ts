@@ -313,12 +313,7 @@ export class LinkedInMcpClient {
         const rawCompany = match[3].replace(/<[^>]+>/g, "").trim();
         const rawLocation = match[4].replace(/<[^>]+>/g, "").trim();
 
-        const workplace_type = detectWorkplaceType(
-          rawTitle,
-          rawLocation,
-          "",
-          isRemoteSearch ? "Remote" : undefined
-        );
+        const workplace_type = detectWorkplaceType(rawTitle, rawLocation, "");
         results.push({
           job_id: jobId,
           title: rawTitle,
@@ -358,7 +353,7 @@ export class LinkedInMcpClient {
       const company = rawObj.company || rawObj.company_name || summary?.company || "Unknown Company";
       const location = rawObj.location || summary?.location || "Unspecified";
       const description = rawObj.description || rawObj.job_description || JSON.stringify(rawObj);
-      const rawType = rawObj.workplace_type || rawObj.work_type || summary?.workplace_type;
+      const rawType = rawObj.workplace_type || rawObj.work_type;
       const workplace_type = detectWorkplaceType(title, location, description, rawType);
 
       return {
@@ -406,7 +401,7 @@ export class LinkedInMcpClient {
       const description = descMatch ? descMatch[1].replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim() : (summary?.description || "Full description on LinkedIn.");
       const salary = salaryMatch ? salaryMatch[1].replace(/<[^>]+>/g, "").replace(/\s+/g, " ").trim() : summary?.salary;
 
-      const workplace_type = detectWorkplaceType(title, location, description, summary?.workplace_type);
+      const workplace_type = detectWorkplaceType(title, location, description);
 
       return {
         job_id: jobId,
@@ -426,7 +421,7 @@ export class LinkedInMcpClient {
           title: summary.title,
           company: summary.company || "Unknown Company",
           location: summary.location || "Unspecified",
-          workplace_type: detectWorkplaceType(summary.title, summary.location, summary.description, summary.workplace_type),
+          workplace_type: detectWorkplaceType(summary.title, summary.location, summary.description),
           description: summary.description || "Description unavailable.",
           apply_url: `https://www.linkedin.com/jobs/view/${jobId}`,
           easy_apply: Boolean(summary.easy_apply),
