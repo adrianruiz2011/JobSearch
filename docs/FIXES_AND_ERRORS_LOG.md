@@ -433,6 +433,35 @@ This document serves as the permanent, single source of truth for all architectu
 * **Regression Prevention Rule**:
   Never hardcode AI model options in modal selectors. All model dropdowns must dynamically query and populate from `/api/ai/models` so newly installed models on the Ollama host are instantly available across the application.
 
+---
+
+### ERR-018: Tailored Resume Artifacts Using Internal Numeric IDs Instead of Professional Candidate-Company-Date Filenames
+
+* **Symptom & Trigger**:
+  When tailoring, previewing, and downloading tailored ATS resumes (e.g. for job `4476926836` at General Motors), the generated PDF artifact was named using internal identifiers like `tailored_template_4476926836.pdf` or `tailored_4476926836.pdf`. When applying or submitting to employers, a professional, human-readable executive filename is required (e.g., `JoseAdrianRuiz_GeneralMotors_20261124.pdf`).
+* **Root Cause Analysis**:
+  In `src/services/resumeEngine.ts`, `tailorFromTemplate()` and `tailorResumeForJob()` hardcoded artifact filenames as `tailored_template_${safeJobId}.pdf` and `tailored_${safeJobId}.pdf`. In `src/ui/server.ts`, the `/api/jobs/:id/tailored-resume` endpoint served the raw file basename directly into the HTTP `Content-Disposition` header. In the frontend (`src/ui/public/index.html`), modal labels and download anchors directly presented the internal job-id filename without normalizing candidate name, company name, or generation date.
+* **Exact Fix & Files Changed**:
+  - `src/services/resumeEngine.ts`:
+    - Implemented and exported `formatTailoredResumeFilename(candidateName, company, date, jobId)`.
+    - Normalized candidate name to PascalCase (`JoseAdrianRuiz`).
+    - Normalized company name by stripping punctuation/ampersands and preserving acronyms (`GeneralMotors`, `Danfoss`, `PwC`, `EY`, `BDOUSA`).
+    - Appended date formatted as `YYYYMMDD` (`20261124`).
+    - Updated `tailorFromTemplate()` and `tailorResumeForJob()` to generate filenames following `JoseAdrianRuiz_Company_YYYYMMDD.pdf` with collision protection for multi-role submissions.
+  - `src/types.ts`:
+    - Added `tailored_resume_filename` to `TrackedJob` and optional `tailored_at` alias to `TailoredApplication`.
+  - `src/ui/server.ts`:
+    - Updated `/api/jobs/:id/tailored-resume` to dynamically serve the executive filename in `Content-Disposition: inline; filename="JoseAdrianRuiz_Company_YYYYMMDD.pdf"`, seamlessly upgrading older generated resumes on download.
+  - `src/ui/public/index.html`:
+    - Updated `openTailorResumeModal`, tailoring complete handler, and `openPitchModal` to display the formatted filename and set `download="JoseAdrianRuiz_Company_YYYYMMDD.pdf"` on download buttons.
+  - `scripts/migrate-tailored-filenames.mjs`:
+    - Created migration script that renames/copies legacy `tailored_template_*.pdf` files in `assets/resumes/optimized/` and updates existing records in `jobs/tracker.json` and `jobs/trackers/primary_user.json` to the new convention.
+  - `scripts/verify-tailored-filename.mjs`:
+    - Created unit verification suite validating the user's exact General Motors test case and enterprise company names.
+* **Regression Prevention Rule**:
+  Tailored resume filenames generated for download or review must never use raw internal identifiers like `tailored_template_${id}`. They must always use the standardized executive pattern `[CandidateName]_[Company]_[Date].pdf`.
+
+
 
 
 

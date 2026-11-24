@@ -13,7 +13,7 @@ import { SprintOrchestrator } from "../agent/orchestrator.js";
 import { SchedulerService } from "../services/scheduler.js";
 import { getActiveUserProfile, loadMultiUserConfig, setActiveProfile, updateUserProfile, addTagsToProfile } from "../configLoader.js";
 import { extractResumeText } from "../services/resumeParser.js";
-import { ResumeEngine } from "../services/resumeEngine.js";
+import { ResumeEngine, formatTailoredResumeFilename } from "../services/resumeEngine.js";
 import { JobDetails, JobEvaluation, TrackedJob } from "../types.js";
 import { detectWorkplaceType } from "../services/workplace.js";
 import {
@@ -1072,9 +1072,19 @@ app.get("/api/jobs/:id/tailored-resume", (req, res) => {
     const job = getTracker(req).getJob(id);
     const safeJobId = String(id).replace(/[^a-zA-Z0-9_-]/g, "_");
 
+    // Dynamic candidate name & date resolution for executive filename
+    const profileKey = (req as any).userProfileKey || "primary_user";
+    const activeProfile = getCandidateProfile(profileKey);
+    const candidateName = activeProfile?.candidate?.name || "Jose Adrian Ruiz";
+    const rawDate = job?.tailored?.tailored_at || job?.tailored?.generated_at;
+    const date = rawDate ? new Date(rawDate) : new Date();
+    const formattedFilename = formatTailoredResumeFilename(candidateName, job?.company, date);
+
     let candidatePaths = [
       job?.tailored_resume_path,
       job?.tailored?.tailored_resume_path,
+      path.join(CONFIG.RESUMES_OPTIMIZED_DIR, formattedFilename),
+      path.join(CONFIG.RESUMES_OPTIMIZED_DIR, `${formattedFilename.replace(/\.pdf$/i, "")}_${safeJobId}.pdf`),
       path.join(CONFIG.RESUMES_OPTIMIZED_DIR, `tailored_template_${safeJobId}.pdf`),
       path.join(CONFIG.RESUMES_OPTIMIZED_DIR, `tailored_${safeJobId}.pdf`),
     ].filter(Boolean) as string[];
@@ -1085,9 +1095,14 @@ app.get("/api/jobs/:id/tailored-resume", (req, res) => {
       return res.status(404).json({ error: `Tailored resume for job ${id} has not been generated yet.` });
     }
 
-    const filename = path.basename(existingPath);
+    // Determine clean client-facing filename for Content-Disposition
+    let downloadFilename = job?.tailored?.tailored_resume_filename || job?.tailored_resume_filename;
+    if (!downloadFilename || downloadFilename.startsWith("tailored_template_") || downloadFilename.startsWith("tailored_")) {
+      downloadFilename = formattedFilename;
+    }
+
     res.setHeader("Content-Type", "application/pdf");
-    res.setHeader("Content-Disposition", `inline; filename="${filename}"`);
+    res.setHeader("Content-Disposition", `inline; filename="${downloadFilename}"`);
     res.sendFile(path.resolve(existingPath));
   } catch (err: any) {
     res.status(500).json({ error: err.message });

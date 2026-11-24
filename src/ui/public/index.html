@@ -7475,8 +7475,15 @@
         previewCard.classList.remove('hidden');
         downloadBtn.href = `/api/jobs/${job.job_id}/tailored-resume`;
         previewBtn.href = `/api/jobs/${job.job_id}/tailored-resume`;
-        const filename = job.tailored?.tailored_resume_filename || (job.tailored_resume_path ? job.tailored_resume_path.split('/').pop() : 'tailored_resume.pdf');
+        let filename = job.tailored?.tailored_resume_filename || (job.tailored_resume_path ? job.tailored_resume_path.split('/').pop() : 'tailored_resume.pdf');
+        if (filename.startsWith('tailored_template_') || filename.startsWith('tailored_')) {
+          const compClean = (job.company || 'Company').replace(/&amp;/g, 'And').replace(/&/g, 'And').replace(/['’]/g, '').split(/[^a-zA-Z0-9]+/).filter(Boolean).map(w => w.length <= 4 && w === w.toUpperCase() ? w : w.charAt(0).toUpperCase() + w.slice(1)).join('') || 'Company';
+          const d = job.tailored?.tailored_at ? new Date(job.tailored.tailored_at) : new Date();
+          const dStr = '' + d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
+          filename = `JoseAdrianRuiz_${compClean}_${dStr}.pdf`;
+        }
         document.getElementById('trm-filename-label').textContent = filename;
+        downloadBtn.setAttribute('download', filename);
         const modelUsed = job.tailored?.model_used || 'Gemma 4';
         document.getElementById('trm-model-badge').textContent = modelUsed;
         document.getElementById('trm-match-summary').textContent = job.evaluation?.fit_summary || 'Tailored to match target requirements using Jose Adrian Ruiz canonical template.';
@@ -7590,6 +7597,7 @@
         previewCard.classList.remove('hidden');
         downloadBtn.href = `/api/jobs/${job.job_id}/tailored-resume`;
         previewBtn.href = `/api/jobs/${job.job_id}/tailored-resume`;
+        downloadBtn.setAttribute('download', data.tailored_resume_filename);
         document.getElementById('trm-filename-label').textContent = data.tailored_resume_filename;
         document.getElementById('trm-model-badge').textContent = data.model_used;
         document.getElementById('trm-match-summary').textContent = data.match_summary;
@@ -7664,10 +7672,17 @@
       const tailoredLink = document.getElementById('modal-tailored-resume-link');
       const injectedList = document.getElementById('modal-injected-keywords-list');
 
-      const resumeFilename = job.tailored?.tailored_resume_filename || (job.tailored_resume_path ? job.tailored_resume_path.split('/').pop() : null);
+      let resumeFilename = job.tailored?.tailored_resume_filename || (job.tailored_resume_path ? job.tailored_resume_path.split('/').pop() : null);
+      if (resumeFilename && (resumeFilename.startsWith('tailored_template_') || resumeFilename.startsWith('tailored_'))) {
+        const compClean = (job.company || 'Company').replace(/&amp;/g, 'And').replace(/&/g, 'And').replace(/['’]/g, '').split(/[^a-zA-Z0-9]+/).filter(Boolean).map(w => w.length <= 4 && w === w.toUpperCase() ? w : w.charAt(0).toUpperCase() + w.slice(1)).join('') || 'Company';
+        const d = job.tailored?.tailored_at ? new Date(job.tailored.tailored_at) : new Date();
+        const dStr = '' + d.getFullYear() + String(d.getMonth() + 1).padStart(2, '0') + String(d.getDate()).padStart(2, '0');
+        resumeFilename = `JoseAdrianRuiz_${compClean}_${dStr}.pdf`;
+      }
       if (resumeFilename) {
         tailoredSec.classList.remove('hidden');
-        tailoredLink.href = `/api/resumes/optimized/${resumeFilename}`;
+        tailoredLink.href = `/api/jobs/${job.job_id}/tailored-resume`;
+        tailoredLink.setAttribute('download', resumeFilename);
         const injected = job.tailored?.injected_keywords || job.evaluation?.missing_keywords || [];
         injectedList.innerHTML = injected.length > 0
           ? injected.map(k => `<span class="px-2 py-0.5 rounded bg-amber-500/15 text-amber-300 border border-amber-500/30 text-[10px] font-medium">+ ${k}</span>`).join('')

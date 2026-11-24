@@ -84,6 +84,7 @@ export interface TailoredApplication {
   injected_keywords?: string[];
   tailored_title?: string; // Strategic ATS positioning title (e.g., Senior MES & Automation Problem Manager)
   generated_at: string;
+  tailored_at?: string;
 }
 
 export interface TrackedJob {
@@ -103,6 +104,7 @@ export interface TrackedJob {
   evaluation?: JobEvaluation;
   tailored?: TailoredApplication;
   tailored_resume_path?: string;
+  tailored_resume_filename?: string;
   is_priority_target?: boolean;
   recruiter_connection_note?: string;
   recruiter_reply_received?: boolean;

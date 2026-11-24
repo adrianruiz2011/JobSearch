@@ -13,6 +13,58 @@ import {
 import { AIService } from "./ai.js";
 import { CanonicalResumeData, CANONICAL_ADRIAN_RESUME } from "./canonicalResume.js";
 
+/**
+ * Generates an executive, ATS-compliant filename for tailored resumes.
+ * Follows the pattern: [CandidateName]_[Company]_[Date].pdf
+ * E.g., JoseAdrianRuiz_GeneralMotors_20261124.pdf
+ */
+export function formatTailoredResumeFilename(
+  candidateName?: string,
+  company?: string,
+  date: Date = new Date(),
+  jobId?: string | number
+): string {
+  // 1. Candidate Name: clean and PascalCase (defaults to JoseAdrianRuiz)
+  let cand = "JoseAdrianRuiz";
+  if (candidateName && typeof candidateName === "string" && candidateName.trim()) {
+    if (/jose/i.test(candidateName) && /adrian/i.test(candidateName) && /ruiz/i.test(candidateName)) {
+      cand = "JoseAdrianRuiz";
+    } else {
+      const cleanCand = candidateName.replace(/[^a-zA-Z0-9\s]/g, "").trim();
+      const words = cleanCand.split(/\s+/).filter(Boolean);
+      if (words.length > 0) {
+        cand = words.map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join("");
+      }
+    }
+  }
+
+  // 2. Company Name: clean special characters and PascalCase (preserve short acronyms like GM, EY, RTX, BDO, PwC)
+  let comp = "Company";
+  if (company && typeof company === "string" && company.trim()) {
+    let c = company
+      .replace(/&amp;/g, "And")
+      .replace(/&/g, "And")
+      .replace(/['’]/g, "");
+    const words = c.split(/[^a-zA-Z0-9]+/).filter(Boolean);
+    if (words.length > 0) {
+      comp = words
+        .map((w) => {
+          if (w.length <= 4 && w === w.toUpperCase()) return w;
+          return w.charAt(0).toUpperCase() + w.slice(1);
+        })
+        .join("");
+    }
+  }
+
+  // 3. Date: YYYYMMDD
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, "0");
+  const d = String(date.getDate()).padStart(2, "0");
+  const dateStr = `${y}${m}${d}`;
+
+  return `${cand}_${comp}_${dateStr}.pdf`;
+}
+
 export class ResumeEngine {
   private aiService: AIService;
 
@@ -401,8 +453,19 @@ INSTRUCTIONS:
     }
 
     const safeJobId = String(job.job_id).replace(/[^a-zA-Z0-9_-]/g, "_");
-    const tailoredPdfFilename = `tailored_${safeJobId}.pdf`;
-    const tailoredPdfPath = path.join(CONFIG.RESUMES_OPTIMIZED_DIR, tailoredPdfFilename);
+    const candidateName = candidate.candidate.name;
+    let tailoredPdfFilename = formatTailoredResumeFilename(candidateName, job.company, new Date());
+    let tailoredPdfPath = path.join(CONFIG.RESUMES_OPTIMIZED_DIR, tailoredPdfFilename);
+
+    // Collision check across different jobs on the same day
+    if (fs.existsSync(tailoredPdfPath)) {
+      const legacyPath = path.join(CONFIG.RESUMES_OPTIMIZED_DIR, `tailored_${safeJobId}.pdf`);
+      if (!fs.existsSync(legacyPath) && safeJobId) {
+        const baseNoExt = tailoredPdfFilename.replace(/\.pdf$/i, "");
+        tailoredPdfFilename = `${baseNoExt}_${safeJobId}.pdf`;
+        tailoredPdfPath = path.join(CONFIG.RESUMES_OPTIMIZED_DIR, tailoredPdfFilename);
+      }
+    }
 
     await this.generateOptimizedPdf(tailoredData, tailoredPdfPath);
 
@@ -874,8 +937,19 @@ Output MUST be valid JSON only without markdown or commentary:
     }
 
     const safeJobId = String(job.job_id || "target").replace(/[^a-zA-Z0-9_-]/g, "_");
-    const tailoredPdfFilename = `tailored_template_${safeJobId}.pdf`;
-    const tailoredPdfPath = options.outputPath || path.join(CONFIG.RESUMES_OPTIMIZED_DIR, tailoredPdfFilename);
+    const candidateName = tailoredData.name || "Jose Adrian Ruiz";
+    let tailoredPdfFilename = formatTailoredResumeFilename(candidateName, job.company, new Date());
+    let tailoredPdfPath = options.outputPath || path.join(CONFIG.RESUMES_OPTIMIZED_DIR, tailoredPdfFilename);
+
+    // Collision check across different jobs on the same day
+    if (!options.outputPath && fs.existsSync(tailoredPdfPath)) {
+      const legacyTemplatePath = path.join(CONFIG.RESUMES_OPTIMIZED_DIR, `tailored_template_${safeJobId}.pdf`);
+      if (!fs.existsSync(legacyTemplatePath) && safeJobId !== "target") {
+        const baseNoExt = tailoredPdfFilename.replace(/\.pdf$/i, "");
+        tailoredPdfFilename = `${baseNoExt}_${safeJobId}.pdf`;
+        tailoredPdfPath = path.join(CONFIG.RESUMES_OPTIMIZED_DIR, tailoredPdfFilename);
+      }
+    }
 
     await this.generateTemplatePdf(tailoredData, tailoredPdfPath);
 
