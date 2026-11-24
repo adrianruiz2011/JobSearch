@@ -1599,9 +1599,10 @@
               <p class="text-[11px] text-slate-500 dark:text-slate-400">Select which local GPU model adapts and formats your resume.</p>
             </div>
             <select id="trm-model-select" class="bg-white dark:bg-slate-900 border border-slate-300 dark:border-slate-700 text-xs rounded-xl px-3 py-2 text-slate-800 dark:text-slate-200 font-medium focus:outline-none focus:border-emerald-500 shadow-sm shrink-0">
-              <option value="gemma4:e4b" selected>🌟 Gemma 4 7.5B (Recommended for Resume)</option>
-              <option value="qwen3.5:9b">🤖 Qwen 3.5 9B (GPU General Model)</option>
-              <option value="mimo-v2.6:latest">⚡ Mimo 2.6 (Vulkan GPU)</option>
+              <option value="gemma4:12b">🌟 Gemma 4 12B (Local GPU)</option>
+              <option value="gemma4:e4b" selected>🌟 Gemma 4 7.5B (ATS Resume Tailoring)</option>
+              <option value="qwen3.5:9b">🤖 Qwen 3.5 9B (GPU General Reasoning)</option>
+              <option value="mimo-v2.6:latest">⚡ Mimo v2.6 (Vulkan GPU)</option>
             </select>
           </div>
         </div>
@@ -7387,10 +7388,49 @@
 
     let activeTailorJobId = null;
 
-    function openTailorResumeModal(jobId) {
+    async function populateTailorModelSelect(job) {
+      const selectEl = document.getElementById('trm-model-select');
+      if (!selectEl) return;
+
+      // Fetch models dynamically from server if not yet loaded
+      if (!state.availableAiModels || state.availableAiModels.length === 0) {
+        await loadAiModels();
+      }
+
+      const models = state.availableAiModels || [];
+      if (models.length > 0) {
+        selectEl.innerHTML = models.map(m => {
+          const cleanName = formatAiModelName(m.name);
+          return `<option value="${m.name}" class="bg-white dark:bg-slate-900 text-slate-800 dark:text-emerald-400 font-medium">${cleanName}</option>`;
+        }).join('');
+
+        const modelNames = models.map(m => m.name);
+        const previouslyUsed = job?.tailored?.model_used;
+        const profilePref = state.userProfile?.preferences?.ai_model;
+
+        if (previouslyUsed && modelNames.includes(previouslyUsed)) {
+          selectEl.value = previouslyUsed;
+        } else if (modelNames.includes('gemma4:12b')) {
+          selectEl.value = 'gemma4:12b';
+        } else if (modelNames.includes('gemma4:e4b')) {
+          selectEl.value = 'gemma4:e4b';
+        } else if (profilePref && modelNames.includes(profilePref)) {
+          selectEl.value = profilePref;
+        } else if (state.currentAiModel && modelNames.includes(state.currentAiModel)) {
+          selectEl.value = state.currentAiModel;
+        } else if (models.length > 0) {
+          selectEl.value = models[0].name;
+        }
+      }
+    }
+
+    async function openTailorResumeModal(jobId) {
       const job = state.jobs.find(j => j.job_id === jobId);
       if (!job) return;
       activeTailorJobId = job.job_id;
+
+      // Dynamically populate model dropdown from server/database
+      await populateTailorModelSelect(job);
 
       // Populate header
       document.getElementById('trm-job-title').textContent = job.title;
@@ -7893,7 +7933,14 @@
         document.getElementById('pref-city').value = prefs.target_city_state || (isNationwide ? 'United States' : 'Detroit, MI');
         document.getElementById('pref-radius').value = prefs.location_radius_miles || 30;
         if (document.getElementById('pref-ai-model')) {
-          document.getElementById('pref-ai-model').value = prefs.ai_model || 'qwen3.5:9b';
+          const prefEl = document.getElementById('pref-ai-model');
+          if (state.availableAiModels && state.availableAiModels.length > 0) {
+            prefEl.innerHTML = state.availableAiModels.map(m => {
+              const cleanName = formatAiModelName(m.name);
+              return `<option value="${m.name}" class="bg-white dark:bg-slate-900 text-slate-800 dark:text-white font-medium">${cleanName}</option>`;
+            }).join('');
+          }
+          prefEl.value = prefs.ai_model || 'qwen3.5:9b';
         }
 
         // Tags
@@ -8562,26 +8609,82 @@
 
     function formatAiModelName(name) {
       if (!name) return '';
-      if (name.includes('qwen3.5:9b')) return 'Qwen 3.5 9B';
-      if (name.includes('qwen2.5-coder')) return 'Qwen 2.5 Coder 7B';
-      if (name.includes('gemma4')) return 'Gemma 4';
-      if (name.includes('mimo')) return 'Mimo v2.6';
-      return name.split(':')[0].replace(/[-_]/g, ' ');
+      if (name.includes('gemma4:12b')) return '🌟 Gemma 4 12B (Local GPU)';
+      if (name.includes('gemma4:e4b')) return '🌟 Gemma 4 7.5B (ATS Resume Tailoring)';
+      if (name.includes('gemma4')) return '🌟 Gemma 4';
+      if (name.includes('qwen3.5:9b')) return '🤖 Qwen 3.5 9B (GPU General Reasoning)';
+      if (name.includes('qwen3.8-9b-coder')) return '💻 Qwen 3.8 9B Coder';
+      if (name.includes('qwen3.8-uncensored')) return '🔓 Qwen 3.8 Uncensored 9B';
+      if (name.includes('qwen2.5-coder')) return '💻 Qwen 2.5 Coder 7B';
+      if (name.includes('mimo')) return '⚡ Mimo v2.6 (Vulkan GPU)';
+      const clean = name.replace(/:latest$/, '');
+      return `🧠 ${clean}`;
     }
 
     async function loadAiModels() {
       try {
         const res = await fetch('/api/ai/models');
         const data = await res.json();
-        const selector = document.getElementById('ai-model-selector');
-        const selectorMobile = document.getElementById('ai-model-selector-mobile');
         if (!data.models || !Array.isArray(data.models)) return;
+
+        state.availableAiModels = data.models;
+        state.currentAiModel = data.current;
 
         const html = data.models.map(m => {
           const cleanName = formatAiModelName(m.name);
           return `<option value="${m.name}" class="bg-white dark:bg-slate-900 text-slate-800 dark:text-emerald-400 font-medium">${cleanName}</option>`;
         }).join('');
 
+        // 1. Top Bar Selectors
+        const selector = document.getElementById('ai-model-selector');
+        const selectorMobile = document.getElementById('ai-model-selector-mobile');
+        if (selector) {
+          selector.innerHTML = html;
+          if (data.current) selector.value = data.current;
+        }
+        if (selectorMobile) {
+          selectorMobile.innerHTML = html;
+          if (data.current) selectorMobile.value = data.current;
+        }
+
+        // 2. Tailor Resume Modal Selector
+        const trmSelector = document.getElementById('trm-model-select');
+        if (trmSelector) {
+          const currentTrmVal = trmSelector.value;
+          trmSelector.innerHTML = html;
+          const modelNames = data.models.map(m => m.name);
+          if (currentTrmVal && modelNames.includes(currentTrmVal)) {
+            trmSelector.value = currentTrmVal;
+          } else if (modelNames.includes('gemma4:12b')) {
+            trmSelector.value = 'gemma4:12b';
+          } else if (modelNames.includes('gemma4:e4b')) {
+            trmSelector.value = 'gemma4:e4b';
+          } else if (data.current) {
+            trmSelector.value = data.current;
+          }
+        }
+
+        // 3. User Profile Preferences Model Selector
+        const prefSelector = document.getElementById('pref-ai-model');
+        if (prefSelector) {
+          const currentPrefVal = prefSelector.value;
+          prefSelector.innerHTML = html;
+          if (currentPrefVal && data.models.some(m => m.name === currentPrefVal)) {
+            prefSelector.value = currentPrefVal;
+          }
+        }
+
+        // 4. LinkedIn Chat Model Selector
+        const chatSelector = document.getElementById('chat-model-selector');
+        if (chatSelector) {
+          const currentChatVal = chatSelector.value;
+          chatSelector.innerHTML = html;
+          if (currentChatVal && data.models.some(m => m.name === currentChatVal)) {
+            chatSelector.value = currentChatVal;
+          }
+        }
+
+        // 5. InMail Selectors
         const inmailSelector = document.getElementById('inmail-model-selector');
         const modalInmailSelector = document.getElementById('modal-inmail-model-selector');
         if (inmailSelector) {
@@ -8602,15 +8705,6 @@
           if (kpi) kpi.textContent = formatAiModelName(activeInMail);
           const badge = document.getElementById('inmail-output-model-badge');
           if (badge) badge.textContent = `${formatAiModelName(activeInMail)} Active`;
-        }
-
-        if (selector) {
-          selector.innerHTML = html;
-          if (data.current) selector.value = data.current;
-        }
-        if (selectorMobile) {
-          selectorMobile.innerHTML = html;
-          if (data.current) selectorMobile.value = data.current;
         }
       } catch (err) {
         console.error('Failed to load AI models:', err);

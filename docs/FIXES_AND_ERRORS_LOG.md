@@ -414,6 +414,26 @@ This document serves as the permanent, single source of truth for all architectu
 * **Regression Prevention Rule**:
   Search query parameters (e.g. searching with `location: Remote` or `f_WT=2`) must never be passed as the job's `rawWorkplaceType`. A job with a physical city/state location must never be classified as "Remote" unless affirmative evidence exists in the title, location string, or structured role header.
 
+---
+
+### ERR-017: Static AI Model Dropdown in Resume Tailoring & Profile Modals Failing to Reflect Server Models
+
+* **Symptom & Trigger**:
+  When selecting a job on the dashboard and clicking "Tailor", the "AI Model Engine Selector" modal dropdown was hardcoded with only 3 static options (`gemma4:e4b`, `qwen3.5:9b`, `mimo-v2.6:latest`), failing to detect or display newly installed server models such as `gemma4:12b`, `qwen3.8-coder`, or `qwen3.8-uncensored`.
+* **Root Cause Analysis**:
+  While the backend endpoint `/api/ai/models` dynamically queried Ollama's `/api/tags` on `10.0.0.226` and correctly returned all installed models, the frontend `loadAiModels()` function only updated the top navigation and InMail dropdowns. The Tailor Resume selector (`trm-model-select`) and the Profile preferences selector (`pref-ai-model`) were hardcoded in HTML and never dynamically populated when modals opened.
+* **Exact Fix & Files Changed**:
+  - `src/ui/public/index.html`:
+    - Updated `formatAiModelName()` to format `gemma4:12b`, `gemma4:e4b`, `qwen3.5:9b`, `qwen3.8-coder`, `qwen3.8-uncensored`, `qwen2.5-coder`, `mimo-v2.6`, and any dynamic future model cleanly.
+    - Updated `loadAiModels()` to dynamically populate `trm-model-select`, `pref-ai-model`, `chat-model-selector`, and navigation selectors.
+    - Added `populateTailorModelSelect(job)` and invoked it inside `openTailorResumeModal(jobId)` to guarantee that opening the Tailor modal queries the latest server models and intelligently selects the model previously used on the job or defaults to `gemma4:12b` / `gemma4:e4b`.
+    - Updated `openProfileModal()` to dynamically populate `pref-ai-model` with all server models.
+  - `src/mcp/server.ts`: Added `"gemma4:12b"` to the allowed tailoring model schema.
+  - `scripts/verify-tailor-models.mjs`: Created Puppeteer verification suite that validates dynamic model population and captures modal screenshot.
+* **Regression Prevention Rule**:
+  Never hardcode AI model options in modal selectors. All model dropdowns must dynamically query and populate from `/api/ai/models` so newly installed models on the Ollama host are instantly available across the application.
+
+
 
 
 

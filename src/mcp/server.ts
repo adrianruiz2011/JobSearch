@@ -107,7 +107,7 @@ server.setRequestHandler(ListToolsRequestSchema, async () => {
             model: {
               type: "string",
               description: "Ollama model name to use for tailoring (defaults to 'gemma4:e4b')",
-              enum: ["gemma4:e4b", "qwen3.5:9b", "mimo-v2.6:latest"],
+              enum: ["gemma4:12b", "gemma4:e4b", "qwen3.5:9b", "mimo-v2.6:latest"],
             },
             missing_keywords: {
               type: "array",
