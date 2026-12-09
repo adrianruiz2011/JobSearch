@@ -527,6 +527,14 @@
             <option value="target" id="option-filter-target-location">📍 Target: MI: Michigan</option>
           </select>
 
+          <select id="select-sort-jobs" onchange="onSelectSortJobs(this.value)" class="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl px-2.5 py-2 text-xs text-slate-800 dark:text-slate-200 focus:outline-none focus:border-emerald-500 shadow-sm cursor-pointer" title="Sort jobs">
+            <option value="date:desc" selected>🕒 Sort: Newest First</option>
+            <option value="date:asc">🕒 Sort: Oldest First</option>
+            <option value="score:desc">🎯 Sort: Highest Match</option>
+            <option value="company:asc">🏢 Sort: Company (A-Z)</option>
+            <option value="title:asc">💼 Sort: Position (A-Z)</option>
+          </select>
+
           <div class="relative flex-1 sm:w-64">
             <input type="text" id="filter-search" oninput="renderJobs()" placeholder="Search position or company..." class="w-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 text-xs rounded-xl pl-8 pr-3 py-2 text-slate-800 dark:text-slate-200 placeholder-slate-400 dark:placeholder-slate-500 focus:outline-none focus:border-emerald-500 shadow-sm">
             <span class="absolute left-2.5 top-2.5 text-slate-400 text-xs">🔍</span>
@@ -5077,7 +5085,7 @@
       viewMode: localStorage.getItem('jobsearch_view_mode') || 'table',
       tablePage: 1,
       tablePageSize: 10,
-      sortColumn: 'score',
+      sortColumn: 'date',
       sortDirection: 'desc',
       chatThreads: [],
       activeThreadId: null,
@@ -5110,14 +5118,33 @@
       showToast('Card dismissed. Reload page to restore.', 'info');
     }
 
-    // Table Column Sorting
+    // Table Column & Dropdown Sorting
+    function syncSortDropdown() {
+      const sel = document.getElementById('select-sort-jobs');
+      if (!sel) return;
+      const key = `${state.sortColumn}:${state.sortDirection}`;
+      const hasOption = Array.from(sel.options).some(o => o.value === key);
+      if (hasOption) sel.value = key;
+    }
+
+    function onSelectSortJobs(val) {
+      if (!val || !val.includes(':')) return;
+      const [col, dir] = val.split(':');
+      state.sortColumn = col;
+      state.sortDirection = dir === 'asc' ? 'asc' : 'desc';
+      state.tablePage = 1;
+      renderJobs();
+    }
+
     function sortJobsBy(col) {
       if (state.sortColumn === col) {
         state.sortDirection = state.sortDirection === 'asc' ? 'desc' : 'asc';
       } else {
         state.sortColumn = col;
-        state.sortDirection = 'asc';
+        state.sortDirection = (col === 'date' || col === 'score') ? 'desc' : 'asc';
       }
+      state.tablePage = 1;
+      syncSortDropdown();
       renderJobs();
     }
 
@@ -6186,9 +6213,13 @@
       noJobs.classList.add('hidden');
 
       // Sort filtered jobs by current sort column & direction
+      const getJobTime = (j) => new Date(j.discovered_at || j.evaluation?.evaluated_at || j.applied_at || 0).getTime() || 0;
       filtered.sort((a, b) => {
         let valA, valB;
-        if (state.sortColumn === 'title') {
+        if (state.sortColumn === 'date') {
+          valA = getJobTime(a);
+          valB = getJobTime(b);
+        } else if (state.sortColumn === 'title') {
           valA = (a.title || '').toLowerCase();
           valB = (b.title || '').toLowerCase();
         } else if (state.sortColumn === 'company') {
@@ -6212,7 +6243,7 @@
         }
         if (valA < valB) return state.sortDirection === 'asc' ? -1 : 1;
         if (valA > valB) return state.sortDirection === 'asc' ? 1 : -1;
-        return 0;
+        return (b.evaluation?.score || 0) - (a.evaluation?.score || 0);
       });
 
       // Table View Mode (Inspired by Images 2 & 3)
@@ -6308,6 +6339,9 @@
               <td class="py-3 px-3.5 whitespace-nowrap">
                 ${statusBadge}
               </td>
+              <td class="py-3 px-3.5 whitespace-nowrap text-slate-500 dark:text-slate-400 text-[11px]" title="${job.discovered_at || ''}">
+                ${(() => { const t = job.discovered_at || job.evaluation?.evaluated_at || job.applied_at; return t ? new Date(t).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }) : '—'; })()}
+              </td>
               <td class="py-3 px-3.5 whitespace-nowrap text-right">
                 <div class="flex items-center justify-end space-x-1.5">
                   <button onclick="openTailorResumeModal('${job.job_id}')" class="px-2.5 py-1 rounded-lg bg-emerald-50 dark:bg-emerald-600/20 hover:bg-emerald-100 dark:hover:bg-emerald-600/30 text-emerald-700 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-500/30 font-medium transition shadow-sm" title="Tailor Resume with Gemma 4">
@@ -6354,6 +6388,7 @@
                     <th onclick="sortJobsBy('salary')" class="py-3 px-3.5 cursor-pointer hover:text-blue-600 transition">Compensation <span class="text-[10px] text-slate-400">${sortIcon('salary')}</span></th>
                     <th onclick="sortJobsBy('score')" class="py-3 px-3.5 cursor-pointer hover:text-blue-600 transition">Match Score <span class="text-[10px] text-slate-400">${sortIcon('score')}</span></th>
                     <th onclick="sortJobsBy('status')" class="py-3 px-3.5 cursor-pointer hover:text-blue-600 transition">Status <span class="text-[10px] text-slate-400">${sortIcon('status')}</span></th>
+                    <th onclick="sortJobsBy('date')" class="py-3 px-3.5 cursor-pointer hover:text-blue-600 transition">Date <span class="text-[10px] text-slate-400">${sortIcon('date')}</span></th>
                     <th class="py-3 px-3.5 text-right">Actions</th>
                   </tr>
                 </thead>
