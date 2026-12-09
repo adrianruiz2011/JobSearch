@@ -73,8 +73,9 @@ export class AIService {
   }
 
   private async callChat(messages: ChatMessage[], temperature: number = 0.2, modelOverride?: string): Promise<string> {
+    const activeModel = modelOverride || this.model;
     const payload = {
-      model: modelOverride || this.model,
+      model: activeModel,
       messages,
       stream: false,
       think: false,
@@ -83,11 +84,20 @@ export class AIService {
       },
     };
 
-    const response = await fetch(`${this.serverUrl}/api/chat`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-    });
+    let response: Response;
+    try {
+      response = await fetch(`${this.serverUrl}/api/chat`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+        signal: AbortSignal.timeout(180000),
+      });
+    } catch (err: any) {
+      const cause = err?.cause?.code || err?.cause?.message || err?.message || String(err);
+      throw new Error(
+        `AI Server unreachable or timed out (${activeModel} @ ${this.serverUrl}): ${cause}. Ensure Ollama is running and has free GPU VRAM.`
+      );
+    }
 
     if (!response.ok) {
       const errText = await response.text();

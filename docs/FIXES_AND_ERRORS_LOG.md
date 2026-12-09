@@ -461,6 +461,23 @@ This document serves as the permanent, single source of truth for all architectu
 * **Regression Prevention Rule**:
   Tailored resume filenames generated for download or review must never use raw internal identifiers like `tailored_template_${id}`. They must always use the standardized executive pattern `[CandidateName]_[Company]_[Date].pdf`.
 
+---
+
+### ERR-019: `Error: fetch failed` During LinkedIn URL Import & Sprint Scoring Due to BC-250 GPU VRAM Contention
+
+* **Symptom & Trigger**:
+  Clicking **Fetch & Process** in the `#applications` "Log Application Submission" modal for `https://www.linkedin.com/jobs/view/4499046736/` (and sprint job scoring) failed with a generic `Error: fetch failed`.
+* **Root Cause Analysis**:
+  1. `llama-qwen4.service` (`Qwen4-35B-A3B-GSQ-RCO-IQ2_S`) was running permanently on `10.0.0.226:11436`, occupying ~11.88 GB of the BC-250's 15.4 GiB Vulkan VRAM.
+  2. When JobSearch sent `qwen3.5:9b` (`6.18 GiB`) inference requests to Ollama (`10.0.0.226:11435`), Ollama could not fit the model in VRAM (`offloaded 0/33 layers to GPU`), fell back to CPU + swap (`4m 43s+` per request), and exceeded Node.js `fetch()`'s 300s headers timeout, throwing `TypeError: fetch failed`.
+  3. `AIService.callChat()` in `src/services/ai.ts` did not catch or contextualize `fetch()` network/timeout errors, surfacing raw `fetch failed` to the UI.
+* **Exact Fix & Files Changed**:
+  - `10.0.0.226`: Stopped and disabled `llama-qwen4.service` so Ollama has full access to the BC-250's 15.4 GiB Vulkan GPU by default.
+  - `src/services/ai.ts`: Added an explicit `AbortSignal.timeout(180000)` and `try/catch` around `fetch()` in `callChat()` to surface clear diagnostics (model name, server URL, and underlying cause) instead of opaque `fetch failed`.
+* **Regression Prevention Rule**:
+  Do not leave standalone `llama-server` processes holding >10 GB of BC-250 VRAM when running JobSearch sprints or Ollama scoring; always wrap `fetch()` calls to the AI server with descriptive error context.
+
+
 
 
 
